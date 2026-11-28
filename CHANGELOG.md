@@ -7,6 +7,7 @@
 
 ### Added
 
+- `go-basics`에 버그 고치기 2개(`import "fmt"` 빠짐, `:=` 재선언)와 빈칸 채우기 1개(`:=`와 `=`), 코드 작성 문제 2개에 `source` 체크(결과를 직접 적는 풀이 막기)와 AI 교차 검토
 - 빈칸 채우기 문제 `fill_blank`(G-005): `text` 형식(빈칸 문자열 비교, 흔한 오답→오개념)과 `code` 형식(채운 코드를 체크로 실행, 같은 뜻의 답 인정). `content:check:run`이 기준 답을 채운 코드를 검증, 웹은 코드 안 입력칸 렌더러
 - 버그 고치기 문제 `fix_bug`(G-005): 버그 증상 표시, 토큰 편집 거리 감점, 버그 오개념, `content:check:run`의 버그 코드 실패·모범 답안 통과 확인. 체크 종류 `compile`, `exit` 추가, 코드 유형 공통 체크를 `code-checks.ts`로 모음
 - 소스 구조 검사(G-004): 체크 종류 `source`(`require`/`forbid` 규칙). `go/ast` 분석기를 학습자의 Go로 컴파일해 같은 샌드박스에서 실행하고, 판정과 실패 규칙 안내는 exercise-kit이 함. `implement_function`에서 사용, 결과 문구 추가
