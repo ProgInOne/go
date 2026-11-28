@@ -283,4 +283,25 @@ describe.skipIf(lookup.status !== 'ok')('implement_function with the real Go', (
     const boom = await gradeAs('implement_function', panicSpec, panicSpec.solution);
     expect(boom).toMatchObject({ correct: true, engineApplicable: true });
   });
+
+  it('runs fill_blank code mode, so equivalent answers pass (G-005)', async () => {
+    const spec = {
+      mode: 'code',
+      template: 'package main\n\nfunc Add(a, b int) int {\n\treturn {{blank:sum}}\n}\n',
+      entry: 'Add',
+      blanks: [{ id: 'sum', accept: ['a + b'], misconceptionMap: { 'a - b': 'go.mc.minus' } }],
+      checks: [{ id: 'small', kind: 'call', args: ['3', '4'], want: ['7'] }],
+    };
+    const grade = async (blanks: Record<string, string>) => {
+      const answer = { blanks };
+      const plan = buildRunPlan({ typeId: 'fill_blank', spec, answer, purpose: 'grading' });
+      const run = await executeRunPlan(plan, MARKER, (input) => runner.run(input));
+      return gradeSubmission({ typeId: 'fill_blank', spec, answer, run });
+    };
+    expect(await grade({ sum: 'b + a' })).toMatchObject({ correct: true });
+    expect(await grade({ sum: 'a - b' })).toMatchObject({
+      correct: false,
+      misconceptionIds: ['go.mc.minus'],
+    });
+  });
 });

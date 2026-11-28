@@ -5,7 +5,20 @@ import {
   registerExerciseType,
 } from '@proginone/exercise-core';
 import { parseGoRun, type GoRun, type GoRunPlan } from './run-contract.ts';
+import { fillBlank } from './types/fill-blank.ts';
 import { fixBug } from './types/fix-bug.ts';
+export {
+  blankAnswer,
+  blankMatches,
+  BLANK_ANSWER_MAX_LENGTH,
+  fillBlankAnswerSchema,
+  fillBlankPublicSpecSchema,
+  fillTemplate,
+  referenceFill,
+  type FillBlankAnswer,
+  type FillBlankPublicSpec,
+  type FillBlankSpec,
+} from './types/fill-blank.ts';
 import { implementFunction } from './types/implement-function.ts';
 import { predictOutput } from './types/predict-output.ts';
 
@@ -15,6 +28,7 @@ export const EXERCISE_TYPE_IDS = [
   'predict_output',
   'implement_function',
   'fix_bug',
+  'fill_blank',
 ] as const;
 
 /**
@@ -29,6 +43,7 @@ export const registry = createExerciseRegistry<GoRun, GoRunPlan>({
     registerExerciseType(predictOutput),
     registerExerciseType(implementFunction),
     registerExerciseType(fixBug),
+    registerExerciseType(fillBlank),
   ],
   parseRun: parseGoRun,
 });
