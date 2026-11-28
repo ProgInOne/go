@@ -4,6 +4,7 @@ import {
   expectedFromObservation,
   gradeSubmission,
   parseSpec,
+  type FixBugSpec,
   type ImplementFunctionSpec,
   type PredictObservation,
   type PredictOutputSpec,
@@ -250,6 +251,9 @@ async function runPredicts(
   };
 }
 
+/** Types whose solution and given code content:check:run grades (G-003, G-005). */
+const CODE_TYPES = ['implement_function', 'fix_bug'] as const;
+
 /**
  * implement_function (G-003): the starter and solution are gofmt-formatted, the solution passes
  * every check and the starter fails at least one, graded exactly the way the server grades.
@@ -261,25 +265,33 @@ async function runCodeExercises(
   const diag = result.diagnostics;
   const exercises = result.source.courses.flatMap((c) =>
     c.modules.flatMap((m) =>
-      m.lessons.flatMap((l) => l.exercises.filter((x) => x.data.type === 'implement_function')),
+      m.lessons.flatMap((l) =>
+        l.exercises.filter((x) => (CODE_TYPES as readonly string[]).includes(x.data.type)),
+      ),
     ),
   );
   const outcomes = await Promise.all(
     exercises.map(async ({ file, data }) => {
-      let spec: ImplementFunctionSpec;
+      const typeId = data.type;
+      let spec: ImplementFunctionSpec | FixBugSpec;
       try {
-        spec = parseSpec('implement_function', data.spec) as ImplementFunctionSpec;
+        spec = parseSpec(typeId, data.spec) as ImplementFunctionSpec | FixBugSpec;
       } catch {
         return null; // The content check reports the spec errors.
       }
+      // What the learner starts from: the starter, or the code with the bug.
+      const given = 'buggy' in spec ? spec.buggy : spec.starter;
+      const givenName = 'buggy' in spec ? 'buggy' : 'starter';
       const problems: string[] = [];
       for (const [name, code] of [
-        ['starter', spec.starter],
+        [givenName, given],
         ['solution', spec.solution],
       ] as const) {
         const formatted = await runner.format(asFile(code));
-        if (!formatted.ok) problems.push(`${name}를 gofmt로 정리하지 못했습니다`);
-        else if (formatted.source !== asFile(code)) {
+        // Code with a bug may not even parse; that is the bug, not a format problem.
+        if (!formatted.ok) {
+          if (name !== 'buggy') problems.push(`${name}를 gofmt로 정리하지 못했습니다`);
+        } else if (formatted.source !== asFile(code)) {
           problems.push(
             `${name}가 gofmt 형식이 아닙니다(${String(firstDifference(asFile(code), formatted.source))}번째 줄부터)`,
           );
@@ -288,7 +300,7 @@ async function runCodeExercises(
       const grade = async (code: string) => {
         const answer = { code: asFile(code) };
         const plan = buildRunPlan({
-          typeId: 'implement_function',
+          typeId,
           spec,
           answer,
           purpose: 'grading',
@@ -299,7 +311,7 @@ async function runCodeExercises(
           (input) => runner.run(input),
           (source) => runner.analyze(source),
         );
-        return gradeSubmission({ typeId: 'implement_function', spec, answer, run });
+        return gradeSubmission({ typeId, spec, answer, run });
       };
       const solved = await grade(spec.solution);
       if (!solved.correct) {
@@ -313,8 +325,12 @@ async function runCodeExercises(
           `모범 답안이 통과하지 못합니다${failed.length > 0 ? `(${failed.join(', ')})` : ''}${why ? `: ${why}` : ''}`,
         );
       }
-      if ((await grade(spec.starter)).correct) {
-        problems.push('시작 코드만으로 모든 사례를 통과합니다. 학습자가 고칠 것이 없습니다');
+      if ((await grade(given)).correct) {
+        problems.push(
+          givenName === 'buggy'
+            ? '버그가 있는 코드가 모든 사례를 통과합니다. 체크가 버그를 잡지 못합니다'
+            : '시작 코드만으로 모든 사례를 통과합니다. 학습자가 고칠 것이 없습니다',
+        );
       }
       for (const p of problems) diag.error(file, `실행 검증: ${p}`);
       return problems.length === 0;

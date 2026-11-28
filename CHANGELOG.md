@@ -7,6 +7,7 @@
 
 ### Added
 
+- 버그 고치기 문제 `fix_bug`(G-005): 버그 증상 표시, 토큰 편집 거리 감점, 버그 오개념, `content:check:run`의 버그 코드 실패·모범 답안 통과 확인. 체크 종류 `compile`, `exit` 추가, 코드 유형 공통 체크를 `code-checks.ts`로 모음
 - 소스 구조 검사(G-004): 체크 종류 `source`(`require`/`forbid` 규칙). `go/ast` 분석기를 학습자의 Go로 컴파일해 같은 샌드박스에서 실행하고, 판정과 실패 규칙 안내는 exercise-kit이 함. `implement_function`에서 사용, 결과 문구 추가
 - `go-basics`에 Go 실행 콘텐츠: 레슨 실행 예제 3개(예측 후 실행 2개, 컴파일 오류 읽기 1개), 출력 예측 문제 2개, 코드 작성 문제 2개와 AI 교차 검토. 출력 예측 기대값 `content/.generated/predict-expected.json`
 - E2E: Go 코드 문제 전용 네 번째 서버(4494, 픽스처 덮어쓰기 `e2e/fixtures/code`)에서 출력 예측(부분 정답 포함)과 함수·프로그램 작성 문제를 실제 Go로 채점하는 흐름

@@ -60,3 +60,12 @@ ProgInOne Go 저장소에서 합의한 제품·아키텍처 결정을 기록합�
 - **체크 종류 `source`**: `require`(모두 있어야 함)와 `forbid`(하나도 없어야 함)에 한 키짜리 규칙을 적습니다. 규칙은 `shortVarDecl`, `varDecl`, `constDecl`, `assign`, `call`, `funcDecl`, `import`, `for`, `range`, `if`, `switch`, `binaryOp`, `stringLiteral`, `stringLiteralContains`, `numberLiteral`입니다. 판정은 TypeScript(`packages/exercise-kit/src/source.ts`)가 하고, 실패하면 처음 어긋난 규칙을 말로 보여 줍니다. 요구 사항이므로 숨기지 않습니다.
 - 실행 계획에 `analyze`를 더하고 실행 결과에 `facts`를 담습니다(Go 러너 계약). 분석기가 실패하면 실행 환경 문제로 보고 숙련도에 반영하지 않습니다.
 - `implement_function`에서 먼저 쓰고, 다음 유형(`fix_bug`, `fill_blank`)도 같은 체크를 씁니다.
+
+## G-005. 버그 고치기·빈칸 채우기와 compile·exit 체크 — `확정`
+- 2026-11-29, 사용자 결정(추천안 승인).
+- **`fix_bug`와 `fill_blank`는 JavaScript 유형의 스펙 구조를 Go에 맞춰 옮깁니다.**
+  - `fix_bug`: `buggy`(컴파일되지 않아도 됨), `solution`, 선택 `entry`, `checks`, 증상만 적는 `bugDescription`, 선택 `maxEditDistance`, 선택 `bugMisconception`. 바꾼 토큰 수(주석 제외, 토큰 단위 편집 거리)가 `maxEditDistance`를 넘으면 정답은 유지하고 점수에 0.8을 곱합니다. 아직 틀린 제출에는 `bugMisconception`을 보고합니다.
+  - `fill_blank`: `text` 형식(빈칸 문자열 비교)과 `code` 형식(채운 코드를 체크로 실행). 자리표시 `{{blank:id}}`, `accept`·`acceptRegex`·대소문자 구분·흔한 오답→오개념은 JavaScript와 같습니다.
+- **체크 종류 `compile`(컴파일되면 통과)과 `exit`(종료 코드나 panic, 프로그램 문제만)를 더합니다.** 모든 체크(`call`, `stdout`, `source`, `compile`, `exit`)와 실행 계획·하네스·채점은 코드 유형이 함께 쓰는 `packages/exercise-kit/src/code-checks.ts`에 둡니다. 모든 체크를 통과하면 정답이고, 일부러 panic을 내는 프로그램처럼 모든 체크를 통과한 실행은 학습자 실패로 보지 않습니다.
+- **콘텐츠 검증**: 버그가 있는 코드는 적어도 하나의 체크를 통과하지 못하고 모범 답안은 모두 통과해야 합니다. 버그 코드는 문법 오류가 버그일 수 있어 gofmt 형식을 요구하지 않습니다(정리할 수 있으면 요구). 빈칸은 정답을 채운 코드가 모든 체크를 통과해야 합니다.
+- 화면: `fix_bug`는 코드 작성 화면에 버그 증상을 붙여 다시 쓰고, `fill_blank`는 코드 안에 입력칸을 두는 Go용 렌더러를 새로 만듭니다.

@@ -217,4 +217,70 @@ describe.skipIf(lookup.status !== 'ok')('implement_function with the real Go', (
       ['loop', false],
     ]);
   });
+
+  async function gradeAs(typeId: string, spec: unknown, code: string) {
+    const plan = buildRunPlan({ typeId, spec, answer: { code }, purpose: 'grading' });
+    const run = await executeRunPlan(
+      plan,
+      MARKER,
+      (input) => runner.run(input),
+      (source) => runner.analyze(source),
+    );
+    return gradeSubmission({ typeId, spec, answer: { code }, run });
+  }
+
+  it('grades fix_bug: the bug fails, the fix passes, a rewrite scores less (G-005)', async () => {
+    const buggy =
+      'package main\n\nfunc Sum(n int) int {\n\ttotal := 0\n\tfor i := 1; i < n; i++ {\n\t\ttotal += i\n\t}\n\treturn total\n}\n';
+    const fixed = buggy.replace('i < n', 'i <= n');
+    const spec = {
+      buggy,
+      solution: fixed,
+      entry: 'Sum',
+      checks: [{ id: 'three', kind: 'call', args: ['3'], want: ['6'] }],
+      bugDescription: '1부터 n까지 더해야 하는데 결과가 n만큼 작게 나와요.',
+      maxEditDistance: 4,
+      bugMisconception: 'go.mc.off-by-one',
+    };
+    const still = await gradeAs('fix_bug', spec, buggy);
+    expect(still).toMatchObject({ correct: false, misconceptionIds: ['go.mc.off-by-one'] });
+    expect(await gradeAs('fix_bug', spec, fixed)).toMatchObject({ correct: true, score: 1 });
+    const rewrite = 'package main\n\nfunc Sum(n int) int {\n\treturn n * (n + 1) / 2\n}\n';
+    const rewritten = await gradeAs('fix_bug', spec, rewrite);
+    expect(rewritten).toMatchObject({ correct: true, score: 0.8 });
+    expect(rewritten.feedback.map((f) => f.code)).toContain('REWRITE_PENALTY');
+  });
+
+  it('checks that code compiles and how a program ends (compile and exit checks)', async () => {
+    const spec = {
+      starter: 'package main\n\nfunc main() {\n\tx := 1\n}\n',
+      solution: 'package main\n\nimport "os"\n\nfunc main() {\n\tos.Exit(3)\n}\n',
+      checks: [
+        { id: 'builds', kind: 'compile' },
+        { id: 'code', kind: 'exit', code: 3 },
+      ],
+    };
+    const broken = await gradeAs('implement_function', spec, spec.starter);
+    expect(broken.checkResults?.map((c) => [c.id, c.passed, c.reason ?? null])).toEqual([
+      ['builds', false, 'COMPILE_ERROR'],
+      ['code', false, 'COMPILE_ERROR'],
+    ]);
+    expect(await gradeAs('implement_function', spec, spec.solution)).toMatchObject({
+      correct: true,
+    });
+    const zero = await gradeAs('implement_function', spec, 'package main\n\nfunc main() {}\n');
+    expect(zero.checkResults?.[1]).toMatchObject({
+      passed: false,
+      reason: 'EXIT_CODE',
+      detail: { expected: '종료 코드 3', actual: '종료 코드 0' },
+    });
+
+    const panicSpec = {
+      starter: 'package main\n\nfunc main() {}\n',
+      solution: 'package main\n\nfunc main() {\n\tvar a []int\n\t_ = a[0]\n}\n',
+      checks: [{ id: 'boom', kind: 'exit', panics: true }],
+    };
+    const boom = await gradeAs('implement_function', panicSpec, panicSpec.solution);
+    expect(boom).toMatchObject({ correct: true, engineApplicable: true });
+  });
 });
