@@ -171,3 +171,23 @@ describe('fix_bug in the web app', () => {
     expect(screen.getByRole('note')).toHaveTextContent('버그 증상: 결과가 작아요.');
   });
 });
+
+describe('fill_blank in the web app', () => {
+  it('puts a labelled input in each blank of the code', async () => {
+    const exercise = parsePublicSpec('fill_blank', {
+      mode: 'text',
+      template: 'price {{blank:op}} 1000\nfmt.Println({{blank:arg}})',
+      blanks: [{ id: 'op', width: 3 }, { id: 'arg' }],
+    });
+    if (!exercise) throw new Error('spec');
+    const seen: unknown[] = [];
+    render(<Harness exercise={exercise} seen={seen} />);
+    expect(screen.getByText('빈칸을 모두 채워 주세요')).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('빈칸 1'), ':=');
+    await user.type(screen.getByLabelText('빈칸 2'), 'price');
+    expect(seen.at(-1)).toEqual({ blanks: { op: ':=', arg: 'price' } });
+    expect(screen.getByText('제출 가능')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '빈칸 채우기' })).toHaveTextContent('fmt.Println(');
+  });
+});

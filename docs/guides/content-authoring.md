@@ -11,7 +11,7 @@ Go 과정의 콘텐츠를 쓰고 검사하고 `content.db`로 빌드하는 방�
 | 항목 | 지금 | 이유 |
 |---|---|---|
 | 레슨 본문 | MDX. 읽기만 하는 코드는 ` ```go ` 펜스 코드 블록, 실행하는 코드는 `<RunnableExample>` | |
-| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug` | 나머지 코드 유형은 G-003·G-005 순서대로 더함(`packages/exercise-kit`) |
+| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug`, `fill_blank` | `parsons`, `find_bug_line`은 G-003 순서대로 더함(`packages/exercise-kit`) |
 | `usage` | `practice`, `check`(본문의 이해도 확인), `assessment`, `worked_example` | `try`와 `project`는 코드 채점이 필요함 |
 | 단원 종류 | `lesson`, `assessment` | `project`는 코드 채점이 필요함 |
 | 문제 템플릿(`templates/`) | 쓸 수 없음 | Go 템플릿 형식은 Go 전용 설계에서 정함 |
@@ -155,6 +155,27 @@ spec:
 
 - `buggy`는 컴파일되지 않는 코드여도 됩니다(컴파일 오류 고치기에는 `compile` 체크를 씁니다).
 - `pnpm content:check:run`이 `buggy`가 적어도 하나의 체크를 통과하지 못하는지, `solution`이 모두 통과하는지, `solution`이 gofmt 형식인지 확인합니다.
+
+### 빈칸 채우기 문제
+
+`fill_blank`는 Go 코드의 `{{blank:id}}` 자리를 채우는 문제입니다. 자리표시와 답 비교 규칙은 JavaScript 저장소와 같습니다.
+
+```yaml
+type: fill_blank
+spec:
+  mode: text                  # text: 빈칸마다 문자열 비교. code: 채운 코드를 체크로 실행
+  template: |
+    price {{blank:op}} 1000
+    price = price + 300
+  blanks:
+    - id: op
+      accept: [':=']          # 정답(앞뒤 공백 무시). acceptRegex도 쓸 수 있음
+      width: 3                # 입력칸 너비(글자 수)
+      misconceptionMap: { '=': go.mc.short-decl-reassigns }
+```
+
+- 빈칸마다 자리표시가 정확히 한 번 나와야 합니다.
+- `code` 형식은 `entry`와 `checks`(코드 작성 문제와 같은 체크)를 쓰고, 채운 코드를 실행해 채점하므로 `b + a`처럼 뜻이 같은 답도 통과합니다. 이때 빈칸마다 `accept`의 첫 값을 기준 답으로 두고, `pnpm content:check:run`이 기준 답을 채운 코드가 모든 체크를 통과하는지와 gofmt 형식인지 확인합니다.
 
 ## 디렉터리 구조
 

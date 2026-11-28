@@ -4,6 +4,9 @@ import {
   expectedFromObservation,
   gradeSubmission,
   parseSpec,
+  fillTemplate,
+  referenceFill,
+  type FillBlankSpec,
   type FixBugSpec,
   type ImplementFunctionSpec,
   type PredictObservation,
@@ -252,7 +255,7 @@ async function runPredicts(
 }
 
 /** Types whose solution and given code content:check:run grades (G-003, G-005). */
-const CODE_TYPES = ['implement_function', 'fix_bug'] as const;
+const CODE_TYPES = ['implement_function', 'fix_bug', 'fill_blank'] as const;
 
 /**
  * implement_function (G-003): the starter and solution are gofmt-formatted, the solution passes
@@ -273,20 +276,25 @@ async function runCodeExercises(
   const outcomes = await Promise.all(
     exercises.map(async ({ file, data }) => {
       const typeId = data.type;
-      let spec: ImplementFunctionSpec | FixBugSpec;
+      let parsed: ImplementFunctionSpec | FixBugSpec | FillBlankSpec;
       try {
-        spec = parseSpec(typeId, data.spec) as ImplementFunctionSpec | FixBugSpec;
+        parsed = parseSpec(typeId, data.spec) as ImplementFunctionSpec | FixBugSpec | FillBlankSpec;
       } catch {
         return null; // The content check reports the spec errors.
       }
-      // What the learner starts from: the starter, or the code with the bug.
-      const given = 'buggy' in spec ? spec.buggy : spec.starter;
+      // fill_blank: text mode runs nothing; code mode runs the template with the reference fill.
+      if ('template' in parsed && parsed.mode === 'text') return true;
+      const spec = parsed;
+      const solution =
+        'template' in spec ? fillTemplate(spec.template, referenceFill(spec)) : spec.solution;
+      // What the learner starts from: the starter or the code with the bug (none for blanks).
+      const given = 'buggy' in spec ? spec.buggy : 'starter' in spec ? spec.starter : null;
       const givenName = 'buggy' in spec ? 'buggy' : 'starter';
+      const solutionName = 'template' in spec ? '정답을 채운 template' : 'solution';
       const problems: string[] = [];
-      for (const [name, code] of [
-        [givenName, given],
-        ['solution', spec.solution],
-      ] as const) {
+      const files: (readonly [string, string])[] = [[solutionName, solution]];
+      if (given !== null) files.unshift([givenName, given]);
+      for (const [name, code] of files) {
         const formatted = await runner.format(asFile(code));
         // Code with a bug may not even parse; that is the bug, not a format problem.
         if (!formatted.ok) {
@@ -313,7 +321,7 @@ async function runCodeExercises(
         );
         return gradeSubmission({ typeId, spec, answer, run });
       };
-      const solved = await grade(spec.solution);
+      const solved = await grade(solution);
       if (!solved.correct) {
         const failed = (solved.checkResults ?? []).filter((c) => !c.passed).map((c) => c.id);
         const why = solved.feedback
@@ -322,10 +330,10 @@ async function runCodeExercises(
           .slice(0, 2)
           .join(' ');
         problems.push(
-          `모범 답안이 통과하지 못합니다${failed.length > 0 ? `(${failed.join(', ')})` : ''}${why ? `: ${why}` : ''}`,
+          `${'template' in spec ? '정답을 채운 코드가' : '모범 답안이'} 통과하지 못합니다${failed.length > 0 ? `(${failed.join(', ')})` : ''}${why ? `: ${why}` : ''}`,
         );
       }
-      if ((await grade(given)).correct) {
+      if (given !== null && (await grade(given)).correct) {
         problems.push(
           givenName === 'buggy'
             ? '버그가 있는 코드가 모든 사례를 통과합니다. 체크가 버그를 잡지 못합니다'
