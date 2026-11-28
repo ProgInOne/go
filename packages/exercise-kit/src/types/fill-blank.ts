@@ -189,7 +189,9 @@ export function fillTemplate(template: string, answer: FillBlankAnswer): string 
 }
 
 /** The template filled with each blank's first accepted answer (content verification). */
-export function referenceFill(spec: Pick<FillBlankSpec, 'blanks'>): FillBlankAnswer {
+export function referenceFill(spec: {
+  blanks: readonly { id: string; accept: readonly string[] }[];
+}): FillBlankAnswer {
   return { blanks: Object.fromEntries(spec.blanks.map((b) => [b.id, b.accept[0] ?? ''])) };
 }
 
