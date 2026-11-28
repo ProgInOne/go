@@ -11,7 +11,7 @@ Go 과정의 콘텐츠를 쓰고 검사하고 `content.db`로 빌드하는 방�
 | 항목 | 지금 | 이유 |
 |---|---|---|
 | 레슨 본문 | MDX. 읽기만 하는 코드는 ` ```go ` 펜스 코드 블록, 실행하는 코드는 `<RunnableExample>` | |
-| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function` | 나머지 코드 유형은 G-003 순서대로 더함(`packages/exercise-kit`) |
+| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug` | 나머지 코드 유형은 G-003·G-005 순서대로 더함(`packages/exercise-kit`) |
 | `usage` | `practice`, `check`(본문의 이해도 확인), `assessment`, `worked_example` | `try`와 `project`는 코드 채점이 필요함 |
 | 단원 종류 | `lesson`, `assessment` | `project`는 코드 채점이 필요함 |
 | 문제 템플릿(`templates/`) | 쓸 수 없음 | Go 템플릿 형식은 Go 전용 설계에서 정함 |
@@ -123,7 +123,38 @@ spec:
   ```
 
   규칙: `shortVarDecl`·`varDecl`·`constDecl`(이름), `assign`(이름, `=`·`+=`·`++` 모두), `call`(`fmt.Println`처럼 패키지 포함), `funcDecl`, `import`(경로), `for`·`range`·`if`·`switch`(`true`), `binaryOp`(`+`, `==` 등), `stringLiteral`(같은 문자열), `stringLiteralContains`, `numberLiteral`. 주석과 문자열 안의 글자는 코드로 세지 않습니다.
-- 컴파일 오류, panic, 시간 초과(5초)는 그 사례의 실패로 채점합니다. 지금은 컴파일 결과나 종료 코드를 따로 묻는 체크(`compile`, `exit`)가 없습니다. 버그 고치기 같은 다음 유형에서 더합니다.
+- `compile` 체크는 컴파일되면 통과합니다(`entry`가 있으면 사례 하네스와 함께 컴파일). `exit` 체크는 프로그램 문제에서 종료 코드(`code`, 기본 0)나 panic(`panics: true`)을 확인하고, `stdin`을 줄 수 있습니다([G-005](/docs/decisions.md#g-005-버그-고치기빈칸-채우기와-compileexit-체크--확정)).
+- 컴파일 오류, panic, 시간 초과(5초)는 그 사례의 실패로 채점합니다.
+
+### 버그 고치기 문제
+
+`fix_bug`는 버그가 있는 코드와 그 증상을 주고 고치게 하는 문제입니다. 체크는 코드 작성 문제와 같습니다.
+
+```yaml
+type: fix_bug
+spec:
+  entry: Sum
+  bugDescription: 1부터 n까지 더해야 하는데 결과가 n만큼 작게 나와요.   # 증상만, 원인은 쓰지 않음
+  buggy: |
+    package main
+
+    func Sum(n int) int {
+    	total := 0
+    	for i := 1; i < n; i++ {
+    		total += i
+    	}
+    	return total
+    }
+  solution: |                 # i <= n 으로 고친 코드
+    ...
+  checks:
+    - { id: three, kind: call, args: ['3'], want: ['6'] }
+  maxEditDistance: 4          # 선택: 바꾼 토큰이 이보다 많으면 점수 0.8배(정답은 유지)
+  bugMisconception: go.mc.off-by-one   # 선택: 아직 틀리면 보고할 오개념
+```
+
+- `buggy`는 컴파일되지 않는 코드여도 됩니다(컴파일 오류 고치기에는 `compile` 체크를 씁니다).
+- `pnpm content:check:run`이 `buggy`가 적어도 하나의 체크를 통과하지 못하는지, `solution`이 모두 통과하는지, `solution`이 gofmt 형식인지 확인합니다.
 
 ## 디렉터리 구조
 

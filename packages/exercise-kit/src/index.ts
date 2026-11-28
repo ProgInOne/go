@@ -5,6 +5,7 @@ import {
   registerExerciseType,
 } from '@proginone/exercise-core';
 import { parseGoRun, type GoRun, type GoRunPlan } from './run-contract.ts';
+import { fixBug } from './types/fix-bug.ts';
 import { implementFunction } from './types/implement-function.ts';
 import { predictOutput } from './types/predict-output.ts';
 
@@ -13,6 +14,7 @@ export const EXERCISE_TYPE_IDS = [
   ...COMMON_EXERCISE_TYPE_IDS,
   'predict_output',
   'implement_function',
+  'fix_bug',
 ] as const;
 
 /**
@@ -26,6 +28,7 @@ export const registry = createExerciseRegistry<GoRun, GoRunPlan>({
     ...COMMON_EXERCISE_TYPES,
     registerExerciseType(predictOutput),
     registerExerciseType(implementFunction),
+    registerExerciseType(fixBug),
   ],
   parseRun: parseGoRun,
 });
@@ -78,19 +81,38 @@ export {
   type RunProgram,
 } from './run-contract.ts';
 export {
+  buildCodePlan,
   buildHarness,
   checkDescription,
   CODE_ANSWER_MAX_LENGTH,
+  codeAnswerSchema,
+  codeCheckSchema,
+  gradeCode,
   HARNESS_FILE,
-  implementFunctionAnswerSchema,
-  implementFunctionPublicSpecSchema,
   LEARNER_FILE,
   learnerCompileText,
-  type ImplementCheck,
+  publicCheckSchema,
+  type CodeAnswer,
+  type CodeCheck,
+  type PublicCheck,
+} from './code-checks.ts';
+export {
+  implementFunctionAnswerSchema,
+  implementFunctionPublicSpecSchema,
   type ImplementFunctionAnswer,
   type ImplementFunctionPublicSpec,
   type ImplementFunctionSpec,
 } from './types/implement-function.ts';
+export {
+  fixBugAnswerSchema,
+  fixBugPublicSpecSchema,
+  goTokens,
+  REWRITE_PENALTY,
+  tokenEditDistance,
+  type FixBugAnswer,
+  type FixBugPublicSpec,
+  type FixBugSpec,
+} from './types/fix-bug.ts';
 export {
   expectedFromObservation,
   PREDICT_ANSWER_MAX_LENGTH,

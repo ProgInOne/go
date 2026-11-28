@@ -1,4 +1,4 @@
-import type { ImplementFunctionAnswer, ImplementFunctionPublicSpec } from '@proginone/exercise-kit';
+import type { CodeAnswer, PublicCheck } from '@proginone/exercise-kit';
 import { FormatError, type CodeEditorHandle } from '@proginone/exercise-ui';
 import { Button } from '@proginone/ui';
 import { AlignLeft, Play, RotateCcw } from 'lucide-react';
@@ -9,10 +9,19 @@ import { ToolchainNotice } from '../go/ToolchainNotice.tsx';
 
 const GoEditor = lazy(() => import('../go/GoEditor.tsx'));
 
+/** What the code renderer needs: implement_function's spec, or fix_bug's with its buggy code. */
+export interface CodeExerciseSpec {
+  starter: string;
+  entry?: string | undefined;
+  checks: PublicCheck[];
+  /** fix_bug: the symptom, shown above the code. */
+  bugDescription?: string | undefined;
+}
+
 export interface ImplementFunctionProps {
-  spec: ImplementFunctionPublicSpec;
-  value: ImplementFunctionAnswer;
-  onChange: (answer: ImplementFunctionAnswer) => void;
+  spec: CodeExerciseSpec;
+  value: CodeAnswer;
+  onChange: (answer: CodeAnswer) => void;
   disabled?: boolean;
   labelledBy?: string;
 }
@@ -65,6 +74,12 @@ export function ImplementFunction({
 
   return (
     <div className="grid gap-3">
+      {spec.bugDescription !== undefined && (
+        <p className="m-0 rounded-md border border-line bg-subtle px-3 py-2" role="note">
+          <span className="font-semibold">버그 증상: </span>
+          {spec.bugDescription}
+        </p>
+      )}
       {spec.entry !== undefined && (
         <p className="m-0 text-fg-secondary">
           <code>{spec.entry}</code> 함수를 완성해요. <code>main</code> 함수는 쓰지 않아요.

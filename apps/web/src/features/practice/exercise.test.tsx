@@ -143,3 +143,31 @@ describe('implement_function in the web app', () => {
     expect(parsePublicSpec('implement_function', { starter: 1 })).toBeNull();
   });
 });
+
+describe('fix_bug in the web app', () => {
+  it('starts from the buggy code and shows the symptom', () => {
+    const exercise = parsePublicSpec('fix_bug', {
+      buggy: 'package main\n\nfunc Add(a, b int) int {\n\treturn a - b\n}\n',
+      entry: 'Add',
+      bugDescription: '결과가 작아요.',
+      checks: [{ id: 'small', kind: 'call', description: 'Add(3, 4)의 결과가 7', hidden: false }],
+    });
+    if (!exercise) throw new Error('spec');
+    expect(initialAnswer(exercise)).toEqual({
+      code: 'package main\n\nfunc Add(a, b int) int {\n\treturn a - b\n}\n',
+    });
+    expect(notReadyReason(exercise)).toBe('코드를 고쳐 주세요');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 404 }))),
+    );
+    render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <Harness exercise={exercise} seen={[]} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent('버그 증상: 결과가 작아요.');
+  });
+});

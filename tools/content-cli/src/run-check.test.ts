@@ -236,4 +236,36 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
       ]);
     });
   });
+
+  describe('fix_bug', () => {
+    it('reports buggy code that already passes every check', async () => {
+      const root = writeContent((files) => {
+        files[
+          'courses/go-basics/modules/01-start/lessons/01-first-program/exercises/004-fix.yaml'
+        ] = {
+          id: 'go-basics.start.first-program.fix-add',
+          type: 'fix_bug',
+          difficulty: 2,
+          concepts: [{ id: 'go.basics.println', weight: 1 }],
+          estimatedSeconds: 120,
+          prompt: '버그를 고치세요.',
+          spec: {
+            buggy: 'package main\n\nfunc Add(a, b int) int {\n\treturn a + b\n}',
+            solution: 'package main\n\nfunc Add(a, b int) int {\n\treturn a + b\n}',
+            entry: 'Add',
+            checks: [{ id: 'small', kind: 'call', args: ['3', '4'], want: ['7'] }],
+            bugDescription: '결과가 이상해요.',
+          },
+          hints: ['a', 'b', 'c'],
+          explanation: '설명',
+          review: { status: 'draft', draftedBy: 'ai:claude' },
+        };
+      });
+      const result = checkContent(root, { skipExpectations: true });
+      await runCheckContent(result, runner, { root });
+      expect(result.diagnostics.items.map((d) => d.message)).toContainEqual(
+        expect.stringContaining('버그가 있는 코드가 모든 사례를 통과합니다'),
+      );
+    });
+  });
 });

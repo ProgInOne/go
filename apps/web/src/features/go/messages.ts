@@ -56,7 +56,13 @@ export function toolchainProblem(status: GoToolchain): string | null {
 /** How failed code checks read in the result banner (JS D-097: the language owns its checks). */
 export const GO_CHECK_LABELS = {
   kind: (kind: string): string | undefined =>
-    ({ call: '함수 호출', stdout: '출력', source: '코드 구조' })[kind],
+    ({
+      call: '함수 호출',
+      stdout: '출력',
+      source: '코드 구조',
+      compile: '컴파일',
+      exit: '종료 방식',
+    })[kind],
   reason: (reason: string): string | undefined =>
     (
       ({
