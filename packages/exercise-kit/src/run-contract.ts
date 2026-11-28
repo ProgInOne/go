@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sourceFactsSchema } from './source.ts';
 
 // The Go runner contract (G-002, G-003): what a code-running exercise type asks the server to
 // run (plan), and what comes back (run). The server and content-cli execute a plan with the
@@ -22,6 +23,8 @@ export interface GoPlannedRun {
 
 export interface GoRunPlan {
   runs: GoPlannedRun[];
+  /** Source to read with the analyzer for `source` checks (G-004). */
+  analyze?: { source: string };
 }
 
 /** Maximum programs one plan may run (program checks with different standard input). */
@@ -59,8 +62,15 @@ export const goRunSchema = z.object({
   /** The secret the harness printed its result lines with. */
   marker: z.string().min(16).max(128),
   runs: z.array(ranSchema).max(MAX_PLANNED_RUNS),
+  /** Analyzer facts when the plan asked for them; null when the analyzer failed. */
+  facts: sourceFactsSchema.nullable().optional(),
 });
 export type GoRun = z.infer<typeof goRunSchema>;
+
+/** Reads source with the analyzer (go-runner `analyze`); `facts` is untrusted JSON. */
+export type AnalyzeSource = (
+  source: string,
+) => Promise<{ ok: true; facts: unknown } | { ok: false; reason: string }>;
 
 /** The registry's `parseRun`: validates a run result before a grader sees it. */
 export function parseGoRun(
@@ -132,6 +142,7 @@ export async function executeRunPlan(
   plan: GoRunPlan,
   marker: string,
   run: RunProgram,
+  analyze?: AnalyzeSource,
 ): Promise<GoRun> {
   const runs: GoRanProgram[] = [];
   for (const planned of plan.runs.slice(0, MAX_PLANNED_RUNS)) {
@@ -146,5 +157,8 @@ export async function executeRunPlan(
     });
     runs.push(toRan(planned.id, result));
   }
-  return { marker, runs };
+  if (!plan.analyze) return { marker, runs };
+  const analyzed = analyze ? await analyze(plan.analyze.source) : null;
+  const parsed = analyzed?.ok ? sourceFactsSchema.safeParse(analyzed.facts) : null;
+  return { marker, runs, facts: parsed?.success ? parsed.data : null };
 }

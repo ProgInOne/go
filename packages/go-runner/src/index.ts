@@ -36,6 +36,7 @@ export { VIRTUAL_EPOCH_NS } from './wasi.ts';
 export {
   createGoRunner,
   type CreateGoRunnerOptions,
+  type AnalyzeResult,
   type GoRunner,
   type GoRunRequest,
   type GoRunResult,

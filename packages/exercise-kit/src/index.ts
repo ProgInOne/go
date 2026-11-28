@@ -50,6 +50,16 @@ export const {
 } = registry;
 
 export {
+  describeRule,
+  judgeSource,
+  ruleMatches,
+  sourceFactsSchema,
+  sourceRuleSchema,
+  type SourceFacts,
+  type SourceRule,
+  type SourceVerdict,
+} from './source.ts';
+export {
   executeRunPlan,
   GO_RUN_OUTCOMES,
   GRADING_SEED,
@@ -57,6 +67,7 @@ export {
   MARKER_PLACEHOLDER,
   MAX_PLANNED_RUNS,
   parseGoRun,
+  type AnalyzeSource,
   type GoPlannedRun,
   type GoRanProgram,
   type GoRun,

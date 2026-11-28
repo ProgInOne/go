@@ -55,7 +55,8 @@ export function toolchainProblem(status: GoToolchain): string | null {
 
 /** How failed code checks read in the result banner (JS D-097: the language owns its checks). */
 export const GO_CHECK_LABELS = {
-  kind: (kind: string): string | undefined => ({ call: '함수 호출', stdout: '출력' })[kind],
+  kind: (kind: string): string | undefined =>
+    ({ call: '함수 호출', stdout: '출력', source: '코드 구조' })[kind],
   reason: (reason: string): string | undefined =>
     (
       ({
@@ -70,6 +71,9 @@ export const GO_CHECK_LABELS = {
         COMPILE_TIMEOUT: '컴파일 시간 초과',
         NO_RESULT: '결과가 없어요',
         CRASH: '실행 환경 문제',
+        SOURCE_MISSING: '필요한 코드가 없어요',
+        SOURCE_FORBIDDEN: '쓰지 않아야 할 코드가 있어요',
+        PARSE_ERROR: '코드를 읽을 수 없어요(문법 오류)',
       }) as Record<string, string>
     )[reason],
 };

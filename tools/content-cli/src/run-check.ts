@@ -80,7 +80,7 @@ function firstDifference(a: string, b: string): number {
  */
 export async function runCheckContent(
   result: CheckResult,
-  runner: Pick<GoRunner, 'run' | 'format'>,
+  runner: Pick<GoRunner, 'run' | 'format' | 'analyze'>,
   options: RunCheckOptions,
 ): Promise<RunCheckStats> {
   const diag = result.diagnostics;
@@ -256,7 +256,7 @@ async function runPredicts(
  */
 async function runCodeExercises(
   result: CheckResult,
-  runner: Pick<GoRunner, 'run' | 'format'>,
+  runner: Pick<GoRunner, 'run' | 'format' | 'analyze'>,
 ): Promise<{ codeExercises: number; codeExercisesPassed: number }> {
   const diag = result.diagnostics;
   const exercises = result.source.courses.flatMap((c) =>
@@ -293,8 +293,11 @@ async function runCodeExercises(
           answer,
           purpose: 'grading',
         });
-        const run = await executeRunPlan(plan, randomBytes(16).toString('hex'), (input) =>
-          runner.run(input),
+        const run = await executeRunPlan(
+          plan,
+          randomBytes(16).toString('hex'),
+          (input) => runner.run(input),
+          (source) => runner.analyze(source),
         );
         return gradeSubmission({ typeId: 'implement_function', spec, answer, run });
       };

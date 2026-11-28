@@ -53,3 +53,10 @@ ProgInOne Go 저장소에서 합의한 제품·아키텍처 결정을 기록합�
 - **문제 화면**: 함수 작성 문제(`entry` 있음)는 "제출(채점)"만, 프로그램 작성 문제는 "실행"도 둡니다. 에디터와 gofmt, 체크별 결과 목록(JS D-097: 언어 저장소)을 두고, 설정 > 화면의 "작업대 테마"를 다시 보여 줍니다.
 - **콘텐츠 검증**: `content:check:run`이 코드 문제의 모범 답안은 모든 체크를 통과하고, 시작 코드는 적어도 하나를 통과하지 못하는지 확인합니다.
 - 순서: ⑥-1 `predict_output` ⑥-2 `implement_function` 그다음 실제 `go-basics`에 실행 예제와 코드 문제를 더하고 AI 교차 검토.
+
+## G-004. 소스 구조 검사 — `확정`
+- 2026-11-29, 사용자 결정(추천안 승인). 출력 비교만으로는 `fmt.Println("1 + 2 = 3")`처럼 답을 그대로 적어도 통과하는 문제를 막습니다.
+- **Go 표준 라이브러리 파서로 읽습니다.** `packages/go-runner/analyzer/main.go`(`go/parser`, `go/ast`)를 학습자의 Go로 한 번 `wasip1`로 컴파일해 캐시에 두고, 학습자 코드처럼 최소 WASI 샌드박스에서 실행합니다. 코드는 표준 입력으로 넘기고, 분석기는 선언·대입·호출·제어문·연산자·리터럴 같은 사실을 JSON으로 돌려줍니다. 주석과 문자열 안의 글자는 코드로 세지 않습니다. 정규식·토큰 검사는 주석과 문자열 때문에 틀리기 쉽고, tree-sitter는 의존성이 크고 실제 Go와 문법이 어긋날 수 있어 고르지 않았습니다.
+- **체크 종류 `source`**: `require`(모두 있어야 함)와 `forbid`(하나도 없어야 함)에 한 키짜리 규칙을 적습니다. 규칙은 `shortVarDecl`, `varDecl`, `constDecl`, `assign`, `call`, `funcDecl`, `import`, `for`, `range`, `if`, `switch`, `binaryOp`, `stringLiteral`, `stringLiteralContains`, `numberLiteral`입니다. 판정은 TypeScript(`packages/exercise-kit/src/source.ts`)가 하고, 실패하면 처음 어긋난 규칙을 말로 보여 줍니다. 요구 사항이므로 숨기지 않습니다.
+- 실행 계획에 `analyze`를 더하고 실행 결과에 `facts`를 담습니다(Go 러너 계약). 분석기가 실패하면 실행 환경 문제로 보고 숙련도에 반영하지 않습니다.
+- `implement_function`에서 먼저 쓰고, 다음 유형(`fix_bug`, `fill_blank`)도 같은 체크를 씁니다.

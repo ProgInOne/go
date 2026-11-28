@@ -72,7 +72,12 @@ describe.skipIf(lookup.status !== 'ok')('implement_function with the real Go', (
       answer: { code },
       purpose: 'grading',
     });
-    const run = await executeRunPlan(plan, marker, (input) => runner.run(input));
+    const run = await executeRunPlan(
+      plan,
+      marker,
+      (input) => runner.run(input),
+      (source) => runner.analyze(source),
+    );
     return gradeSubmission({ typeId: 'implement_function', spec, answer: { code }, run });
   }
 
@@ -155,6 +160,61 @@ describe.skipIf(lookup.status !== 'ok')('implement_function with the real Go', (
         detail: { expected: '안녕, 고퍼', actual: '안녕' },
       }),
       expect.objectContaining({ id: 'go', passed: false }),
+    ]);
+  });
+
+  it('checks how the code is written, not only what it prints (G-004)', async () => {
+    const spec = {
+      starter: 'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("가격:")\n}\n',
+      solution:
+        'package main\n\nimport "fmt"\n\nfunc main() {\n\tprice := 1000\n\tprice = price + 300\n\tfmt.Println("가격:", price)\n}\n',
+      checks: [
+        { id: 'output', kind: 'stdout', text: '가격: 1300' },
+        {
+          id: 'how',
+          kind: 'source',
+          description: '`:=`로 만든 뒤 `=`로 값을 바꿈',
+          require: [{ shortVarDecl: 'price' }, { assign: 'price' }],
+          forbid: [{ stringLiteralContains: '1300' }, { numberLiteral: '1300' }],
+        },
+      ],
+    };
+    expect(await grade(spec, spec.solution)).toMatchObject({ correct: true });
+    const hardcoded = await grade(
+      spec,
+      'package main\n\nimport "fmt"\n\n// price := 1\nfunc main() {\n\tfmt.Println("가격:", 1300)\n}\n',
+    );
+    expect(hardcoded.correct).toBe(false);
+    expect(hardcoded.checkResults).toEqual([
+      expect.objectContaining({ id: 'output', passed: true }),
+      expect.objectContaining({
+        id: 'how',
+        passed: false,
+        reason: 'SOURCE_MISSING',
+        visible: true,
+        detail: { expected: '`price :=`로 변수 선언' },
+      }),
+    ]);
+    const loop = {
+      ...addSpec,
+      solution:
+        'package main\n\nfunc Add(a, b int) int {\n\tfor i := 0; i < b; i++ {\n\t\ta++\n\t}\n\treturn a\n}\n',
+      checks: [
+        { id: 'small', kind: 'call', args: ['3', '4'], want: ['7'] },
+        {
+          id: 'loop',
+          kind: 'source',
+          description: '`for` 반복문으로 더함',
+          require: [{ for: true }],
+          forbid: [{ binaryOp: '+' }],
+        },
+      ],
+    };
+    expect(await grade(loop, loop.solution)).toMatchObject({ correct: true });
+    const plus = await grade(loop, ADD_SOLUTION);
+    expect(plus.checkResults?.map((c) => [c.id, c.passed])).toEqual([
+      ['small', true],
+      ['loop', false],
     ]);
   });
 });
