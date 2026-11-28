@@ -12,6 +12,7 @@ import {
   type VerifyIssue,
 } from '@proginone/exercise-core';
 import { z } from 'zod';
+import { judgeSource, sourceRuleSchema } from '../source.ts';
 import {
   MARKER_PLACEHOLDER,
   MAX_PLANNED_RUNS,
@@ -59,11 +60,29 @@ const stdoutCheckSchema = z.object({
   hidden: z.boolean().default(false),
 });
 
+/**
+ * What the code must (`require`) and must not (`forbid`) contain (G-004), judged on the Go
+ * analyzer's facts. Always visible: it is a requirement, not a hidden test.
+ */
+const sourceCheckSchema = z
+  .object({
+    id: localIdSchema,
+    kind: z.literal('source'),
+    require: z.array(sourceRuleSchema).max(20).default([]),
+    forbid: z.array(sourceRuleSchema).max(20).default([]),
+    /** What the learner reads, e.g. "`:=`로 만든 뒤 `=`로 값을 바꿈". */
+    description: z.string().min(1).max(300),
+    hidden: z.literal(false).default(false),
+  })
+  .refine((c) => c.require.length + c.forbid.length > 0, 'a source check needs a rule');
+
 export const implementCheckSchema = z.discriminatedUnion('kind', [
   callCheckSchema,
   stdoutCheckSchema,
+  sourceCheckSchema,
 ]);
 export type ImplementCheck = z.infer<typeof implementCheckSchema>;
+type SourceCheck = Extract<ImplementCheck, { kind: 'source' }>;
 
 export const implementFunctionSpecSchema = z
   .object({
@@ -84,19 +103,19 @@ export const implementFunctionSpecSchema = z
     );
     const wanted = spec.entry === undefined ? 'stdout' : 'call';
     spec.checks.forEach((c, i) => {
-      if (c.kind !== wanted) {
+      if (c.kind !== wanted && c.kind !== 'source') {
         ctx.addIssue({
           code: 'custom',
           message:
             wanted === 'call'
-              ? 'with entry, checks are call checks'
-              : 'without entry, checks are stdout checks',
+              ? 'with entry, checks are call or source checks'
+              : 'without entry, checks are stdout or source checks',
           path: ['checks', i, 'kind'],
         });
       }
     });
     if (wanted === 'stdout') {
-      const inputs = new Set(spec.checks.map((c) => (c.kind === 'stdout' ? (c.stdin ?? '') : '')));
+      const inputs = new Set(stdinsOf(spec.checks));
       if (inputs.size > MAX_PLANNED_RUNS) {
         ctx.addIssue({
           code: 'custom',
@@ -110,7 +129,7 @@ export type ImplementFunctionSpec = z.infer<typeof implementFunctionSpecSchema>;
 
 const publicCheckSchema = z.object({
   id: z.string(),
-  kind: z.enum(['call', 'stdout']),
+  kind: z.enum(['call', 'stdout', 'source']),
   description: z.string(),
   hidden: z.boolean(),
   /** Visible checks only. */
@@ -140,6 +159,7 @@ export function checkDescription(
   index: number,
 ): string {
   if (check.description) return check.description;
+  if (check.kind === 'source') return '코드 구조';
   if (check.hidden) return `숨겨진 사례 ${String(index + 1)}`;
   if (check.kind === 'call') {
     return `${spec.entry ?? '?'}(${check.args.join(', ')})의 결과가 ${check.want.join(', ')}`;
@@ -147,9 +167,10 @@ export function checkDescription(
   return check.match === 'contains' ? '출력에 기대한 내용이 있음' : '출력이 기대한 그대로';
 }
 
-const stdinsOf = (checks: readonly ImplementCheck[]) => [
-  ...new Set(checks.map((c) => (c.kind === 'stdout' ? (c.stdin ?? '') : ''))),
-];
+/** The distinct standard inputs of the stdout checks; one program run each. */
+function stdinsOf(checks: readonly ImplementCheck[]): string[] {
+  return [...new Set(checks.flatMap((c) => (c.kind === 'stdout' ? [c.stdin ?? ''] : [])))];
+}
 
 /**
  * Standard packages a case's arguments or expected values may name (`errors.New("…")`,
@@ -346,10 +367,45 @@ function gradeRun(spec: ImplementFunctionSpec, run: GoRun) {
     }
   };
 
+  const sourceResult = (check: SourceCheck, i: number): CheckResult => {
+    const base = {
+      id: check.id,
+      kind: check.kind,
+      required: true,
+      weight: 1,
+      visible: true,
+      description: checkDescription(spec, check, i),
+    };
+    if (!run.facts) {
+      // The analyzer itself failed: not evidence about the learner.
+      state.outcome = 'sandbox_failure';
+      return { ...base, passed: false, reason: 'CRASH' };
+    }
+    const verdict = judgeSource(check, run.facts);
+    if (verdict.passed) return { ...base, passed: true };
+    return {
+      ...base,
+      passed: false,
+      reason: verdict.reason ?? 'SOURCE_MISSING',
+      ...(verdict.rule === undefined
+        ? {}
+        : {
+            detail:
+              verdict.reason === 'SOURCE_FORBIDDEN'
+                ? { actual: verdict.rule }
+                : { expected: verdict.rule },
+          }),
+    };
+  };
+
   if (spec.entry !== undefined) {
     const ran = run.runs.find((r) => r.id === 'calls');
     const lines = ran ? harnessLines(ran.stdout, run.marker) : new Map<string, CaseLine>();
     spec.checks.forEach((check, i) => {
+      if (check.kind === 'source') {
+        checkResults.push(sourceResult(check, i));
+        return;
+      }
       const line = lines.get(check.id);
       const base = {
         id: check.id,
@@ -379,10 +435,15 @@ function gradeRun(spec: ImplementFunctionSpec, run: GoRun) {
         checkResults.push({ ...base, passed: false, reason: stopOf(ran)?.reason ?? 'NO_RESULT' });
       }
     });
-    if (ran?.outcome !== 'exit' || lines.size < spec.checks.length) noteStop(ran);
+    const calls = spec.checks.filter((c) => c.kind === 'call').length;
+    if (ran?.outcome !== 'exit' || lines.size < calls) noteStop(ran);
   } else {
     const stdins = stdinsOf(spec.checks);
     spec.checks.forEach((check, i) => {
+      if (check.kind === 'source') {
+        checkResults.push(sourceResult(check, i));
+        return;
+      }
       if (check.kind !== 'stdout') return;
       const ran = run.runs.find(
         (r) => r.id === `stdin-${String(stdins.indexOf(check.stdin ?? ''))}`,
@@ -441,6 +502,7 @@ export const implementFunction: ExerciseTypeDef<
       starter: spec.starter,
       checks: spec.checks.map((c, i) => {
         const description = checkDescription(spec, c, i);
+        if (c.kind === 'source') return { id: c.id, kind: c.kind, description, hidden: false };
         if (c.hidden) return { id: c.id, kind: c.kind, description, hidden: true };
         return c.kind === 'call'
           ? { id: c.id, kind: c.kind, description, hidden: false, args: c.args, want: c.want }
@@ -463,8 +525,12 @@ export const implementFunction: ExerciseTypeDef<
     const learner = { name: LEARNER_FILE, content: answer.code };
     const checks =
       options.purpose === 'interactive' ? spec.checks.filter((c) => !c.hidden) : spec.checks;
+    const analyze = spec.checks.some((c) => c.kind === 'source')
+      ? { analyze: { source: answer.code } }
+      : {};
     if (spec.entry !== undefined) {
       return {
+        ...analyze,
         runs: [
           {
             id: 'calls',
@@ -474,6 +540,7 @@ export const implementFunction: ExerciseTypeDef<
       };
     }
     return {
+      ...analyze,
       runs: stdinsOf(spec.checks).map((stdin, i) => ({
         id: `stdin-${String(i)}`,
         files: [learner],

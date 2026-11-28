@@ -190,4 +190,26 @@ wg.Wait()`;
       diagnostics: [{ file: 'main.go', line: 2 }],
     });
   });
+
+  it('reads source with the Go parser, ignoring comments and imports', async () => {
+    const source =
+      'package main\n\nimport "fmt"\n\n// price := 9\nfunc main() {\n\tprice := 1000\n\tprice = price + 300\n\tfmt.Println("가격:", price)\n}\n';
+    const first = await runner.analyze(source);
+    expect(first).toMatchObject({
+      ok: true,
+      facts: {
+        parseError: null,
+        imports: ['fmt'],
+        shortVarDecls: ['price'],
+        assigns: [{ name: 'price', op: '=' }],
+        calls: ['fmt.Println'],
+        binaryOps: ['+'],
+        stringLiterals: ['가격:'],
+        numberLiterals: ['1000', '300'],
+      },
+    });
+    const broken = await runner.analyze('package main\nfunc main( {\n');
+    if (!broken.ok) throw new Error(broken.reason);
+    expect((broken.facts as { parseError: string }).parseError).toContain('main.go:2');
+  });
 });

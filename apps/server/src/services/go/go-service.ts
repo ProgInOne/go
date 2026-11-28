@@ -195,8 +195,11 @@ export class GoService {
     if (!this.runner) throw unavailableAppError(this.status());
     const runner = this.runner;
     const started = performance.now();
-    const run = await executeRunPlan(plan, randomBytes(16).toString('hex'), (input) =>
-      runner.run(input),
+    const run = await executeRunPlan(
+      plan,
+      randomBytes(16).toString('hex'),
+      (input) => runner.run(input),
+      (source) => runner.analyze(source),
     );
     this.options.log.info(
       { runs: run.runs.map((r) => r.outcome), ms: Math.round(performance.now() - started) },

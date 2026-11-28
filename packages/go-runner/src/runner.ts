@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { compileGo, type CompileResult, type GoWorkDirs, type SourceFile } from './compile.ts';
@@ -19,9 +19,17 @@ export interface GoRunRequest {
   };
 }
 
+/** What the source analyzer reported (G-004); `facts` is untrusted JSON for the caller to validate. */
+export type AnalyzeResult = { ok: true; facts: unknown } | { ok: false; reason: string };
+
 export interface GoRunner {
   readonly toolchain: GoToolchain;
   run(request: GoRunRequest): Promise<GoRunResult>;
+  /**
+   * Reads Go source with the standard library parser in the same sandbox (analyzer/main.go,
+   * compiled once per runner) and returns the facts source checks look for.
+   */
+  analyze(source: string): Promise<AnalyzeResult>;
   format(source: string): Promise<FormatResult>;
   /** Compiles an empty program once so the first learner run does not pay for the cold cache. */
   prewarm(): Promise<void>;
@@ -57,6 +65,8 @@ class Semaphore {
   }
 }
 
+const ANALYZER_SOURCE = new URL('../analyzer/main.go', import.meta.url);
+
 export function createGoRunner(options: CreateGoRunnerOptions): GoRunner {
   const dirs: GoWorkDirs = {
     cache: join(options.dataDir, 'go-build'),
@@ -85,9 +95,47 @@ export function createGoRunner(options: CreateGoRunnerOptions): GoRunner {
       return { phase: 'run', compileMs: compile.durationMs, run: result };
     });
 
+  /** The analyzer, compiled with the learner's Go the first time it is needed. */
+  let analyzer: Promise<Uint8Array> | null = null;
+  const analyzerWasm = () =>
+    (analyzer ??= (async () => {
+      const content = await readFile(ANALYZER_SOURCE, 'utf8');
+      const compiled = await compileGo({ toolchain, dirs, files: [{ name: 'main.go', content }] });
+      if (!compiled.ok) {
+        throw new Error(
+          `source analyzer did not compile: ${'output' in compiled ? compiled.output : compiled.reason}`,
+        );
+      }
+      return compiled.wasm;
+    })().catch((error: unknown) => {
+      analyzer = null; // try again next time
+      throw error;
+    }));
+
+  const analyze = (source: string) =>
+    gate.use(async (): Promise<AnalyzeResult> => {
+      let wasm: Uint8Array;
+      try {
+        wasm = await analyzerWasm();
+      } catch (error) {
+        return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+      }
+      // runWasm works on its own memory-limited copy, so the cached bytes stay usable.
+      const result = await runWasm({ wasm, stdin: source, timeoutMs: 5_000 });
+      if (result.reason !== 'exit' || result.exitCode !== 0) {
+        return { ok: false, reason: `analyzer ${result.reason}` };
+      }
+      try {
+        return { ok: true, facts: JSON.parse(result.stdout) as unknown };
+      } catch {
+        return { ok: false, reason: 'analyzer printed no JSON' };
+      }
+    });
+
   return {
     toolchain,
     run,
+    analyze,
     format: (source) => formatGo({ toolchain, workDir: dirs.work, source }),
     async prewarm() {
       await mkdir(dirs.work, { recursive: true });

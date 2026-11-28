@@ -112,6 +112,17 @@ spec:
 - `entry`가 없으면 `stdout` 체크만 씁니다. `text`는 기대 출력이고 `match`는 `exact`(기본, 줄 끝 공백과 끝 빈 줄 무시)나 `contains`입니다. `stdin`으로 표준 입력을 줄 수 있습니다(서로 다른 입력은 10개까지).
 - `hidden: true` 사례는 학습자에게 이름("숨겨진 사례 N")만 보이고, 실패해도 입력과 기대값을 보여 주지 않습니다. 보이는 사례를 하나 이상 둡니다.
 - `pnpm content:check:run`이 `starter`와 `solution`이 gofmt 형식인지, `solution`이 모든 사례를 통과하는지, `starter`가 적어도 하나를 통과하지 못하는지 서버와 같은 방법으로 채점해 확인합니다.
+- `source` 체크로 코드를 어떻게 썼는지 확인할 수 있습니다([G-004](/docs/decisions.md#g-004-소스-구조-검사--확정)). 출력만 맞히는 풀이(답을 문자열로 그대로 적기 등)를 막을 때 씁니다.
+
+  ```yaml
+  - id: how
+    kind: source
+    description: '`:=`로 만든 뒤 `=`로 값을 바꿈'   # 학습자에게 보이는 요구 사항
+    require: [{ shortVarDecl: price }, { assign: price }]
+    forbid: [{ stringLiteralContains: '1300' }, { numberLiteral: '1300' }]
+  ```
+
+  규칙: `shortVarDecl`·`varDecl`·`constDecl`(이름), `assign`(이름, `=`·`+=`·`++` 모두), `call`(`fmt.Println`처럼 패키지 포함), `funcDecl`, `import`(경로), `for`·`range`·`if`·`switch`(`true`), `binaryOp`(`+`, `==` 등), `stringLiteral`(같은 문자열), `stringLiteralContains`, `numberLiteral`. 주석과 문자열 안의 글자는 코드로 세지 않습니다.
 - 컴파일 오류, panic, 시간 초과(5초)는 그 사례의 실패로 채점합니다. 지금은 컴파일 결과나 종료 코드를 따로 묻는 체크(`compile`, `exit`)가 없습니다. 버그 고치기 같은 다음 유형에서 더합니다.
 
 ## 디렉터리 구조
