@@ -1,0 +1,53 @@
+id: go-basics.start.variables.fix-redeclare
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.vars.short-declaration, weight: 1 }
+tags: [short-declaration, compile-error]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `level`을 `2`로 바꿔 출력하려고 하지만 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '컴파일하면 `no new variables on left side of :=` 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	level := 1
+    	level := 2
+    	fmt.Println(level)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	level := 1
+    	level = 2
+    	fmt.Println(level)
+    }
+  checks:
+    - { id: builds, kind: compile }
+    - { id: output, kind: stdout, text: '2', description: '`2`가 출력됨' }
+    - id: keep
+      kind: source
+      description: '`level := 1`로 만든 뒤 `=`로 값을 바꿈'
+      require: [{ shortVarDecl: level }, { assign: level }]
+  maxEditDistance: 3
+  bugMisconception: go.mc.short-decl-reassigns
+misconceptions: [go.mc.short-decl-reassigns]
+hints:
+  - 오류 메시지가 가리키는 줄과 기호를 찾아보세요.
+  - 그 줄은 새 변수를 만들려는 건가요, 이미 있는 변수의 값을 바꾸려는 건가요?
+  - 이미 있는 변수의 값을 바꿀 때 쓰는 기호로 바꿔 보세요.
+explanation: |
+  둘째 `level := 2`를 `level = 2`로 고치면 돼요.
+
+  `level`은 첫 줄에서 이미 만들었어요. 같은 범위에서 다시 `:=`를 쓰면 왼쪽에 새 변수가 없어서 컴파일 오류가 나요. 값을 바꿀 때는 `=`를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

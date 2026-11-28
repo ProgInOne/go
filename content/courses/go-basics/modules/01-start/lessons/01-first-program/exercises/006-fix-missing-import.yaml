@@ -1,0 +1,43 @@
+id: go-basics.start.first-program.fix-missing-import
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.basics.println, weight: 1 }
+tags: [import, fmt, compile-error]
+estimatedSeconds: 120
+prompt: 아래 프로그램을 실행하면 `안녕`이 출력되어야 하는데, 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '컴파일하면 `undefined: fmt` 오류가 나고 실행되지 않아요.'
+  buggy: |
+    package main
+
+    func main() {
+    	fmt.Println("안녕")
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	fmt.Println("안녕")
+    }
+  checks:
+    - { id: builds, kind: compile }
+    - { id: output, kind: stdout, text: 안녕, description: '`안녕`이 출력됨' }
+  maxEditDistance: 4
+  bugMisconception: go.mc.println-without-import
+misconceptions: [go.mc.println-without-import]
+hints:
+  - 오류 메시지의 `fmt`는 무엇의 이름인가요?
+  - 표준 라이브러리 패키지를 쓰려면 파일 위쪽에 무엇을 적어야 하나요?
+  - '`package main` 다음 줄에 패키지를 가져오는 문장을 더해 보세요.'
+explanation: |
+  `package main` 아래에 `import "fmt"`를 더하면 돼요.
+
+  `fmt`는 표준 라이브러리 패키지라서 가져와야 쓸 수 있어요. 가져오지 않으면 컴파일러는 `fmt`가 무엇인지 몰라 `undefined: fmt` 오류를 내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

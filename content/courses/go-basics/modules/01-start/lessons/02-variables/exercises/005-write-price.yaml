@@ -12,7 +12,7 @@ prompt: |
   1. `=`로 `price`를 지금 값에 `300`을 더한 값으로 바꿔요.
   1. `fmt.Println("가격:", price)`로 출력해요.
 
-  출력은 `가격: 1300`이어야 해요.
+  출력은 `가격: 1300`이어야 해요. `1300`은 직접 적지 말고 위 순서대로 계산해서 만들어요.
 spec:
   starter: |
     package main
@@ -38,6 +38,11 @@ spec:
       kind: stdout
       text: "가격: 1300"
       description: '`가격: 1300`이 출력됨'
+    - id: how
+      kind: source
+      description: '`:=`로 `price`를 만든 뒤 `=`로 값을 바꿈(결과 `1300`을 직접 적지 않음)'
+      require: [{ shortVarDecl: price }, { assign: price }]
+      forbid: [{ numberLiteral: '1300' }, { stringLiteralContains: '1300' }]
 misconceptions: [go.mc.short-decl-reassigns]
 hints:
   - 처음 만들 때와 값을 바꿀 때 쓰는 기호가 달라요.
@@ -47,6 +52,8 @@ explanation: |
   `price := 1000`으로 새 변수를 만들고, `price = price + 300`으로 값을 바꾼 뒤 `fmt.Println("가격:", price)`로 출력해요.
 
   둘째 줄에 `:=`를 쓰면 `no new variables on left side of :=` 컴파일 오류가 나요. `price + 300`만 쓰고 `price`에 다시 넣지 않으면 계산한 값을 버리게 되어 `price + 300 (value of type int) is not used` 컴파일 오류가 나요.
+
+  `price = 1300`이나 `fmt.Println("가격: 1300")`처럼 결과를 직접 적으면 출력은 같아도 "`:=`로 `price`를 만든 뒤 `=`로 값을 바꿈" 사례를 통과하지 못해요.
 origin: authored
 review:
   status: approved
