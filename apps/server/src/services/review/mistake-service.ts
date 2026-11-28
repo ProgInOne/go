@@ -10,15 +10,15 @@ import {
   type SolutionView,
 } from '@proginone/shared';
 import type { ContentExercise, ContentRepository } from '../../db/content/repository.ts';
-import type { UserDb } from '../../db/user/connection.ts';
-import { excludedExerciseIds } from '../../db/user/exercise-records.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { excludedExerciseIds } from '@proginone/learner-store/exercise-records';
 import {
   activeAssessmentExerciseIds,
   listGradedAttempts,
   loadSubmissions,
   solutionOpened,
   type GradedAttemptRow,
-} from '../../db/user/review-history.ts';
+} from '@proginone/learner-store/review-history';
 import { AppError } from '../../http/errors.ts';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { candidateOf, learnerContext } from '../practice/engine.ts';

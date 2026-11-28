@@ -12,9 +12,9 @@ import {
   type PaceResult,
 } from '@proginone/learning-engine';
 import type { GoalRequest, GoalStatus } from '@proginone/shared';
-import type { UserDb } from '../../db/user/connection.ts';
-import { replaceGoal } from '../../db/user/goals.ts';
-import { getDailyActivity, listDailyActivity } from '../../db/user/progress.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { replaceGoal } from '@proginone/learner-store/goals';
+import { getDailyActivity, listDailyActivity } from '@proginone/learner-store/progress';
 import { AppError } from '../../http/errors.ts';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../curriculum/content-access.ts';

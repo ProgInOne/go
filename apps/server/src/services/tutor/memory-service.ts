@@ -14,8 +14,8 @@ import {
   type TutorThreadSummaryResponse,
 } from '@proginone/shared';
 import { TutorContextSource } from '../../ai/context-source.ts';
-import type { UserDb } from '../../db/user/connection.ts';
-import { ensureLearner, newId, type Learner } from '../../db/user/learners.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { ensureLearner, newId, type Learner } from '@proginone/learner-store/learners';
 import {
   insertThreadSummary,
   messagesSince,
@@ -23,8 +23,13 @@ import {
   threadsNeedingSummary,
   toSummaryView,
   type SummaryRow,
-} from '../../db/user/summaries.ts';
-import { findThread, insertAiCall, listMessages, type ThreadRow } from '../../db/user/tutor.ts';
+} from '@proginone/learner-store/summaries';
+import {
+  findThread,
+  insertAiCall,
+  listMessages,
+  type ThreadRow,
+} from '@proginone/learner-store/tutor';
 import { aiAppError, AppError } from '../../http/errors.ts';
 import type { Logger } from '../../observability/logger.ts';
 import type { AiService } from '../ai/ai-service.ts';

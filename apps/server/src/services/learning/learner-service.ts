@@ -1,11 +1,11 @@
 import type { LearnerPatch, LearnerProfile } from '@proginone/shared';
-import type { UserDb } from '../../db/user/connection.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
 import {
   ensureLearner,
   hasLearningRecords,
   updateLearner,
   type Learner,
-} from '../../db/user/learners.ts';
+} from '@proginone/learner-store/learners';
 import type { Clock } from '../clock.ts';
 
 /**

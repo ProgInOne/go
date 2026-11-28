@@ -6,9 +6,9 @@ import {
   type SettingsPatch,
 } from '@proginone/shared';
 import { and, eq } from 'drizzle-orm';
-import type { UserDb } from '../../db/user/connection.ts';
-import { ensureLearner } from '../../db/user/learners.ts';
-import { settings } from '../../db/user/schema.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { ensureLearner } from '@proginone/learner-store/learners';
+import { settings } from '@proginone/learner-store/schema';
 import type { Logger } from '../../observability/logger.ts';
 
 const KEYS = Object.keys(SETTINGS_DEFAULTS) as (keyof Settings)[];

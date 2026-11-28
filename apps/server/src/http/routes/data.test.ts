@@ -17,9 +17,9 @@ import {
   resetResponseSchema,
 } from '@proginone/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { ensureLearner } from '../../db/user/learners.ts';
-import { UserDb } from '../../db/user/connection.ts';
-import { migrateUserDb, schemaState } from '../../db/user/migrate.ts';
+import { ensureLearner } from '@proginone/learner-store/learners';
+import { UserDb } from '@proginone/learner-store/connection';
+import { migrateUserDb, schemaState } from '@proginone/learner-store/migrate';
 import { BackupLocationService } from '../../services/backup/location.ts';
 import { BackupService } from '../../services/backup/service.ts';
 import { ContentAccess } from '../../services/curriculum/content-access.ts';

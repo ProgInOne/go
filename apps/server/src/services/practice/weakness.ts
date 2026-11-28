@@ -7,10 +7,10 @@ import {
   type WeakConceptEntry,
 } from '@proginone/learning-engine';
 import type { WeakConcept, WeakConcepts } from '@proginone/shared';
-import type { UserDb } from '../../db/user/connection.ts';
-import { excludedExerciseIds } from '../../db/user/exercise-records.ts';
-import { listMasteryConceptIds, loadConceptStates } from '../../db/user/learning-state.ts';
-import { lastSeenAtByGroup, seenExerciseIds } from '../../db/user/practice-sets.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { excludedExerciseIds } from '@proginone/learner-store/exercise-records';
+import { listMasteryConceptIds, loadConceptStates } from '@proginone/learner-store/learning-state';
+import { lastSeenAtByGroup, seenExerciseIds } from '@proginone/learner-store/practice-sets';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { candidateOf, learnerContext } from './engine.ts';

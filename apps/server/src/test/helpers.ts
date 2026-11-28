@@ -2,8 +2,8 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pino } from 'pino';
-import { UserDb } from '../db/user/connection.ts';
-import { MIGRATIONS_DIR, migrateUserDb } from '../db/user/migrate.ts';
+import { UserDb } from '@proginone/learner-store/connection';
+import { MIGRATIONS_DIR, migrateUserDb } from '@proginone/learner-store/migrate';
 import { MaintenanceState } from '../http/security.ts';
 import { BackupService } from '../services/backup/service.ts';
 

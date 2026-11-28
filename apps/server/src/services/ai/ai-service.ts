@@ -8,9 +8,9 @@ import type {
   AIStatusResponse,
   AIUsage,
 } from '@proginone/shared';
-import type { UserDb } from '../../db/user/connection.ts';
-import { ensureLearner } from '../../db/user/learners.ts';
-import { listAiCalls } from '../../db/user/tutor.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { ensureLearner } from '@proginone/learner-store/learners';
+import { listAiCalls } from '@proginone/learner-store/tutor';
 import type { Logger } from '../../observability/logger.ts';
 import type { ModelSelection } from './model-selection.ts';
 
