@@ -86,7 +86,8 @@ describe('code exercise attempts', () => {
         }),
         expect.objectContaining({ id: 'hidden', passed: false, visible: false }),
       ]);
-      expect(JSON.stringify(wrong)).not.toContain('30');
+      // Only the grade can carry case values (ULIDs elsewhere may contain the digits).
+      expect(JSON.stringify(wrong.grade)).not.toContain('30');
 
       const right = await submitCode(ctx, item, CODE_EXERCISE.spec.solution);
       expect(right.status).toBe(201);
