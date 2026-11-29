@@ -1,0 +1,47 @@
+id: go-basics.start.write-code.find-sum
+type: find_bug_line
+prompt: 증상의 원인이 되는 줄과 이유를 고르세요.
+difficulty: 2
+concepts:
+  - { id: go.code.write, weight: 1 }
+estimatedSeconds: 90
+hints:
+  - 한 줄씩 따라가 보세요.
+  - 반복 조건을 보세요.
+  - 정답에 가까워요.
+review:
+  status: draft
+  draftedBy: ai:claude
+explanation: 반복 조건이 3을 빼먹어요.
+spec:
+  symptom: 1부터 3까지 더하면 6이어야 하는데 3이 나와요.
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	sum := 0
+    	for i := 1; i < 3; i++ {
+    		sum += i
+    	}
+    	fmt.Println(sum)
+    }
+  bugLines: [7]
+  symptomCheck: { stdout: ['3'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	sum := 0
+    	for i := 1; i <= 3; i++ {
+    		sum += i
+    	}
+    	fmt.Println(sum)
+    }
+  shuffle: false
+  causeOptions:
+    - { id: bound, text: 반복 조건이 3을 빼먹어요., correct: true }
+    - { id: init, text: 합계를 0에서 시작해서요. }

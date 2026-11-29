@@ -4,7 +4,8 @@ import { expectNoA11yViolations } from './fixtures.ts';
 /**
  * Go code exercises on their own server (playwright.config.ts `E2E_CODE_URL`, content overlay
  * fixtures/code): predict_output graded against the build-time run, implement_function graded by
- * the server running the learner's code with the real Go (G-003). CI installs `.go-version`.
+ * the server running the learner's code with the real Go (G-003), and the find_bug_line and
+ * parsons renderers (G-006). CI installs `.go-version`.
  */
 
 const URL = process.env['E2E_CODE_URL'] ?? '';
@@ -51,7 +52,7 @@ test('predicts output and writes Go code graded by the server', async ({ page, r
   const progress = page.getByRole('navigation', { name: '연습 진행' });
   await expect(progress).toBeVisible();
   const total = await progress.getByRole('button').count();
-  expect(total).toBe(4);
+  expect(total).toBe(6);
 
   const seen: string[] = [];
   for (let n = 0; n < total; n++) {
@@ -100,6 +101,56 @@ test('predicts output and writes Go code graded by the server', async ({ page, r
         await expect(main.getByLabel('표준 출력')).toHaveText('안녕, 고퍼', { timeout: 90_000 });
         await main.getByRole('button', { name: /확실해요/ }).click();
         break;
+      case 'find-sum': {
+        // Each option is a label around a visually hidden radio: click the line as a user does.
+        const pick = (name: string) =>
+          main
+            .locator('label')
+            .filter({ has: page.getByRole('radio', { name, exact: true }) })
+            .click();
+        // The line alone is half right; the cause completes it. The code has no run button.
+        await expect(main.getByRole('button', { name: '실행', exact: true })).toHaveCount(0);
+        await pick('7번 줄: for i := 1; i < 3; i++ {');
+        await expect(main.getByText('줄과 원인을 골라 주세요')).toBeVisible();
+        await pick('합계를 0에서 시작해서요.');
+        await page.keyboard.press('ControlOrMeta+Enter');
+        await expect(main.getByText('줄은 맞았지만 원인 설명이 맞지 않아요.')).toBeVisible();
+        await main.getByRole('button', { name: '다시 풀기' }).click();
+        await pick('7번 줄: for i := 1; i < 3; i++ {');
+        await pick('반복 조건이 3을 빼먹어요.');
+        await expectNoA11yViolations(page);
+        await page.keyboard.press('ControlOrMeta+Enter');
+        break;
+      }
+      case 'order-print': {
+        const blocks = main.getByRole('region', { name: '코드 조각' });
+        for (const code of [
+          'package main',
+          'import "fmt"',
+          'func main() {',
+          'fmt.Println(2)',
+          'fmt.Println(1)',
+          '}',
+        ]) {
+          await blocks.getByRole('button', { name: code, exact: true }).click();
+        }
+        // Indented by braces; then fix the order with the keyboard (Alt+↑ on the 5th line).
+        const answer = main.getByRole('listbox', { name: '내 답안' });
+        await expect(answer.getByRole('option').nth(3).locator('code')).toHaveText(
+          '    fmt.Println(2)',
+        );
+        await answer.getByRole('option').nth(4).click();
+        await answer.press('Alt+ArrowUp');
+        await expect(answer.getByRole('option').nth(3).locator('code')).toHaveText(
+          '    fmt.Println(1)',
+        );
+        await expectNoA11yViolations(page);
+        await main
+          .getByRole('button', { name: /확실해요|제출/ })
+          .first()
+          .click();
+        break;
+      }
       default:
         throw new Error(`unexpected exercise ${id}`);
     }
@@ -112,7 +163,9 @@ test('predicts output and writes Go code graded by the server', async ({ page, r
       .click();
   }
   expect(seen.sort()).toEqual([
+    'find-sum',
     'implement-add',
+    'order-print',
     'predict-lines',
     'predict-unused',
     'program-greet',
