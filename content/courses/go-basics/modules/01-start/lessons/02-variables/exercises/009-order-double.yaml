@@ -1,0 +1,40 @@
+id: go-basics.start.variables.order-double
+type: parsons
+difficulty: 2
+concepts:
+  - { id: go.vars.short-declaration, weight: 1 }
+tags: [short-declaration, assignment, unused-variable, parsons]
+estimatedSeconds: 90
+prompt: '`3`을 넣은 `steps`를 만들고, 그 값을 두 배로 바꾼 뒤 출력해서 `6`이 나오는 프로그램이 되도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.'
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: decl, code: 'steps := 3' }
+    - { id: double, code: steps = steps * 2 }
+    - { id: out, code: fmt.Println(steps) }
+    - { id: close, code: '}' }
+  distractors:
+    - id: redecl
+      code: 'steps := steps * 2'
+      replaces: double
+      misconception: go.mc.short-decl-reassigns
+    - id: unused
+      code: 'total := 0'
+      misconception: go.mc.unused-variable-ok
+misconceptions: [go.mc.short-decl-reassigns, go.mc.unused-variable-ok]
+hints:
+  - '`package`, `import`, `func main` 뼈대를 먼저 놓고, 변수는 쓰기 전에 만들어요.'
+  - 값을 두 배로 바꾼 다음에 출력해야 `6`이 나와요.
+  - 이미 있는 변수의 값은 `=`로 바꿔요. 그리고 만들기만 하고 쓰지 않는 변수가 있으면 컴파일되지 않아요.
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `steps := 3` → `steps = steps * 2` → `fmt.Println(steps)` → `}` 순서예요.
+
+  - `steps := steps * 2`는 쓰지 않아요. `steps`는 이미 있으므로 같은 범위에서 다시 `:=`를 쓰면 `no new variables on left side of :=` 컴파일 오류가 나요.
+  - `total := 0`도 쓰지 않아요. 만들고 쓰지 않는 변수가 있으면 `declared and not used: total` 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

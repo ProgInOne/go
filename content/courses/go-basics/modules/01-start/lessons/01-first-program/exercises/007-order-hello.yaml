@@ -1,0 +1,42 @@
+id: go-basics.start.first-program.order-hello
+type: parsons
+difficulty: 1
+concepts:
+  - { id: go.basics.program-structure, weight: 1 }
+tags: [program-structure, parsons]
+estimatedSeconds: 90
+prompt: |
+  아래처럼 두 줄을 출력하는 프로그램이 되도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  안녕
+  Go
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: hello, code: 'fmt.Println("안녕")' }
+    - { id: golang, code: 'fmt.Println("Go")' }
+    - { id: close, code: '}' }
+  distractors:
+    - { id: imp-bare, code: import fmt, replaces: imp }
+    - { id: fn-nobrace, code: func main(), replaces: fn }
+  checks:
+    - { id: output, kind: stdout, text: "안녕\nGo", description: '`안녕`, `Go` 두 줄이 출력됨' }
+hints:
+  - Go 프로그램은 `package`, `import`, `func main` 세 부분이 이 순서로 와요.
+  - 비슷한 조각이 둘씩 있어요. 따옴표와 중괄호 같은 기호까지 레슨 코드와 같은 조각을 고르세요.
+  - '가져올 패키지는 큰따옴표로 감싸고(`import "fmt"`), `func main()` 줄은 `{`로 끝나야 해요. 본문은 `}`로 닫아요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → 두 `fmt.Println` → `}` 순서예요.
+
+  - 가져올 패키지는 큰따옴표로 감싸 `import "fmt"`로 적어요. 따옴표가 없는 `import fmt`는 `missing import path` 오류가 나요.
+  - 함수 본문은 `{`로 열고 `}`로 닫아요. `func main()`처럼 `{`가 없으면 컴파일되지 않아요.
+  - 출력은 `main` 안에 적은 순서대로 나오므로 `"안녕"`을 먼저 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
