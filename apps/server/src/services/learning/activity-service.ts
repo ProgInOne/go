@@ -12,7 +12,7 @@ import {
   getDailyActivity,
   markGoalMet,
 } from '@proginone/learner-store/progress';
-import type { Clock } from '../clock.ts';
+import type { Clock } from '@proginone/server-kit/clock';
 import { learnerContext } from '../practice/engine.ts';
 import { loadGoal } from './planning-input.ts';
 

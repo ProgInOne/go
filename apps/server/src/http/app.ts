@@ -1,32 +1,33 @@
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
-import type { Config } from '../config/schema.ts';
-import type { Logger } from '../observability/logger.ts';
-import type { BackupLocationService } from '../services/backup/location.ts';
-import type { BackupService } from '../services/backup/service.ts';
-import type { DataResetService } from '../services/data/reset-service.ts';
+import { devOrigins } from '@proginone/server-kit/identity';
+import { GO_APP, type Config } from '../config/app.ts';
+import type { Logger } from '@proginone/server-kit/logger';
+import type { BackupLocationService } from '@proginone/server-kit/backup/location';
+import type { BackupService } from '@proginone/server-kit/backup';
+import type { DataResetService } from '@proginone/server-kit/backup/reset';
 import type { GoService } from '../services/go/go-service.ts';
 import type { ContentAccess } from '../services/curriculum/content-access.ts';
-import type { AiService } from '../services/ai/ai-service.ts';
+import type { AiService } from '@proginone/server-kit/ai';
 import type { PracticeServices } from '../services/practice/index.ts';
-import type { SettingsService } from '../services/settings/service.ts';
+import type { SettingsService } from '@proginone/server-kit/settings';
 import type { EvaluatorService } from '../services/tutor/evaluator-service.ts';
 import type { MemoryService } from '../services/tutor/memory-service.ts';
 import type { TutorService } from '../services/tutor/tutor-service.ts';
-import type { AppEnv } from './env.ts';
-import { AppError, errorResponse, handleError } from './errors.ts';
-import { aiRoutes } from './routes/ai.ts';
-import { backupRoutes, dataRoutes } from './routes/backups.ts';
-import { clientErrorRoutes } from './routes/client-errors.ts';
+import type { AppEnv } from '@proginone/server-kit/http/errors';
+import { AppError, errorResponse, handleError } from '@proginone/server-kit/http/errors';
+import { aiRoutes } from '@proginone/server-kit/ai/routes';
+import { backupRoutes, dataRoutes } from '@proginone/server-kit/backup/routes';
+import { clientErrorRoutes } from '@proginone/server-kit/http/client-errors';
 import { curriculumRoutes } from './routes/curriculum.ts';
 import { exerciseRoutes } from './routes/exercises.ts';
 import { goRoutes } from './routes/go.ts';
 import { learningRoutes } from './routes/learning.ts';
 import { attemptRoutes, practiceSetRoutes } from './routes/practice.ts';
-import { settingsRoutes } from './routes/settings.ts';
+import { settingsRoutes } from '@proginone/server-kit/settings/routes';
 import { aiHintRoutes, attemptAiRoutes, tutorRoutes } from './routes/tutor.ts';
-import { maintenance, MaintenanceState, security } from './security.ts';
-import { webRoutes } from './web.ts';
+import { maintenance, MaintenanceState, security } from '@proginone/server-kit/http/security';
+import { webRoutes } from '@proginone/server-kit/http/web';
 
 export interface AppDeps {
   config: Pick<Config, 'port' | 'mode'>;
@@ -56,10 +57,10 @@ export interface AppDeps {
   version?: string;
 }
 
-export type { AppEnv } from './env.ts';
+export type { AppEnv } from '@proginone/server-kit/http/errors';
 
 /** Vite dev server origins allowed to call the API in development (it proxies /api). */
-const DEV_ORIGINS = ['http://127.0.0.1:5174', 'http://localhost:5174'];
+const DEV_ORIGINS = devOrigins(GO_APP);
 
 export function createApp({
   config,

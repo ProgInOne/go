@@ -24,8 +24,8 @@ import {
 } from '@proginone/learner-store/exercise-records';
 import { ensureLearner, newId } from '@proginone/learner-store/learners';
 import { inActiveAssessment } from '@proginone/learner-store/practice-sets';
-import { AppError } from '../../http/errors.ts';
-import type { Clock } from '../clock.ts';
+import { AppError } from '@proginone/server-kit/http/errors';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { kit, loadSpec } from './kit.ts';
 import { solutionView } from './solution-view.ts';

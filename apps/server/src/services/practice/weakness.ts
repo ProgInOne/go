@@ -11,7 +11,7 @@ import type { UserDb } from '@proginone/learner-store/connection';
 import { excludedExerciseIds } from '@proginone/learner-store/exercise-records';
 import { listMasteryConceptIds, loadConceptStates } from '@proginone/learner-store/learning-state';
 import { lastSeenAtByGroup, seenExerciseIds } from '@proginone/learner-store/practice-sets';
-import type { Clock } from '../clock.ts';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { candidateOf, learnerContext } from './engine.ts';
 import { activeMisconceptionsByConcept, conceptGraph, misconceptionTargetIds } from './signals.ts';

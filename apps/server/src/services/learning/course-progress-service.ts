@@ -6,7 +6,7 @@ import type {
 } from '@proginone/shared';
 import type { UserDb } from '@proginone/learner-store/connection';
 import { listLessonProgress, type LessonProgressRow } from '@proginone/learner-store/progress';
-import { AppError } from '../../http/errors.ts';
+import { AppError } from '@proginone/server-kit/http/errors';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { learnerContext } from '../practice/engine.ts';
 

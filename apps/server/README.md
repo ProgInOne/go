@@ -43,7 +43,8 @@ pnpm start               # 프로덕션 모드: OS 표준 위치의 ProgInOne Go
 |---|---|
 | `src/main.ts` | 시작 순서: 설정, 잠금, 마이그레이션, 콘텐츠, 서비스, HTTP |
 | `src/http/app.ts` | 라우트 구성과 보안 미들웨어 |
-| `src/config/load.ts` | 설정 우선순위(환경 변수 > `config.json` > 기본값), 포트 4311, 데이터 폴더 |
+| `src/config/app.ts` | Go 앱 정보(`ProgInOne Go`, 포트 4311, 웹 개발 5174)와 설정 확장(`goPath`). 설정 읽기 자체는 `@proginone/server-kit/config` |
+| `@proginone/server-kit` | 설정·로그·실행 잠금·HTTP 보안과 오류·설정·백업·초기화·AI 제공자(공통 패키지, 3차 분리 2a) |
 | `src/services/practice/attempt-service.ts` | 채점과 학습 기록 반영 |
 | `@proginone/learner-store` | `user.db` 스키마·마이그레이션·저장소 함수(공통 패키지, 3차 분리 1단계). 새 마이그레이션은 core에서 만듭니다 |
 | `src/test/content-fixture.ts` | 테스트용 `content.db`(선택형 문제만) |

@@ -24,8 +24,8 @@ import {
 import { listObservationsForConcepts } from '@proginone/learner-store/misconceptions';
 import { activeAssessmentAttemptIds } from '@proginone/learner-store/practice-sets';
 import { listLessonStatuses } from '@proginone/learner-store/progress';
-import { AppError } from '../../http/errors.ts';
-import type { Clock } from '../clock.ts';
+import { AppError } from '@proginone/server-kit/http/errors';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { learnerContext } from '../practice/engine.ts';
 import { resolutionOf } from '../practice/signals.ts';

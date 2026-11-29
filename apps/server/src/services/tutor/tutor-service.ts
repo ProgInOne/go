@@ -44,10 +44,10 @@ import {
   toThreadView,
   type ThreadRow,
 } from '@proginone/learner-store/tutor';
-import { aiAppError, AppError } from '../../http/errors.ts';
-import type { Logger } from '../../observability/logger.ts';
-import type { AiService } from '../ai/ai-service.ts';
-import type { Clock } from '../clock.ts';
+import { aiAppError, AppError } from '@proginone/server-kit/http/errors';
+import type { Logger } from '@proginone/server-kit/logger';
+import type { AiService } from '@proginone/server-kit/ai';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import type { MemoryService } from './memory-service.ts';
 

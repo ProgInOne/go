@@ -31,7 +31,7 @@ import {
 import { listObservationsForConcepts } from '@proginone/learner-store/misconceptions';
 import { pastSummaries, threadSummary, type SummaryRow } from '@proginone/learner-store/summaries';
 import { recentMessages } from '@proginone/learner-store/tutor';
-import { localDate } from '../services/backup/local-date.ts';
+import { localDate } from '@proginone/server-kit/backup/local-date';
 import type { ContentAccess } from '../services/curriculum/content-access.ts';
 import { kit, loadSpec } from '../services/practice/kit.ts';
 import { solutionView } from '../services/practice/solution-view.ts';

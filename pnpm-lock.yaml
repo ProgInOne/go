@@ -223,6 +223,9 @@ importers:
       '@proginone/learning-engine':
         specifier: ^0.4.0
         version: 0.4.0
+      '@proginone/server-kit':
+        specifier: ^0.4.0
+        version: 0.4.0(@hono/node-server@2.1.11(hono@4.13.20))(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
       '@proginone/shared':
         specifier: ^0.4.0
         version: 0.4.0
@@ -897,6 +900,12 @@ packages:
 
   '@proginone/learning-engine@0.4.0':
     resolution: {integrity: sha512-v6yWCNPFggOlbUSrD8d86cSphL0MLojVabcmTXR21/f3v53f8e/GTSI7XfnpuocVo+AKDMH2aM04dv035sTgPQ==, tarball: https://npm.pkg.github.com/download/@proginone/learning-engine/0.4.0/0eba2f0f64c64dde9c3401072a785d7545e2a311}
+
+  '@proginone/server-kit@0.4.0':
+    resolution: {integrity: sha512-WIaBmF36vQRUAHMNzCs7UilL0aRlWHPASk8g0LuQ94V2tff55XXWjPsgCv8UAyN2IS4hJSq3fq4vMzX9xPBwGg==, tarball: https://npm.pkg.github.com/download/@proginone/server-kit/0.4.0/c9fe4cfa12a85b8a5937a29f90c07f898d13a06f}
+    peerDependencies:
+      '@hono/node-server': ^2.1.8
+      better-sqlite3: ^13.2.0
 
   '@proginone/shared@0.4.0':
     resolution: {integrity: sha512-xYd/msGH6Hl4LtiCUJ8k4/NLbzHf3c2/gYUIGHTC7OnsKmWsjphHvrLelWDyFe9rhrkG6+v2B3SrBgi9p8qlYA==, tarball: https://npm.pkg.github.com/download/@proginone/shared/0.4.0/0d68b841aa48419c0bfcdb3fc051b51d0f6e801f}
@@ -4650,6 +4659,50 @@ snapshots:
   '@proginone/learning-engine@0.4.0':
     dependencies:
       ts-fsrs: 6.0.1
+
+  '@proginone/server-kit@0.4.0(@hono/node-server@2.1.11(hono@4.13.20))(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)':
+    dependencies:
+      '@hono/node-server': 2.1.11(hono@4.13.20)
+      '@proginone/ai': 0.4.0
+      '@proginone/exercise-core': 0.4.0
+      '@proginone/learner-store': 0.4.0(@types/better-sqlite3@9.6.0)
+      '@proginone/shared': 0.4.0
+      better-sqlite3: 13.2.0
+      drizzle-orm: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+      env-paths: 4.0.0
+      hono: 4.13.20
+      pino: 10.4.0
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@aws-sdk/client-rds-data'
+      - '@cloudflare/workers-types'
+      - '@electric-sql/pglite'
+      - '@libsql/client'
+      - '@libsql/client-wasm'
+      - '@neondatabase/serverless'
+      - '@netlify/db'
+      - '@op-engineering/op-sqlite'
+      - '@opentelemetry/api'
+      - '@planetscale/database'
+      - '@prisma/client'
+      - '@tidbcloud/serverless'
+      - '@types/better-sqlite3'
+      - '@types/pg'
+      - '@types/sql.js'
+      - '@upstash/redis'
+      - '@vercel/postgres'
+      - '@xata.io/client'
+      - bun-types
+      - expo-sqlite
+      - gel
+      - knex
+      - kysely
+      - mysql2
+      - pg
+      - postgres
+      - prisma
+      - sql.js
+      - sqlite3
 
   '@proginone/shared@0.4.0':
     dependencies:
