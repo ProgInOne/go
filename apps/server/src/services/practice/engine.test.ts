@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ContentExercise } from '../../db/content/repository.ts';
-import { candidateOf } from './engine.ts';
+import type { ContentExercise } from '@proginone/server-kit/content';
+import { candidateOf } from '@proginone/server-kit/practice/engine';
+import { registry } from '@proginone/exercise-kit';
 
 function exercise(over: Partial<ContentExercise>): ContentExercise {
   return {
@@ -28,11 +29,11 @@ function exercise(over: Partial<ContentExercise>): ContentExercise {
 
 describe('candidateOf writing flag (JS D-084)', () => {
   it('never marks the choice types, and tolerates a broken spec', () => {
-    expect(candidateOf(exercise({ id: 'c', type: 'true_false', spec: {} }))?.writing).toBe(
-      undefined,
-    );
-    expect(candidateOf(exercise({ id: 'd', type: 'mcq_single', spec: {} }))?.writing).toBe(
-      undefined,
-    );
+    expect(
+      candidateOf(registry, exercise({ id: 'c', type: 'true_false', spec: {} }))?.writing,
+    ).toBe(undefined);
+    expect(
+      candidateOf(registry, exercise({ id: 'd', type: 'mcq_single', spec: {} }))?.writing,
+    ).toBe(undefined);
   });
 });

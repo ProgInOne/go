@@ -1,13 +1,15 @@
 import { CLIENT_ERROR_LIMITS } from '@proginone/shared';
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
-import { ContentAccess } from '../../services/curriculum/content-access.ts';
-import type { PracticeServices } from '../../services/practice/index.ts';
+import { ContentAccess } from '@proginone/server-kit/content/access';
+import type { PracticeServices } from '@proginone/server-kit/practice';
 import { SettingsService } from '@proginone/server-kit/settings';
 import { setupDb } from '../../test/helpers.ts';
-import { createApp } from '../app.ts';
+import { createApp } from '@proginone/server-kit/app';
 import { TOKEN_HEADER } from '@proginone/server-kit/http/security';
 import { CLIENT_ERROR_RATE } from '@proginone/server-kit/http/client-errors';
+import { GO_APP } from '../../config/app.ts';
+import { goLanguage } from '../../language.ts';
 
 /** An app whose logger writes JSON lines into `lines`. */
 async function setup() {
@@ -18,12 +20,13 @@ async function setup() {
     { write: (s: string) => void lines.push(JSON.parse(s) as Record<string, unknown>) },
   );
   const app = createApp({
+    identity: GO_APP,
     config: { port: 4311, mode: 'production' },
     log,
     token: 't',
     backups: ctx.backups,
     settings: new SettingsService({ userDb: ctx.userDb, log }),
-    content: ContentAccess.unavailable(),
+    content: ContentAccess.unavailable(goLanguage()),
     practice: {} as PracticeServices,
   });
   const post = (body: unknown, headers: Record<string, string> = { [TOKEN_HEADER]: 't' }) =>
