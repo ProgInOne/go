@@ -2,9 +2,11 @@
 // (@proginone/exercise-ui's choice model) and the Go types (G-002).
 import {
   fillBlankPublicSpecSchema,
+  findBugLinePublicSpecSchema,
   fixBugPublicSpecSchema,
   type FillBlankAnswer,
   type FillBlankPublicSpec,
+  type FindBugLinePublicSpec,
   implementFunctionPublicSpecSchema,
   type FixBugPublicSpec,
   predictOutputPublicSpecSchema,
@@ -24,11 +26,17 @@ import {
   type ChoiceTypeId,
 } from '@proginone/exercise-ui';
 import { FillBlank } from './FillBlank.tsx';
+import { FindBugLine, type FindBugLineDraft } from './FindBugLine.tsx';
 import { ImplementFunction } from './ImplementFunction.tsx';
 import { PredictOutput, type PredictOutputDraft } from './PredictOutput.tsx';
 
 export type RenderableTypeId =
-  ChoiceTypeId | 'predict_output' | 'implement_function' | 'fix_bug' | 'fill_blank';
+  | ChoiceTypeId
+  | 'predict_output'
+  | 'implement_function'
+  | 'fix_bug'
+  | 'fill_blank'
+  | 'find_bug_line';
 export interface PredictExercise {
   typeId: 'predict_output';
   spec: PredictOutputPublicSpec;
@@ -45,13 +53,23 @@ export interface FillBlankExercise {
   typeId: 'fill_blank';
   spec: FillBlankPublicSpec;
 }
+export interface FindBugLineExercise {
+  typeId: 'find_bug_line';
+  spec: FindBugLinePublicSpec;
+}
 export type RenderableExercise =
-  ChoiceExercise | PredictExercise | ImplementExercise | FixBugExercise | FillBlankExercise;
+  | ChoiceExercise
+  | PredictExercise
+  | ImplementExercise
+  | FixBugExercise
+  | FillBlankExercise
+  | FindBugLineExercise;
 export interface AnswerByType extends ChoiceAnswerByType {
   predict_output: PredictOutputDraft;
   implement_function: ImplementFunctionAnswer;
   fix_bug: ImplementFunctionAnswer;
   fill_blank: FillBlankAnswer;
+  find_bug_line: FindBugLineDraft;
 }
 
 /** Validates a public spec from the server; null for a type this app cannot render. */
@@ -73,6 +91,10 @@ export function parsePublicSpec(typeId: string, raw: unknown): RenderableExercis
     const parsed = fillBlankPublicSpecSchema.safeParse(raw);
     return parsed.success ? { typeId, spec: parsed.data } : null;
   }
+  if (typeId === 'find_bug_line') {
+    const parsed = findBugLinePublicSpecSchema.safeParse(raw);
+    return parsed.success ? { typeId, spec: parsed.data } : null;
+  }
   return null;
 }
 
@@ -84,6 +106,7 @@ export function initialAnswer(exercise: RenderableExercise): AnswerByType[Render
   if (exercise.typeId === 'implement_function') return { code: exercise.spec.starter };
   if (exercise.typeId === 'fix_bug') return { code: exercise.spec.buggy };
   if (exercise.typeId === 'fill_blank') return { blanks: {} };
+  if (exercise.typeId === 'find_bug_line') return {};
   return choiceInitialAnswer(exercise);
 }
 
@@ -100,6 +123,10 @@ export function isAnswerReady(
   if (exercise.typeId === 'fill_blank') {
     const blanks = (answer as FillBlankAnswer | null)?.blanks ?? {};
     return exercise.spec.blanks.every((b) => (blanks[b.id] ?? '').trim() !== '');
+  }
+  if (exercise.typeId === 'find_bug_line') {
+    const draft = (answer ?? {}) as FindBugLineDraft;
+    return draft.line !== undefined && (!exercise.spec.causeOptions || draft.causeId !== undefined);
   }
   if (exercise.typeId === 'implement_function' || exercise.typeId === 'fix_bug') {
     return (
@@ -119,6 +146,9 @@ export function notReadyReason(exercise: RenderableExercise): string {
   if (exercise.typeId === 'implement_function') return '코드를 작성해 주세요';
   if (exercise.typeId === 'fix_bug') return '코드를 고쳐 주세요';
   if (exercise.typeId === 'fill_blank') return '빈칸을 모두 채워 주세요';
+  if (exercise.typeId === 'find_bug_line') {
+    return exercise.spec.causeOptions ? '줄과 원인을 골라 주세요' : '줄을 골라 주세요';
+  }
   return choiceNotReadyReason(exercise);
 }
 
@@ -163,6 +193,17 @@ export function ExerciseRenderer({ exercise, value, onChange, ...rest }: Exercis
       <FillBlank
         spec={exercise.spec}
         value={value as FillBlankAnswer}
+        onChange={onChange}
+        {...common}
+      />
+    );
+  }
+  if (exercise.typeId === 'find_bug_line') {
+    const { correctOptionId: _ignored, ...common } = rest;
+    return (
+      <FindBugLine
+        spec={exercise.spec}
+        value={value as FindBugLineDraft}
         onChange={onChange}
         {...common}
       />

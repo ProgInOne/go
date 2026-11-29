@@ -11,7 +11,7 @@ Go 과정의 콘텐츠를 쓰고 검사하고 `content.db`로 빌드하는 방�
 | 항목 | 지금 | 이유 |
 |---|---|---|
 | 레슨 본문 | MDX. 읽기만 하는 코드는 ` ```go ` 펜스 코드 블록, 실행하는 코드는 `<RunnableExample>` | |
-| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug`, `fill_blank` | `parsons`, `find_bug_line`은 G-003 순서대로 더함(`packages/exercise-kit`) |
+| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug`, `fill_blank`, `find_bug_line` | `parsons`는 G-006으로 더함(`packages/exercise-kit`) |
 | `usage` | `practice`, `check`(본문의 이해도 확인), `assessment`, `worked_example` | `try`와 `project`는 코드 채점이 필요함 |
 | 단원 종류 | `lesson`, `assessment` | `project`는 코드 채점이 필요함 |
 | 문제 템플릿(`templates/`) | 쓸 수 없음 | Go 템플릿 형식은 Go 전용 설계에서 정함 |
@@ -176,6 +176,41 @@ spec:
 
 - 빈칸마다 자리표시가 정확히 한 번 나와야 합니다.
 - `code` 형식은 `entry`와 `checks`(코드 작성 문제와 같은 체크)를 쓰고, 채운 코드를 실행해 채점하므로 `b + a`처럼 뜻이 같은 답도 통과합니다. 이때 빈칸마다 `accept`의 첫 값을 기준 답으로 두고, `pnpm content:check:run`이 기준 답을 채운 코드가 모든 체크를 통과하는지와 gofmt 형식인지 확인합니다.
+
+### 버그 줄 찾기 문제
+
+`find_bug_line`은 실행은 되지만 잘못 동작하는 프로그램과 증상을 주고, 원인이 되는 줄을 고르게 하는 문제입니다([G-006](/docs/decisions.md#g-006-버그-줄-찾기와-코드-줄-순서-맞추기--확정)). 학습자 화면에서는 코드를 실행하지 않습니다(panic 추적 정보에 줄 번호가 나오기 때문).
+
+```yaml
+type: find_bug_line
+spec:
+  symptom: 1부터 3까지 더하면 6이어야 하는데 3이 나와요.   # 증상만, 줄은 쓰지 않음
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	sum := 0
+    	for i := 1; i < 3; i++ {
+    		sum += i
+    	}
+    	fmt.Println(sum)
+    }
+  bugLines: [7]               # 정답 줄(1부터)
+  acceptLines: []             # 선택: 함께 정답으로 받을 줄
+  symptomCheck: { stdout: ['3'] }   # 버그 코드가 실제로 하는 일(검증용, 학습자에게 안 보임)
+  fixedCode: |                # i <= 3 으로 고친 코드
+    ...
+  causeOptions:               # 선택: 줄을 고른 뒤 원인도 고르기(정답 하나)
+    - { id: bound, text: 반복 조건이 3을 빼먹어요., correct: true }
+    - { id: init, text: '`sum`을 0으로 시작해서요.', misconception: go-basics.mc.zero-value }
+```
+
+- `symptomCheck`는 셋 중 하나입니다: `stdout`(정상 종료하며 출력하는 줄 전체), `panic`(panic 메시지에 들어가는 글자), `exit`(0이 아닌 종료 코드). 컴파일 오류는 메시지가 줄을 알려 주므로 쓰지 않습니다. 컴파일 오류는 버그 고치기 문제로 내세요.
+- `pnpm content:check:run`이 `code`와 `fixedCode`가 gofmt 형식인지, `code`가 `symptomCheck`대로 동작하는지, `fixedCode`가 증상 없이 정상 종료하는지 확인합니다. `stdin`을 주면 두 프로그램 모두 그 입력으로 실행합니다.
+- `fixedCode`가 `bugLines`·`acceptLines` 밖의 줄을 고치면 경고합니다.
+- 원인 보기를 쓰면 줄만 맞고 원인이 틀린 답은 0.5점입니다.
 
 ## 디렉터리 구조
 

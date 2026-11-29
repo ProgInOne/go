@@ -191,3 +191,28 @@ describe('fill_blank in the web app', () => {
     expect(screen.getByRole('region', { name: '빈칸 채우기' })).toHaveTextContent('fmt.Println(');
   });
 });
+
+describe('find_bug_line in the web app', () => {
+  it('picks a line and a cause from the read-only code', async () => {
+    const exercise = parsePublicSpec('find_bug_line', {
+      code: 'package main\n\nfunc main() {\n\tprintln(1 / 0)\n}',
+      symptom: '실행하면 멈춰요.',
+      causeOptions: [
+        { id: 'zero', text: '0으로 나눠요.' },
+        { id: 'print', text: '`println`을 써서요.' },
+      ],
+    });
+    if (!exercise) throw new Error('spec');
+    const seen: unknown[] = [];
+    render(<Harness exercise={exercise} seen={seen} />);
+    expect(screen.getByText('줄과 원인을 골라 주세요')).toBeInTheDocument();
+    expect(screen.getByText('실행하면 멈춰요.')).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('radio', { name: '4번 줄: println(1 / 0)' }));
+    expect(screen.getByText('줄과 원인을 골라 주세요')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '0으로 나눠요.' }));
+    expect(seen.at(-1)).toEqual({ line: 4, causeId: 'zero' });
+    expect(screen.getByText('제출 가능')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '2번 줄: 빈 줄' })).toBeInTheDocument();
+  });
+});
