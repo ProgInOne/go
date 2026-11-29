@@ -268,4 +268,71 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
       );
     });
   });
+
+  describe('find_bug_line', () => {
+    const code =
+      'package main\n\nimport "fmt"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i < 3; i++ {\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}';
+    const run = async (spec: Record<string, unknown>) => {
+      const root = writeContent((files) => {
+        files[
+          'courses/go-basics/modules/01-start/lessons/01-first-program/exercises/005-find.yaml'
+        ] = {
+          id: 'go-basics.start.first-program.find-sum',
+          type: 'find_bug_line',
+          difficulty: 2,
+          concepts: [{ id: 'go.basics.println', weight: 1 }],
+          estimatedSeconds: 90,
+          prompt: '버그가 있는 줄을 고르세요.',
+          spec: {
+            code,
+            bugLines: [7],
+            symptom: '6이 나와야 하는데 3이 나와요.',
+            symptomCheck: { stdout: ['3'] },
+            fixedCode: code.replace('i < 3', 'i <= 3'),
+            ...spec,
+          },
+          hints: ['a', 'b', 'c'],
+          explanation: '설명',
+          review: { status: 'draft', draftedBy: 'ai:claude' },
+        };
+      });
+      const result = checkContent(root, { skipExpectations: true });
+      const stats = await runCheckContent(result, runner, { root });
+      return {
+        stats,
+        messages: result.diagnostics.items
+          .filter((d) => d.file.includes('find'))
+          .map((d) => d.message),
+      };
+    };
+
+    it('passes when the buggy code shows the symptom and the fix runs clean', async () => {
+      const { stats, messages } = await run({});
+      expect(messages).toEqual([]);
+      expect(stats).toMatchObject({ findBugs: 1, findBugsPassed: 1 });
+    });
+
+    it('reports a symptom the code does not show and a fix that still has it', async () => {
+      const { messages } = await run({ symptomCheck: { stdout: ['4'] } });
+      expect(messages).toEqual([
+        expect.stringContaining('버그 코드가 symptomCheck와 다르게 동작합니다(실제: 출력 3)'),
+      ]);
+      const same = await run({ symptomCheck: { stdout: ['6'] } });
+      expect(same.messages).toEqual([
+        expect.stringContaining('버그 코드가 symptomCheck와 다르게'),
+        expect.stringContaining('fixedCode에도 같은 증상이 나타납니다'),
+      ]);
+    });
+
+    it('checks a panic symptom and a fix that panics too', async () => {
+      const panics = 'package main\n\nfunc main() {\n\ts := []int{1, 2, 3}\n\tprintln(s[3])\n}';
+      const { messages } = await run({
+        code: panics,
+        bugLines: [5],
+        symptomCheck: { panic: 'index out of range' },
+        fixedCode: panics.replace('s[3]', 's[4]'),
+      });
+      expect(messages).toEqual([expect.stringContaining('fixedCode가 정상으로 끝나지 않습니다')]);
+    });
+  });
 });

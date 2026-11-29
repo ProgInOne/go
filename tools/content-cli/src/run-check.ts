@@ -3,14 +3,17 @@ import {
   executeRunPlan,
   expectedFromObservation,
   gradeSubmission,
+  observeSymptom,
   parseSpec,
   fillTemplate,
   referenceFill,
   type FillBlankSpec,
+  type FindBugLineSpec,
   type FixBugSpec,
   type ImplementFunctionSpec,
   type PredictObservation,
   type PredictOutputSpec,
+  type SymptomRun,
 } from '@proginone/exercise-kit';
 import type { GoRunner, GoRunResult } from '@proginone/go-runner';
 import { randomBytes } from 'node:crypto';
@@ -45,6 +48,9 @@ export interface RunCheckStats {
   /** implement_function exercises checked, and how many passed (solution passes, starter fails). */
   codeExercises: number;
   codeExercisesPassed: number;
+  /** find_bug_line exercises run, and how many passed (buggy shows the symptom, fix runs clean). */
+  findBugs: number;
+  findBugsPassed: number;
   /** The expectation file differs from what the runs computed. */
   expectationsChanged: boolean;
   /** Written expectation file, when it changed and `frozen` was off. */
@@ -153,11 +159,13 @@ export async function runCheckContent(
   });
   const predict = await runPredicts(result, runner, options);
   const code = await runCodeExercises(result, runner);
+  const findBugs = await runFindBugs(result, runner);
   return {
     examples: jobs.length,
     passed: outcomes.filter((p) => p.length === 0).length,
     ...predict,
     ...code,
+    ...findBugs,
   };
 }
 
@@ -186,7 +194,7 @@ async function runPredicts(
   result: CheckResult,
   runner: Pick<GoRunner, 'run'>,
   options: RunCheckOptions,
-): Promise<Omit<RunCheckStats, 'examples' | 'passed' | 'codeExercises' | 'codeExercisesPassed'>> {
+): Promise<Pick<RunCheckStats, 'predicts' | 'predictsPassed' | 'expectationsChanged' | 'wrote'>> {
   const diag = result.diagnostics;
   const exercises = result.source.courses.flatMap((c) =>
     c.modules.flatMap((m) =>
@@ -264,7 +272,7 @@ const CODE_TYPES = ['implement_function', 'fix_bug', 'fill_blank'] as const;
 async function runCodeExercises(
   result: CheckResult,
   runner: Pick<GoRunner, 'run' | 'format' | 'analyze'>,
-): Promise<{ codeExercises: number; codeExercisesPassed: number }> {
+): Promise<Pick<RunCheckStats, 'codeExercises' | 'codeExercisesPassed'>> {
   const diag = result.diagnostics;
   const exercises = result.source.courses.flatMap((c) =>
     c.modules.flatMap((m) =>
@@ -347,5 +355,76 @@ async function runCodeExercises(
   return {
     codeExercises: exercises.length,
     codeExercisesPassed: outcomes.filter((o) => o === true).length,
+  };
+}
+
+/** A go-runner result as a find_bug_line symptom check sees it. */
+export function symptomRunOf(result: GoRunResult): SymptomRun {
+  if (result.phase === 'compile') {
+    return result.compile.reason === 'compile-error'
+      ? { kind: 'compile-error', output: result.compile.output }
+      : { kind: 'other', reason: `컴파일하지 못함(${result.compile.reason})` };
+  }
+  const { reason, exitCode, stdout, stderr } = result.run;
+  if (reason === 'exit' && exitCode !== null) return { kind: 'exit', exitCode, stdout, stderr };
+  if (reason === 'panic') return { kind: 'panic', stdout, stderr };
+  return { kind: 'other', reason };
+}
+
+/**
+ * find_bug_line (G-006): the buggy and fixed programs are gofmt-formatted and compile; the buggy
+ * one shows exactly the authored symptom and the fixed one exits normally without it.
+ */
+async function runFindBugs(
+  result: CheckResult,
+  runner: Pick<GoRunner, 'run' | 'format'>,
+): Promise<Pick<RunCheckStats, 'findBugs' | 'findBugsPassed'>> {
+  const diag = result.diagnostics;
+  const exercises = result.source.courses.flatMap((c) =>
+    c.modules.flatMap((m) =>
+      m.lessons.flatMap((l) => l.exercises.filter((x) => x.data.type === 'find_bug_line')),
+    ),
+  );
+  const outcomes = await Promise.all(
+    exercises.map(async ({ file, data }) => {
+      let spec: FindBugLineSpec;
+      try {
+        spec = parseSpec('find_bug_line', data.spec) as FindBugLineSpec;
+      } catch {
+        return null; // The content check reports the spec errors.
+      }
+      const problems: string[] = [];
+      const observe = async (name: string, code: string) => {
+        const formatted = await runner.format(asFile(code));
+        if (!formatted.ok) problems.push(`${name}를 gofmt로 정리하지 못했습니다`);
+        else if (formatted.source !== asFile(code)) {
+          problems.push(
+            `${name}가 gofmt 형식이 아닙니다(${String(firstDifference(asFile(code), formatted.source))}번째 줄부터)`,
+          );
+        }
+        const ran = await runner.run({
+          files: [{ name: 'main.go', content: asFile(code) }],
+          ...(spec.stdin === undefined ? {} : { stdin: spec.stdin }),
+          randomSeed: SEED,
+        });
+        return observeSymptom(spec.symptomCheck, symptomRunOf(ran));
+      };
+      const buggy = await observe('code', spec.code);
+      if (!buggy.shown) {
+        problems.push(`버그 코드가 symptomCheck와 다르게 동작합니다(실제: ${buggy.summary})`);
+      }
+      const fixed = await observe('fixedCode', spec.fixedCode);
+      if (!fixed.clean) {
+        problems.push(`fixedCode가 정상으로 끝나지 않습니다(실제: ${fixed.summary})`);
+      } else if (fixed.shown) {
+        problems.push('fixedCode에도 같은 증상이 나타납니다');
+      }
+      for (const p of problems) diag.error(file, `실행 검증: ${p}`);
+      return problems.length === 0;
+    }),
+  );
+  return {
+    findBugs: exercises.length,
+    findBugsPassed: outcomes.filter((o) => o === true).length,
   };
 }

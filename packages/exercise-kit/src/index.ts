@@ -6,6 +6,7 @@ import {
 } from '@proginone/exercise-core';
 import { parseGoRun, type GoRun, type GoRunPlan } from './run-contract.ts';
 import { fillBlank } from './types/fill-blank.ts';
+import { findBugLine } from './types/find-bug-line.ts';
 import { fixBug } from './types/fix-bug.ts';
 export {
   blankAnswer,
@@ -29,6 +30,7 @@ export const EXERCISE_TYPE_IDS = [
   'implement_function',
   'fix_bug',
   'fill_blank',
+  'find_bug_line',
 ] as const;
 
 /**
@@ -44,6 +46,7 @@ export const registry = createExerciseRegistry<GoRun, GoRunPlan>({
     registerExerciseType(implementFunction),
     registerExerciseType(fixBug),
     registerExerciseType(fillBlank),
+    registerExerciseType(findBugLine),
   ],
   parseRun: parseGoRun,
 });
@@ -128,6 +131,20 @@ export {
   type FixBugPublicSpec,
   type FixBugSpec,
 } from './types/fix-bug.ts';
+export {
+  FIND_BUG_LINE_ONLY_SCORE,
+  FIND_BUG_MAX_LINES,
+  findBugLineAnswerSchema,
+  findBugLinePublicSpecSchema,
+  observeSymptom,
+  symptomCheckSchema,
+  type FindBugLineAnswer,
+  type FindBugLinePublicSpec,
+  type FindBugLineSpec,
+  type SymptomCheck,
+  type SymptomObservation,
+  type SymptomRun,
+} from './types/find-bug-line.ts';
 export {
   expectedFromObservation,
   PREDICT_ANSWER_MAX_LENGTH,
