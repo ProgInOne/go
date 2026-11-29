@@ -45,5 +45,5 @@ pnpm start               # 프로덕션 모드: OS 표준 위치의 ProgInOne Go
 | `src/http/app.ts` | 라우트 구성과 보안 미들웨어 |
 | `src/config/load.ts` | 설정 우선순위(환경 변수 > `config.json` > 기본값), 포트 4311, 데이터 폴더 |
 | `src/services/practice/attempt-service.ts` | 채점과 학습 기록 반영 |
-| `src/db/user/schema.ts` | `user.db` 스키마(Drizzle) |
+| `@proginone/learner-store` | `user.db` 스키마·마이그레이션·저장소 함수(공통 패키지, 3차 분리 1단계). 새 마이그레이션은 core에서 만듭니다 |
 | `src/test/content-fixture.ts` | 테스트용 `content.db`(선택형 문제만) |

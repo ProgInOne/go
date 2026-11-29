@@ -6,13 +6,13 @@ import {
 } from '@proginone/learning-engine';
 import type { DailyPlanBlockView, DailyPlanView } from '@proginone/shared';
 import type { LessonKind } from '../../db/content/repository.ts';
-import type { UserDb } from '../../db/user/connection.ts';
-import { listMasteryConceptIds } from '../../db/user/learning-state.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { listMasteryConceptIds } from '@proginone/learner-store/learning-state';
 import {
   getDailyActivity,
   listLessonProgress,
   type LessonProgressRow,
-} from '../../db/user/progress.ts';
+} from '@proginone/learner-store/progress';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { learnerContext } from '../practice/engine.ts';

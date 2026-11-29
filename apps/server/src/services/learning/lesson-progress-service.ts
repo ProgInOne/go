@@ -1,8 +1,12 @@
 import { applyLessonRead, initialConceptState, type EngineDeps } from '@proginone/learning-engine';
 import type { LessonProgress, LessonProgressRequest } from '@proginone/shared';
-import type { UserDb } from '../../db/user/connection.ts';
-import { insertEvidence, loadConceptStates, upsertMastery } from '../../db/user/learning-state.ts';
-import { getLessonProgress, upsertLessonProgress } from '../../db/user/progress.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import {
+  insertEvidence,
+  loadConceptStates,
+  upsertMastery,
+} from '@proginone/learner-store/learning-state';
+import { getLessonProgress, upsertLessonProgress } from '@proginone/learner-store/progress';
 import { AppError } from '../../http/errors.ts';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../curriculum/content-access.ts';

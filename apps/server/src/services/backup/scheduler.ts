@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
-import type { UserDb } from '../../db/user/connection.ts';
-import { appMeta } from '../../db/user/schema.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import { appMeta } from '@proginone/learner-store/schema';
 import type { Logger } from '../../observability/logger.ts';
 import { isoWeek, localDate } from './local-date.ts';
 import type { BackupService } from './service.ts';

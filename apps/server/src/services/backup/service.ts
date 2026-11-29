@@ -27,8 +27,8 @@ import {
   openSqlite,
   removeSideFiles,
   type UserDb,
-} from '../../db/user/connection.ts';
-import { schemaState } from '../../db/user/migrate.ts';
+} from '@proginone/learner-store/connection';
+import { schemaState } from '@proginone/learner-store/migrate';
 import { AppError } from '../../http/errors.ts';
 import type { MaintenanceState } from '../../http/security.ts';
 import type { Logger } from '../../observability/logger.ts';

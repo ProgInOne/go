@@ -10,8 +10,8 @@ import type {
 } from '@proginone/shared';
 import { and, asc, count, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
-import { openSqlite } from '../user/connection.ts';
-import type { ContentAlias } from '../user/content-aliases.ts';
+import { openSqlite } from '@proginone/learner-store/connection';
+import type { ContentAlias } from '@proginone/learner-store/content-aliases';
 
 export class ContentDbError extends Error {
   constructor(message: string) {

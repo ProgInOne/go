@@ -1,8 +1,11 @@
 import { localDateOf } from '@proginone/learning-engine';
 import { recentActivityQuerySchema, type RecentActivityList } from '@proginone/shared';
 import type { z } from 'zod';
-import type { UserDb } from '../../db/user/connection.ts';
-import { listRecentLessonCompletions, listRecentSets } from '../../db/user/recent-activity.ts';
+import type { UserDb } from '@proginone/learner-store/connection';
+import {
+  listRecentLessonCompletions,
+  listRecentSets,
+} from '@proginone/learner-store/recent-activity';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { learnerContext } from '../practice/engine.ts';

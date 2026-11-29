@@ -1,7 +1,7 @@
 import { SETTINGS_DEFAULTS } from '@proginone/shared';
 import { describe, expect, it } from 'vitest';
-import { ensureLearner } from '../../db/user/learners.ts';
-import { settings } from '../../db/user/schema.ts';
+import { ensureLearner } from '@proginone/learner-store/learners';
+import { settings } from '@proginone/learner-store/schema';
 import { setupDb, silentLog } from '../../test/helpers.ts';
 import { SettingsService } from './service.ts';
 

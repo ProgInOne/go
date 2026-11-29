@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 import type { ResetResponse } from '@proginone/shared';
-import { checkDatabase, type UserDb } from '../../db/user/connection.ts';
+import { checkDatabase, type UserDb } from '@proginone/learner-store/connection';
 import { AppError } from '../../http/errors.ts';
 import type { Logger } from '../../observability/logger.ts';
 import { toSummary, type BackupService } from '../backup/service.ts';
