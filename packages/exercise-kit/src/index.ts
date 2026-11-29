@@ -21,6 +21,7 @@ export {
   type FillBlankSpec,
 } from './types/fill-blank.ts';
 import { implementFunction } from './types/implement-function.ts';
+import { parsons } from './types/parsons.ts';
 import { predictOutput } from './types/predict-output.ts';
 
 /** Exercise types of this repository, in registration order. */
@@ -31,6 +32,7 @@ export const EXERCISE_TYPE_IDS = [
   'fix_bug',
   'fill_blank',
   'find_bug_line',
+  'parsons',
 ] as const;
 
 /**
@@ -47,6 +49,7 @@ export const registry = createExerciseRegistry<GoRun, GoRunPlan>({
     registerExerciseType(fixBug),
     registerExerciseType(fillBlank),
     registerExerciseType(findBugLine),
+    registerExerciseType(parsons),
   ],
   parseRun: parseGoRun,
 });
@@ -145,6 +148,17 @@ export {
   type SymptomObservation,
   type SymptomRun,
 } from './types/find-bug-line.ts';
+export {
+  assembleParsons,
+  indentGoLines,
+  parsonsAnswerSchema,
+  parsonsPublicId,
+  parsonsPublicSpecSchema,
+  parsonsReferenceAnswer,
+  type ParsonsAnswer,
+  type ParsonsPublicSpec,
+  type ParsonsSpec,
+} from './types/parsons.ts';
 export {
   expectedFromObservation,
   PREDICT_ANSWER_MAX_LENGTH,

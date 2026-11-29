@@ -11,7 +11,7 @@ Go 과정의 콘텐츠를 쓰고 검사하고 `content.db`로 빌드하는 방�
 | 항목 | 지금 | 이유 |
 |---|---|---|
 | 레슨 본문 | MDX. 읽기만 하는 코드는 ` ```go ` 펜스 코드 블록, 실행하는 코드는 `<RunnableExample>` | |
-| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug`, `fill_blank`, `find_bug_line` | `parsons`는 G-006으로 더함(`packages/exercise-kit`) |
+| 문제 유형 | `mcq_single`, `mcq_multi`, `true_false`, `predict_output`, `implement_function`, `fix_bug`, `fill_blank`, `find_bug_line`, `parsons` | `packages/exercise-kit`에 정의 |
 | `usage` | `practice`, `check`(본문의 이해도 확인), `assessment`, `worked_example` | `try`와 `project`는 코드 채점이 필요함 |
 | 단원 종류 | `lesson`, `assessment` | `project`는 코드 채점이 필요함 |
 | 문제 템플릿(`templates/`) | 쓸 수 없음 | Go 템플릿 형식은 Go 전용 설계에서 정함 |
@@ -211,6 +211,28 @@ spec:
 - `pnpm content:check:run`이 `code`와 `fixedCode`가 gofmt 형식인지, `code`가 `symptomCheck`대로 동작하는지, `fixedCode`가 증상 없이 정상 종료하는지 확인합니다. `stdin`을 주면 두 프로그램 모두 그 입력으로 실행합니다.
 - `fixedCode`가 `bugLines`·`acceptLines` 밖의 줄을 고치면 경고합니다.
 - 원인 보기를 쓰면 줄만 맞고 원인이 틀린 답은 0.5점입니다.
+
+### 줄 순서 맞추기 문제
+
+`parsons`는 섞인 코드 줄을 순서대로 놓는 문제입니다([G-006](/docs/decisions.md#g-006-버그-줄-찾기와-코드-줄-순서-맞추기--확정)). 들여쓰기는 채점하지 않고, 화면과 실행할 코드는 중괄호 깊이로 들여씁니다(`{`·`(`로 끝나는 줄 다음은 한 단계 안으로, `}`·`)`로 시작하는 줄은 한 단계 밖으로, `case`·`default` 줄은 gofmt처럼 한 단계 밖으로).
+
+```yaml
+type: parsons
+spec:
+  lines:                      # 정답 순서(한 줄씩, 들여쓰기 없이)
+    - { id: l1, code: 'func main() {' }
+    - { id: l2, code: 'price := 1000' }
+    - { id: l3, code: 'price = price + 300' }
+    - { id: l4, code: 'fmt.Println(price)' }
+    - { id: l5, code: '}' }
+  distractors:                # 선택: 어디에도 속하지 않는 줄
+    - { id: d1, code: 'price := price + 300', replaces: l3, misconception: go-basics.mc.short-decl-reassigns }
+  alternatives: []            # 선택: 함께 정답으로 받을 다른 순서(줄 ID를 모두 한 번씩)
+```
+
+- `checks`가 없으면 순서로 채점합니다. 같은 코드의 줄(`}` 등)은 서로 바꿔도 같습니다. 줄 순서가 맞는 만큼 부분 점수를 주고, 맞는 줄에만 표시합니다.
+- `checks`(코드 작성 문제와 같은 체크, 선택 `entry`)를 쓰면 조립한 프로그램을 서버가 실행해 채점하므로, 동작이 같으면 어떤 순서든 정답입니다. 이때 줄은 `package main`부터 프로그램 전체여야 합니다.
+- `pnpm content:check:run`이 확인합니다: `checks`가 있으면 정답 순서와 `alternatives`가 모든 체크를 통과하고, `replaces`를 적은 방해 줄을 그 자리에 넣으면 체크에 실패하는지. `checks`가 없어도 첫 줄이 `package`이면 정답 순서의 코드가 컴파일되는지.
 
 ## 디렉터리 구조
 

@@ -216,3 +216,33 @@ describe('find_bug_line in the web app', () => {
     expect(screen.getByRole('radio', { name: '2번 줄: 빈 줄' })).toBeInTheDocument();
   });
 });
+
+describe('parsons in the web app', () => {
+  it('builds the answer with the keyboard and indents by braces', async () => {
+    const exercise = parsePublicSpec('parsons', {
+      blocks: [
+        { id: 'b1', code: '}' },
+        { id: 'b2', code: 'fmt.Println(1)' },
+        { id: 'b3', code: 'func main() {' },
+      ],
+    });
+    if (!exercise) throw new Error('spec');
+    const seen: unknown[] = [];
+    render(<Harness exercise={exercise} seen={seen} />);
+    expect(screen.getByText('코드 조각을 답안에 놓아 주세요')).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /func main\(\) \{/ }));
+    await user.click(screen.getByRole('button', { name: /fmt\.Println\(1\)/ }));
+    await user.click(screen.getByRole('button', { name: /^\}/ }));
+    expect(seen.at(-1)).toEqual({ order: ['b3', 'b2', 'b1'] });
+    const answer = screen.getByRole('listbox', { name: '내 답안' });
+    const codes = screen.getAllByRole('option').map((o) => o.querySelector('code')?.textContent);
+    expect(codes).toEqual(['func main() {', '    fmt.Println(1)', '}']);
+    answer.focus();
+    await user.keyboard('{Home}{ArrowDown}{Alt>}{ArrowUp}{/Alt}');
+    expect(seen.at(-1)).toEqual({ order: ['b2', 'b3', 'b1'] });
+    await user.keyboard('{Delete}');
+    expect(seen.at(-1)).toEqual({ order: ['b3', 'b1'] });
+    expect(screen.getByText('제출 가능')).toBeInTheDocument();
+  });
+});
