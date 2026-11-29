@@ -16,7 +16,8 @@ import { ensureLearner } from '@proginone/learner-store/learners';
 import { appMeta } from '@proginone/learner-store/schema';
 import { markInterruptedMessages } from '@proginone/learner-store/tutor';
 import { MigrationError, migrateUserDb } from '@proginone/learner-store/migrate';
-import { createApp } from './http/app.ts';
+import { createApp } from '@proginone/server-kit/app';
+import { goRoutes } from './http/routes/go.ts';
 import { MaintenanceState } from '@proginone/server-kit/http/security';
 import { writeDevSession } from '@proginone/server-kit/lifecycle/dev-session';
 import { acquireInstanceLock } from '@proginone/server-kit/lifecycle/instance-lock';
@@ -30,14 +31,15 @@ import { GoService } from './services/go/go-service.ts';
 import { AiService } from '@proginone/server-kit/ai';
 import { ModelSelection } from '@proginone/server-kit/ai/model-selection';
 import { systemClock } from '@proginone/server-kit/clock';
-import { offsetFileClock } from './services/test-clock.ts';
-import { ContentAccess } from './services/curriculum/content-access.ts';
-import { createEngine } from './services/practice/engine.ts';
-import { createPracticeServices } from './services/practice/index.ts';
+import { offsetFileClock } from '@proginone/server-kit/test-clock';
+import { ContentAccess } from '@proginone/server-kit/content/access';
+import { createEngine } from '@proginone/server-kit/practice/engine';
+import { createPracticeServices } from '@proginone/server-kit/practice';
 import { SettingsService } from '@proginone/server-kit/settings';
-import { EvaluatorService } from './services/tutor/evaluator-service.ts';
-import { MemoryService } from './services/tutor/memory-service.ts';
-import { TutorService } from './services/tutor/tutor-service.ts';
+import { EvaluatorService } from '@proginone/server-kit/tutor/evaluator';
+import { MemoryService } from '@proginone/server-kit/tutor/memory';
+import { TutorService } from '@proginone/server-kit/tutor/tutor';
+import { goLanguage } from './language.ts';
 import { APP_VERSION } from './version.ts';
 
 // Startup order: docs/design/system-architecture.md#앱-시작-절차.
@@ -105,9 +107,28 @@ try {
 
 ensureLearner(userDb);
 
+// The learner's Go (G-002): detect now, warm the build cache in the background.
+const go = new GoService({
+  dataDir: goRunnerDataDir(config.dataDir),
+  ...(config.goPath === undefined ? {} : { configuredPath: config.goPath }),
+  contentVersion: readGoVersionFile(new URL('../../../.go-version', import.meta.url)),
+  log,
+});
+await go.start();
+function readGoVersionFile(file: URL): string | null {
+  try {
+    return readFileSync(file, 'utf8').trim() || null;
+  } catch {
+    return null;
+  }
+}
 let content: ContentAccess;
 try {
-  content = ContentAccess.open(config.contentDbPath);
+  // Code exercises run with the learner's Go when graded (G-003).
+  content = ContentAccess.open(
+    config.contentDbPath,
+    goLanguage({ runPlan: (plan) => go.runPlan(plan) }),
+  );
 } catch (e) {
   log.error({ err: e, path: config.contentDbPath }, (e as Error).message);
   userDb.close();
@@ -192,24 +213,10 @@ const tutor = new TutorService({ userDb, content, runner, ai, now: systemClock, 
 tutorRef = tutor;
 // Rolling summaries of idle tutor threads (docs/design/ai-system.md#sessionsummarize).
 memory.start();
-// The learner's Go (G-002): detect now, warm the build cache in the background.
-const go = new GoService({
-  dataDir: goRunnerDataDir(config.dataDir),
-  ...(config.goPath === undefined ? {} : { configuredPath: config.goPath }),
-  contentVersion: readGoVersionFile(new URL('../../../.go-version', import.meta.url)),
-  log,
-});
-await go.start();
-function readGoVersionFile(file: URL): string | null {
-  try {
-    return readFileSync(file, 'utf8').trim() || null;
-  } catch {
-    return null;
-  }
-}
 const token = randomBytes(32).toString('base64url');
 const webDistDir = fileURLToPath(new URL('../../web/dist', import.meta.url));
 const app = createApp({
+  identity: GO_APP,
   config,
   log,
   token,
@@ -231,13 +238,15 @@ const app = createApp({
     engine,
     now: learningClock,
     hintPolicy: () => settings.get()['hints.policy'],
-    codeRunner: { runPlan: (plan) => go.runPlan(plan) },
   }),
   ai: { ai, tutor, memory, evaluator },
-  go,
   maintenance,
   version: APP_VERSION,
   ...(config.mode === 'production' ? { webDistDir } : {}),
+  extensions: {
+    // The learner's Go: toolchain status, free runs and gofmt (G-002).
+    apiRoutes: (api) => api.route('/go', goRoutes(go)),
+  },
 });
 if (config.mode === 'production' && !existsSync(join(webDistDir, 'index.html'))) {
   log.warn('웹 앱 빌드가 없습니다. `pnpm build`를 먼저 실행하세요.');

@@ -1,19 +1,22 @@
 import { MockProvider, TaskRunner } from '@proginone/ai';
 import { defaultEngineConfig, type EngineConfig } from '@proginone/learning-engine';
-import { createApp } from '../http/app.ts';
+import { createApp } from '@proginone/server-kit/app';
 import { TOKEN_HEADER } from '@proginone/server-kit/http/security';
-import { ContentAccess } from '../services/curriculum/content-access.ts';
-import { createEngine } from '../services/practice/engine.ts';
-import { createPracticeServices } from '../services/practice/index.ts';
+import { ContentAccess } from '@proginone/server-kit/content/access';
+import { createEngine } from '@proginone/server-kit/practice/engine';
+import { createPracticeServices } from '@proginone/server-kit/practice';
 import { TUTOR_PROFILE } from '../ai/tutor-profile.ts';
 import { AiService } from '@proginone/server-kit/ai';
 import { ModelSelection } from '@proginone/server-kit/ai/model-selection';
 import { SettingsService } from '@proginone/server-kit/settings';
-import { EvaluatorService } from '../services/tutor/evaluator-service.ts';
-import { MemoryService } from '../services/tutor/memory-service.ts';
-import { TutorService } from '../services/tutor/tutor-service.ts';
+import { EvaluatorService } from '@proginone/server-kit/tutor/evaluator';
+import { MemoryService } from '@proginone/server-kit/tutor/memory';
+import { TutorService } from '@proginone/server-kit/tutor/tutor';
+import type { CodeRunner } from '@proginone/server-kit/language';
+import type { GoRun, GoRunPlan } from '@proginone/exercise-kit';
+import { GO_APP } from '../config/app.ts';
+import { goLanguage } from '../language.ts';
 import { writeContentDb, type FixtureExercise } from './content-fixture.ts';
-import type { CodeRunner } from '../services/practice/attempt-service.ts';
 import { setupDb, silentLog } from './helpers.ts';
 
 /** 2026-11-14 10:00 Asia/Seoul. */
@@ -33,12 +36,12 @@ export async function practiceApp(
     /** Extra exercises in the fixture content.db (writeContentDb). */
     extraExercises?: readonly FixtureExercise[];
     /** Runs code exercises (G-003); without it they answer 409. */
-    codeRunner?: CodeRunner;
+    codeRunner?: CodeRunner<GoRunPlan, GoRun>;
   } = {},
 ) {
   const ctx = await setupDb();
   const contentPath = writeContentDb({}, options.extraExercises ?? []);
-  const content = ContentAccess.open(contentPath);
+  const content = ContentAccess.open(contentPath, goLanguage(options.codeRunner));
   const clock = { now: T0 };
   const now = () => clock.now;
   const settings = new SettingsService({ userDb: ctx.userDb, log: silentLog });
@@ -50,7 +53,6 @@ export async function practiceApp(
       : (engine ??= createEngine())),
     now,
     hintPolicy: () => settings.get()['hints.policy'],
-    ...(options.codeRunner ? { codeRunner: options.codeRunner } : {}),
   });
   const provider = new MockProvider({ deltaDelayMs: 0 });
   const models = new ModelSelection({
@@ -94,6 +96,7 @@ export async function practiceApp(
     memory,
   });
   const app = createApp({
+    identity: GO_APP,
     config: { port: 4311, mode: 'production' },
     log: silentLog,
     token: 't',

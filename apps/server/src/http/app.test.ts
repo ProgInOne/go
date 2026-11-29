@@ -1,14 +1,16 @@
-import { ContentAccess } from '../services/curriculum/content-access.ts';
+import { ContentAccess } from '@proginone/server-kit/content/access';
 import { apiErrorSchema } from '@proginone/shared';
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { BackupService } from '@proginone/server-kit/backup';
 import type { SettingsService } from '@proginone/server-kit/settings';
-import type { PracticeServices } from '../services/practice/index.ts';
-import { createApp } from './app.ts';
+import type { PracticeServices } from '@proginone/server-kit/practice';
+import { createApp } from '@proginone/server-kit/app';
 import { AppError } from '@proginone/server-kit/http/errors';
 import { MaintenanceState, TOKEN_HEADER } from '@proginone/server-kit/http/security';
+import { GO_APP } from '../config/app.ts';
+import { goLanguage } from '../language.ts';
 
 const TOKEN = 'test-token-0123456789';
 const log = pino({ level: 'silent' });
@@ -19,12 +21,13 @@ const settings = {} as unknown as SettingsService;
 function setup(mode: 'production' | 'development' = 'production') {
   const state = new MaintenanceState();
   const app = createApp({
+    identity: GO_APP,
     config: { port: 4311, mode },
     log,
     token: TOKEN,
     backups,
     settings,
-    content: ContentAccess.unavailable(),
+    content: ContentAccess.unavailable(goLanguage()),
     practice: {} as PracticeServices,
     maintenance: state,
   });
@@ -119,12 +122,13 @@ describe('maintenance mode', () => {
 describe('error model', () => {
   function appWithRoutes() {
     const app = createApp({
+      identity: GO_APP,
       config: { port: 4311, mode: 'production' },
       log,
       token: TOKEN,
       backups,
       settings,
-      content: ContentAccess.unavailable(),
+      content: ContentAccess.unavailable(goLanguage()),
       practice: {} as PracticeServices,
     });
     app.get('/api/v1/_test/app-error', () => {
