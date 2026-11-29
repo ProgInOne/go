@@ -1,5 +1,5 @@
 import { findGoToolchain } from '@proginone/go-runner';
-import { attemptResponseSchema } from '@proginone/shared';
+import { attemptResponseSchema, solutionResponseSchema } from '@proginone/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GoService } from '../../services/go/go-service.ts';
 import { silentLog, tmpDir } from '../../test/helpers.ts';
@@ -59,6 +59,24 @@ describe('code exercise attempts', () => {
     });
     expect(forged.status).toBe(400);
     expect(errorCode(forged.json)).toBe('VALIDATION_RUN_RESULT_INVALID');
+  });
+
+  it('show the reference Go code with "정답 보기", without the hidden case', async () => {
+    const ctx = await practiceApp({ extraExercises: [CODE_EXERCISE] });
+    const item = await codeItem(ctx);
+    const body = { practiceSetItemId: item.id };
+    const path = `/exercises/${CODE_EXERCISE.id}`;
+    // Locked until every hint was opened (D-010).
+    while ((await ctx.call('POST', `${path}/solution`, body)).status === 409) {
+      expect((await ctx.call('POST', `${path}/hints`, body)).status).toBe(200);
+    }
+    const res = await ctx.call('POST', `${path}/solution`, body);
+    expect(res.status).toBe(200);
+    const { solution } = solutionResponseSchema.parse(res.json);
+    expect(solution).toEqual({
+      kind: 'files',
+      files: [{ path: 'main.go', content: CODE_EXERCISE.spec.solution }],
+    });
   });
 
   describe.skipIf(lookup.status !== 'ok')('with the real Go', () => {
