@@ -19,7 +19,7 @@ import {
   solutionOpened,
   type GradedAttemptRow,
 } from '@proginone/learner-store/review-history';
-import { AppError } from '../../http/errors.ts';
+import { AppError } from '@proginone/server-kit/http/errors';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { candidateOf, learnerContext } from '../practice/engine.ts';
 import { kit, loadSpec } from '../practice/kit.ts';

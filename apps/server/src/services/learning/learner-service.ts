@@ -6,7 +6,7 @@ import {
   updateLearner,
   type Learner,
 } from '@proginone/learner-store/learners';
-import type { Clock } from '../clock.ts';
+import type { Clock } from '@proginone/server-kit/clock';
 
 /**
  * `GET/PATCH /learner`: onboarding answers (ui-ux.md#온보딩과-목표-설정). The goal itself is

@@ -17,7 +17,7 @@ import {
   loadConceptStates,
 } from '@proginone/learner-store/learning-state';
 import { lastSeenAtByGroup, seenExerciseIds } from '@proginone/learner-store/practice-sets';
-import type { Clock } from '../clock.ts';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { loadGoal } from '../learning/planning-input.ts';
 import { candidateOf, learnerContext } from '../practice/engine.ts';

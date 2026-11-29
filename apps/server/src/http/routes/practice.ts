@@ -2,8 +2,8 @@ import { attemptRequestSchema, createPracticeSetRequestSchema } from '@proginone
 import { Hono } from 'hono';
 import type { AttemptService } from '../../services/practice/attempt-service.ts';
 import type { PracticeSetService } from '../../services/practice/practice-set-service.ts';
-import type { AppEnv } from '../env.ts';
-import { jsonBody, limitBody, rowIdParam } from './input.ts';
+import type { AppEnv } from '@proginone/server-kit/http/errors';
+import { jsonBody, limitBody, rowIdParam } from '@proginone/server-kit/http/input';
 
 /** `/practice-sets` (docs/design/system-architecture.md#api-규약). */
 export function practiceSetRoutes(service: PracticeSetService, attempts: AttemptService) {

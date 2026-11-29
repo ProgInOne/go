@@ -20,19 +20,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { ensureLearner } from '@proginone/learner-store/learners';
 import { UserDb } from '@proginone/learner-store/connection';
 import { migrateUserDb, schemaState } from '@proginone/learner-store/migrate';
-import { BackupLocationService } from '../../services/backup/location.ts';
-import { BackupService } from '../../services/backup/service.ts';
+import { BackupLocationService } from '@proginone/server-kit/backup/location';
+import { BackupService } from '@proginone/server-kit/backup';
 import { ContentAccess } from '../../services/curriculum/content-access.ts';
-import {
-  DataResetService,
-  KEPT_TABLES,
-  learningTables,
-} from '../../services/data/reset-service.ts';
+import { DataResetService, KEPT_TABLES, learningTables } from '@proginone/server-kit/backup/reset';
 import type { PracticeServices } from '../../services/practice/index.ts';
-import { SettingsService } from '../../services/settings/service.ts';
+import { SettingsService } from '@proginone/server-kit/settings';
 import { migrationsUpTo, setupDb, silentLog, tmpDir } from '../../test/helpers.ts';
 import { createApp } from '../app.ts';
-import { MaintenanceState, TOKEN_HEADER } from '../security.ts';
+import { MaintenanceState, TOKEN_HEADER } from '@proginone/server-kit/http/security';
 
 async function setup(options: { fixedByEnv?: boolean } = {}) {
   const ctx = await setupDb();
@@ -44,6 +40,7 @@ async function setup(options: { fixedByEnv?: boolean } = {}) {
     defaultDir: join(ctx.dataDir, 'backups'),
     fixedByEnv: options.fixedByEnv ?? false,
     log: silentLog,
+    appName: 'ProgInOne Go',
     home,
   });
   const app = createApp({

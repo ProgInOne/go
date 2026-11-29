@@ -10,8 +10,8 @@ import {
   type GoRunResult,
   type ToolchainLookup,
 } from '@proginone/go-runner';
-import { AppError } from '../../http/errors.ts';
-import type { Logger } from '../../observability/logger.ts';
+import { AppError } from '@proginone/server-kit/http/errors';
+import type { Logger } from '@proginone/server-kit/logger';
 
 /** What the web app shows about the learner's Go (G-002). Paths are local, never sent elsewhere. */
 export interface GoToolchainStatus {

@@ -6,7 +6,7 @@ import {
   listRecentLessonCompletions,
   listRecentSets,
 } from '@proginone/learner-store/recent-activity';
-import type { Clock } from '../clock.ts';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { learnerContext } from '../practice/engine.ts';
 

@@ -3,7 +3,7 @@ import type { UserDb } from '@proginone/learner-store/connection';
 import { exerciseStats } from '@proginone/learner-store/exercise-stats';
 import { ensureLearner } from '@proginone/learner-store/learners';
 import { activeAssessmentExerciseIds } from '@proginone/learner-store/review-history';
-import { AppError } from '../../http/errors.ts';
+import { AppError } from '@proginone/server-kit/http/errors';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 
 /**

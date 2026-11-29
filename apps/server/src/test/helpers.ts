@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { pino } from 'pino';
 import { UserDb } from '@proginone/learner-store/connection';
 import { MIGRATIONS_DIR, migrateUserDb } from '@proginone/learner-store/migrate';
-import { MaintenanceState } from '../http/security.ts';
-import { BackupService } from '../services/backup/service.ts';
+import { MaintenanceState } from '@proginone/server-kit/http/security';
+import { BackupService } from '@proginone/server-kit/backup';
 
 export const silentLog = pino({ level: 'silent' });
 export const tmpDir = (prefix = 'proginone-test-') => mkdtempSync(join(tmpdir(), prefix));

@@ -5,9 +5,9 @@ import {
   unavailableAppError,
   type GoService,
 } from '../../services/go/go-service.ts';
-import type { AppEnv } from '../env.ts';
-import { AppError } from '../errors.ts';
-import { jsonBody, limitBody } from './input.ts';
+import type { AppEnv } from '@proginone/server-kit/http/errors';
+import { AppError } from '@proginone/server-kit/http/errors';
+import { jsonBody, limitBody } from '@proginone/server-kit/http/input';
 
 /** Source and standard input caps for one free run (G-002). */
 const MAX_SOURCE_CHARS = 64 * 1024;

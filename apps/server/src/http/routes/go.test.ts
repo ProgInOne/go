@@ -3,8 +3,8 @@ import { Hono } from 'hono';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GoService } from '../../services/go/go-service.ts';
 import { silentLog, tmpDir } from '../../test/helpers.ts';
-import type { AppEnv } from '../env.ts';
-import { handleError } from '../errors.ts';
+import type { AppEnv } from '@proginone/server-kit/http/errors';
+import { handleError } from '@proginone/server-kit/http/errors';
 import { goRoutes } from './go.ts';
 
 const lookup = await findGoToolchain();

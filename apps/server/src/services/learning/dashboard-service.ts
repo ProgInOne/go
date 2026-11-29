@@ -2,7 +2,7 @@ import { localDateOf } from '@proginone/learning-engine';
 import type { Dashboard } from '@proginone/shared';
 import type { UserDb } from '@proginone/learner-store/connection';
 import { getDailyActivity, latestActiveLesson } from '@proginone/learner-store/progress';
-import type { Clock } from '../clock.ts';
+import type { Clock } from '@proginone/server-kit/clock';
 import type { ContentAccess } from '../curriculum/content-access.ts';
 import { learnerContext } from '../practice/engine.ts';
 import type { ReviewService } from '../review/review-service.ts';
