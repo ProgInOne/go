@@ -1,0 +1,25 @@
+id: go-basics.start.write-code.order-print
+type: parsons
+prompt: '`1`, `2`를 차례로 출력하는 프로그램이 되도록 놓으세요.'
+difficulty: 1
+concepts:
+  - { id: go.code.write, weight: 1 }
+estimatedSeconds: 60
+hints:
+  - 뼈대부터 놓으세요.
+  - 출력 순서를 보세요.
+  - 정답에 가까워요.
+review:
+  status: draft
+  draftedBy: ai:claude
+explanation: 뼈대 다음에 출력을 차례로 놓아요.
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: one, code: fmt.Println(1) }
+    - { id: two, code: fmt.Println(2) }
+    - { id: close, code: '}' }
+  distractors:
+    - { id: bare, code: import fmt }
