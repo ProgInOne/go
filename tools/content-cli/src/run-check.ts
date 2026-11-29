@@ -4,11 +4,14 @@ import {
   expectedFromObservation,
   gradeSubmission,
   observeSymptom,
+  assembleParsons,
+  parsonsReferenceAnswer,
   parseSpec,
   fillTemplate,
   referenceFill,
   type FillBlankSpec,
   type FindBugLineSpec,
+  type ParsonsSpec,
   type FixBugSpec,
   type ImplementFunctionSpec,
   type PredictObservation,
@@ -51,6 +54,9 @@ export interface RunCheckStats {
   /** find_bug_line exercises run, and how many passed (buggy shows the symptom, fix runs clean). */
   findBugs: number;
   findBugsPassed: number;
+  /** parsons exercises checked, and how many passed (reference passes, distractors fail). */
+  parsons: number;
+  parsonsPassed: number;
   /** The expectation file differs from what the runs computed. */
   expectationsChanged: boolean;
   /** Written expectation file, when it changed and `frozen` was off. */
@@ -160,12 +166,14 @@ export async function runCheckContent(
   const predict = await runPredicts(result, runner, options);
   const code = await runCodeExercises(result, runner);
   const findBugs = await runFindBugs(result, runner);
+  const parsonsStats = await runParsons(result, runner);
   return {
     examples: jobs.length,
     passed: outcomes.filter((p) => p.length === 0).length,
     ...predict,
     ...code,
     ...findBugs,
+    ...parsonsStats,
   };
 }
 
@@ -426,5 +434,93 @@ async function runFindBugs(
   return {
     findBugs: exercises.length,
     findBugsPassed: outcomes.filter((o) => o === true).length,
+  };
+}
+
+/**
+ * parsons (G-006). With checks: the correct order and every alternative pass all checks, and a
+ * distractor put in place of the line it `replaces` fails one. Without checks, lines starting
+ * with `package` form a whole program, which must compile in the correct order.
+ */
+async function runParsons(
+  result: CheckResult,
+  runner: Pick<GoRunner, 'run' | 'analyze'>,
+): Promise<Pick<RunCheckStats, 'parsons' | 'parsonsPassed'>> {
+  const diag = result.diagnostics;
+  const exercises = result.source.courses.flatMap((c) =>
+    c.modules.flatMap((m) =>
+      m.lessons.flatMap((l) => l.exercises.filter((x) => x.data.type === 'parsons')),
+    ),
+  );
+  const outcomes = await Promise.all(
+    exercises.map(async ({ file, data }) => {
+      let spec: ParsonsSpec;
+      try {
+        spec = parseSpec('parsons', data.spec) as ParsonsSpec;
+      } catch {
+        return null; // The content check reports the spec errors.
+      }
+      const problems: string[] = [];
+      const lineIds = spec.lines.map((l) => l.id);
+      if (!spec.checks) {
+        if (/^package\b/.test(spec.lines[0]?.code.trim() ?? '')) {
+          const ran = await runner.run({
+            files: [
+              { name: 'main.go', content: assembleParsons(spec, parsonsReferenceAnswer(spec)) },
+            ],
+            randomSeed: SEED,
+          });
+          if (ran.phase === 'compile') {
+            const c = ran.compile;
+            problems.push(
+              `정답 순서의 코드가 컴파일되지 않습니다${c.reason === 'compile-error' ? `: ${c.output.split('\n')[0] ?? ''}` : `(${c.reason})`}`,
+            );
+          }
+        }
+      } else {
+        const grade = async (order: readonly string[]) => {
+          const answer = parsonsReferenceAnswer(spec, order);
+          const plan = buildRunPlan({ typeId: 'parsons', spec, answer, purpose: 'grading' });
+          const run = await executeRunPlan(
+            plan,
+            randomBytes(16).toString('hex'),
+            (input) => runner.run(input),
+            (source) => runner.analyze(source),
+          );
+          return gradeSubmission({ typeId: 'parsons', spec, answer, run });
+        };
+        const orders = [
+          { name: '정답 순서', order: lineIds },
+          ...spec.alternatives.map((order, i) => ({
+            name: `alternatives ${String(i + 1)}번 순서`,
+            order,
+          })),
+        ];
+        for (const { name, order } of orders) {
+          const graded = await grade(order);
+          if (!graded.correct) {
+            const failed = (graded.checkResults ?? []).filter((c) => !c.passed).map((c) => c.id);
+            problems.push(
+              `${name}의 코드가 통과하지 못합니다${failed.length > 0 ? `(${failed.join(', ')})` : ''}`,
+            );
+          }
+        }
+        for (const d of spec.distractors) {
+          if (d.replaces === undefined) continue;
+          const order = lineIds.map((id) => (id === d.replaces ? d.id : id));
+          if ((await grade(order)).correct) {
+            problems.push(
+              `방해 줄 ${d.id}를 ${d.replaces} 자리에 넣어도 모든 체크를 통과합니다. 체크가 방해 줄을 잡지 못합니다`,
+            );
+          }
+        }
+      }
+      for (const p of problems) diag.error(file, `실행 검증: ${p}`);
+      return problems.length === 0;
+    }),
+  );
+  return {
+    parsons: exercises.length,
+    parsonsPassed: outcomes.filter((o) => o === true).length,
   };
 }

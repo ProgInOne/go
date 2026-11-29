@@ -335,4 +335,67 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
       expect(messages).toEqual([expect.stringContaining('fixedCode가 정상으로 끝나지 않습니다')]);
     });
   });
+
+  describe('parsons', () => {
+    const lines = [
+      { id: 'l0', code: 'package main' },
+      { id: 'l1', code: 'import "fmt"' },
+      { id: 'l2', code: 'func main() {' },
+      { id: 'l3', code: 'price := 1000' },
+      { id: 'l4', code: 'price = price + 300' },
+      { id: 'l5', code: 'fmt.Println(price)' },
+      { id: 'l6', code: '}' },
+    ];
+    const run = async (spec: Record<string, unknown>) => {
+      const root = writeContent((files) => {
+        files[
+          'courses/go-basics/modules/01-start/lessons/01-first-program/exercises/006-order.yaml'
+        ] = {
+          id: 'go-basics.start.first-program.order-price',
+          type: 'parsons',
+          difficulty: 1,
+          concepts: [{ id: 'go.basics.println', weight: 1 }],
+          estimatedSeconds: 60,
+          prompt: '줄을 순서대로 놓으세요.',
+          spec: { lines, ...spec },
+          hints: ['a', 'b', 'c'],
+          explanation: '설명',
+          review: { status: 'draft', draftedBy: 'ai:claude' },
+        };
+      });
+      const result = checkContent(root, { skipExpectations: true });
+      const stats = await runCheckContent(result, runner, { root });
+      return {
+        stats,
+        messages: result.diagnostics.items
+          .filter((d) => d.file.includes('order'))
+          .map((d) => d.message),
+      };
+    };
+
+    it('passes when the correct order passes and a distractor fails', async () => {
+      const { stats, messages } = await run({
+        distractors: [{ id: 'd1', code: 'price := price + 300', replaces: 'l4' }],
+        checks: [{ id: 'out', kind: 'stdout', text: '1300' }],
+      });
+      expect(messages).toEqual([]);
+      expect(stats).toMatchObject({ parsons: 1, parsonsPassed: 1 });
+    });
+
+    it('reports a distractor the checks do not catch and a program that does not compile', async () => {
+      const caught = await run({
+        distractors: [{ id: 'd1', code: 'price += 300', replaces: 'l4' }],
+        checks: [{ id: 'out', kind: 'stdout', text: '1300' }],
+      });
+      expect(caught.messages).toEqual([
+        expect.stringContaining('방해 줄 d1를 l4 자리에 넣어도 모든 체크를 통과합니다'),
+      ]);
+      const order = await run({
+        lines: lines.map((l) => (l.id === 'l3' ? { ...l, code: 'price := "a"' } : l)),
+      });
+      expect(order.messages).toEqual([
+        expect.stringContaining('정답 순서의 코드가 컴파일되지 않습니다'),
+      ]);
+    });
+  });
 });

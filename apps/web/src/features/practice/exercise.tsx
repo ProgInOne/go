@@ -4,6 +4,9 @@ import {
   fillBlankPublicSpecSchema,
   findBugLinePublicSpecSchema,
   fixBugPublicSpecSchema,
+  parsonsPublicSpecSchema,
+  type ParsonsAnswer,
+  type ParsonsPublicSpec,
   type FillBlankAnswer,
   type FillBlankPublicSpec,
   type FindBugLinePublicSpec,
@@ -27,6 +30,7 @@ import {
 } from '@proginone/exercise-ui';
 import { FillBlank } from './FillBlank.tsx';
 import { FindBugLine, type FindBugLineDraft } from './FindBugLine.tsx';
+import { Parsons } from './Parsons.tsx';
 import { ImplementFunction } from './ImplementFunction.tsx';
 import { PredictOutput, type PredictOutputDraft } from './PredictOutput.tsx';
 
@@ -36,7 +40,8 @@ export type RenderableTypeId =
   | 'implement_function'
   | 'fix_bug'
   | 'fill_blank'
-  | 'find_bug_line';
+  | 'find_bug_line'
+  | 'parsons';
 export interface PredictExercise {
   typeId: 'predict_output';
   spec: PredictOutputPublicSpec;
@@ -57,19 +62,25 @@ export interface FindBugLineExercise {
   typeId: 'find_bug_line';
   spec: FindBugLinePublicSpec;
 }
+export interface ParsonsExercise {
+  typeId: 'parsons';
+  spec: ParsonsPublicSpec;
+}
 export type RenderableExercise =
   | ChoiceExercise
   | PredictExercise
   | ImplementExercise
   | FixBugExercise
   | FillBlankExercise
-  | FindBugLineExercise;
+  | FindBugLineExercise
+  | ParsonsExercise;
 export interface AnswerByType extends ChoiceAnswerByType {
   predict_output: PredictOutputDraft;
   implement_function: ImplementFunctionAnswer;
   fix_bug: ImplementFunctionAnswer;
   fill_blank: FillBlankAnswer;
   find_bug_line: FindBugLineDraft;
+  parsons: ParsonsAnswer;
 }
 
 /** Validates a public spec from the server; null for a type this app cannot render. */
@@ -95,6 +106,10 @@ export function parsePublicSpec(typeId: string, raw: unknown): RenderableExercis
     const parsed = findBugLinePublicSpecSchema.safeParse(raw);
     return parsed.success ? { typeId, spec: parsed.data } : null;
   }
+  if (typeId === 'parsons') {
+    const parsed = parsonsPublicSpecSchema.safeParse(raw);
+    return parsed.success ? { typeId, spec: parsed.data } : null;
+  }
   return null;
 }
 
@@ -107,6 +122,7 @@ export function initialAnswer(exercise: RenderableExercise): AnswerByType[Render
   if (exercise.typeId === 'fix_bug') return { code: exercise.spec.buggy };
   if (exercise.typeId === 'fill_blank') return { blanks: {} };
   if (exercise.typeId === 'find_bug_line') return {};
+  if (exercise.typeId === 'parsons') return { order: [] };
   return choiceInitialAnswer(exercise);
 }
 
@@ -124,6 +140,8 @@ export function isAnswerReady(
     const blanks = (answer as FillBlankAnswer | null)?.blanks ?? {};
     return exercise.spec.blanks.every((b) => (blanks[b.id] ?? '').trim() !== '');
   }
+  if (exercise.typeId === 'parsons')
+    return ((answer as ParsonsAnswer | null)?.order.length ?? 0) > 0;
   if (exercise.typeId === 'find_bug_line') {
     const draft = (answer ?? {}) as FindBugLineDraft;
     return draft.line !== undefined && (!exercise.spec.causeOptions || draft.causeId !== undefined);
@@ -146,6 +164,7 @@ export function notReadyReason(exercise: RenderableExercise): string {
   if (exercise.typeId === 'implement_function') return '코드를 작성해 주세요';
   if (exercise.typeId === 'fix_bug') return '코드를 고쳐 주세요';
   if (exercise.typeId === 'fill_blank') return '빈칸을 모두 채워 주세요';
+  if (exercise.typeId === 'parsons') return '코드 조각을 답안에 놓아 주세요';
   if (exercise.typeId === 'find_bug_line') {
     return exercise.spec.causeOptions ? '줄과 원인을 골라 주세요' : '줄을 골라 주세요';
   }
@@ -193,6 +212,17 @@ export function ExerciseRenderer({ exercise, value, onChange, ...rest }: Exercis
       <FillBlank
         spec={exercise.spec}
         value={value as FillBlankAnswer}
+        onChange={onChange}
+        {...common}
+      />
+    );
+  }
+  if (exercise.typeId === 'parsons') {
+    const { correctOptionId: _ignored, ...common } = rest;
+    return (
+      <Parsons
+        spec={exercise.spec}
+        value={value as ParsonsAnswer}
         onChange={onChange}
         {...common}
       />
