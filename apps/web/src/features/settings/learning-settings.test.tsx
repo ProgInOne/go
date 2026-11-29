@@ -39,9 +39,9 @@ describe('설정 > 학습 방식', () => {
     expect(await screen.findByRole('checkbox', { name: /확신도 묻기/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /튜터 선제 제안/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /^기본/ })).toBeChecked();
-    // No code editor or runnable examples yet (G-001): their settings are not shown.
+    expect(screen.getByRole('radio', { name: /^권장/ })).toBeChecked();
+    // The Go editor does not offer completion yet: its setting is not shown.
     expect(screen.queryByRole('checkbox', { name: /자동 완성/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: /^권장/ })).not.toBeInTheDocument();
     expect(
       within(screen.getByRole('navigation', { name: '설정 섹션' })).getByRole('link', {
         name: '학습 방식',
@@ -59,18 +59,21 @@ describe('설정 > 학습 방식', () => {
       expect(screen.getByRole('checkbox', { name: /확신도 묻기/ })).not.toBeChecked();
     });
     await user.click(screen.getByRole('radio', { name: /먼저 풀어 보기/ }));
+    await user.click(screen.getByRole('radio', { name: /^필수/ }));
     await user.click(screen.getByRole('checkbox', { name: /튜터 선제 제안/ }));
 
     await waitFor(() => {
       expect(settings).toMatchObject({
         'practice.askConfidence': false,
         'hints.policy': 'after-attempt',
+        'lesson.predictFirst': 'required',
         'tutor.proactiveSuggestions': false,
       });
     });
     expect(calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([
       { 'practice.askConfidence': false },
       { 'hints.policy': 'after-attempt' },
+      { 'lesson.predictFirst': 'required' },
       { 'tutor.proactiveSuggestions': false },
     ]);
   });
