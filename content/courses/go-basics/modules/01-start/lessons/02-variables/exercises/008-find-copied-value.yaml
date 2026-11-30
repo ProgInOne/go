@@ -39,8 +39,10 @@ spec:
       correct: true
     - id: assign-fails
       text: '`=`로는 이미 만든 변수의 값을 바꿀 수 없어서 `price`가 계속 `1000`이에요.'
+      misconception: go.mc.assign-cannot-change
     - id: new-variable
       text: '`price = 1200`은 기존 `price`가 아니라 새 변수를 만들어서, 원래 `price`는 계속 `1000`이에요.'
+      misconception: go.mc.assign-declares
 hints:
   - '`price`의 값이 언제 바뀌는지 줄마다 따라가 보세요.'
   - '`total`이 값을 받는 순간 `price`는 얼마인가요?'

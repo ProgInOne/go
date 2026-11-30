@@ -25,5 +25,12 @@
   importance: standard
   summary: 함수 안에서 이름 := 값 으로 새 변수를 만들어요. 이미 있는 변수의 값을 바꿀 때는 = 를 써요.
   prerequisites: [go.basics.println]
-  misconceptions: [go.mc.short-decl-reassigns, go.mc.unused-variable-ok]
+  misconceptions:
+    [
+      go.mc.short-decl-reassigns,
+      go.mc.unused-variable-ok,
+      go.mc.copy-stays-linked,
+      go.mc.assign-cannot-change,
+      go.mc.assign-declares,
+    ]
   doc: https://go.dev/ref/spec#Short_variable_declarations

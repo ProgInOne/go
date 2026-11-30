@@ -21,6 +21,7 @@ spec:
       text: '`8 10`'
     - id: b
       text: '`8 16`'
+      misconception: go.mc.copy-stays-linked
       rationale: '`b := a`는 그 순간의 값 `5`를 `b`에 넣어요. 나중에 `a`가 바뀌어도 `b`는 따라 바뀌지 않아요.'
     - id: c
       text: '`5 10`'

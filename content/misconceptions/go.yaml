@@ -35,3 +35,27 @@
   reality: Go는 함수 안에서 선언하고 쓰지 않은 변수가 있으면 declared and not used 컴파일 오류를 내고 실행하지 않는다.
   remediation:
     lessonSection: go-basics.start.variables#pitfalls
+
+- id: go.mc.copy-stays-linked
+  concept: go.vars.short-declaration
+  title: 다른 변수로 만든 변수가 원래 변수를 따라 바뀐다고 생각함
+  statement: b := a 로 만든 b는 a와 연결되어 있어서, 나중에 a를 바꾸면 b도 같이 바뀐다고 생각한다.
+  reality: b := a 는 그 순간의 a 값을 b에 복사한다. 그 뒤로 a와 b는 따로따로라서, a를 바꿔도 b는 그대로다. (a에 = 로 새 값을 넣을 때는 어떤 자료형이든 그렇다. 슬라이스·맵은 a[0] = 9 처럼 안쪽을 바꾸면 b에서도 보이는데, 이것은 나중에 따로 배운다.)
+  remediation:
+    lessonSection: go-basics.start.variables#pitfalls
+
+- id: go.mc.assign-cannot-change
+  concept: go.vars.short-declaration
+  title: = 로는 이미 만든 변수의 값을 바꿀 수 없다고 생각함
+  statement: 변수는 := 로 만들 때 정한 값을 계속 가지고, x = 2 처럼 써도 값이 바뀌지 않는다고 생각한다.
+  reality: 이미 있는 변수에 = 로 새 값을 넣으면 그 줄부터 변수의 값이 바뀐다. x = x + 1 처럼 지금 값을 써서 새 값을 만들 수도 있다.
+  remediation:
+    lessonSection: go-basics.start.variables#pitfalls
+
+- id: go.mc.assign-declares
+  concept: go.vars.short-declaration
+  title: = 가 같은 이름의 새 변수를 만든다고 생각함
+  statement: 이미 있는 변수에 x = 2 라고 쓰면, 원래 x는 그대로 두고 같은 이름의 새 변수가 생긴다고 생각한다.
+  reality: '= 는 새 변수를 만들지 않고, 이미 있는 그 변수에 새 값을 넣는다. 새 변수를 만드는 것은 := 다. 없는 이름에 x = 2 처럼 쓰면 undefined: x 컴파일 오류가 난다.'
+  remediation:
+    lessonSection: go-basics.start.variables#pitfalls
