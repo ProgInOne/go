@@ -26,7 +26,7 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 ## Go 실행
 
 - `src/features/go/`: `/go` API(`api.ts`), 실행 결과 표시(`RunOutput.tsx`), 실행이 멈춘 이유와 가상 시간 안내(`messages.ts`), Go 에디터 언어(`language.ts`: `@codemirror/lang-go`, 탭 들여쓰기, 서버 `gofmt`)
-- 레슨의 실행 예제 `src/features/lesson-reader/RunnableExampleBlock.tsx`: 예측 후 실행, 코드 수정과 "gofmt로 정리", 컴파일 오류 줄 표시. 고친 코드는 아직 저장하지 않습니다
+- 레슨의 실행 예제 `src/features/lesson-reader/RunnableExampleBlock.tsx`: 예측 후 실행, 코드 수정과 "gofmt로 정리", 컴파일 오류 줄 표시. 고친 코드는 초안으로 이 브라우저와 서버에 저장하고 다시 열 때 복원합니다(`src/features/drafts/`, JS D-063)
 - 에디터(`GoEditor.tsx`)는 처음 "코드 수정"을 누를 때 불러와 첫 화면 번들에 들어가지 않습니다
 - 설정 > Go 실행 환경(`src/routes/settings/go.tsx`): 찾은 Go, 설치 안내, 다시 찾기
 
@@ -35,7 +35,7 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 JavaScript 앱에서 다음을 뺐습니다. 서버에도 해당 API가 없습니다.
 
 - 러너(샌드박스 iframe), 브라우저 코드 실행·콘솔·미리보기. Go 실행 예제는 서버에서 실행하는 새 구현입니다
-- 직접 써 보기(`TryIt`), 프로젝트 화면, 코드 초안 저장
+- 직접 써 보기(`TryIt`), 프로젝트 화면
 - JS 문제 유형 렌더러(`@proginone/exercise-kit-ui`), 코드 에디터와 문제·작업 패널 나누기
 - 설정의 "자동 완성"(Go 에디터에 아직 자동 완성이 없음), 단축키 도움말의 실행·포맷 항목
 - `MdnLink` 컴포넌트. 개념의 참고 문서 링크는 "참고 문서"로 표시합니다

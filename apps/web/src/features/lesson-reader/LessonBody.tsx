@@ -1,4 +1,4 @@
-import type { LessonConcept, LessonPrerequisite } from '@proginone/shared';
+import type { CodeDraft, LessonConcept, LessonPrerequisite } from '@proginone/shared';
 import { Badge, Button } from '@proginone/ui';
 import { Link } from '@tanstack/react-router';
 import {
@@ -34,6 +34,8 @@ interface LessonContextValue {
   concepts: ReadonlyMap<string, LessonConcept>;
   /** `GET /lessons/:id/prerequisites`; undefined while loading or when it failed. */
   prerequisites: readonly LessonPrerequisite[] | undefined;
+  /** Server drafts of edited examples by example ID; undefined while loading (JS D-063). */
+  exampleDrafts: ReadonlyMap<string, CodeDraft> | undefined;
 }
 const LessonContext = createContext<LessonContextValue | null>(null);
 const useLesson = () => {
@@ -334,15 +336,19 @@ function PracticeSection() {
 
 function RunnableExample({ p }: { p: Record<string, unknown> }) {
   const settings = useSettings();
+  const { lessonId, exampleDrafts } = useLesson();
+  const id = str(p['id']) ?? '';
   return (
     <RunnableExampleBlock
-      id={str(p['id']) ?? ''}
+      id={id}
       code={str(p['code']) ?? ''}
       predict={p['predict'] === true}
       allowSkip={settings.data?.['lesson.predictFirst'] !== 'required'}
       // `editable` defaults to true, as in the JavaScript app.
       editable={p['editable'] !== false}
       expectError={p['expectError'] === true}
+      lessonId={lessonId}
+      serverDraft={exampleDrafts === undefined ? undefined : (exampleDrafts.get(id) ?? null)}
     />
   );
 }
@@ -557,6 +563,7 @@ export function LessonBody({
   concepts,
   prerequisites,
   steps,
+  exampleDrafts,
 }: {
   lessonId: string;
   kind?: LessonContextValue['kind'];
@@ -565,12 +572,15 @@ export function LessonBody({
   prerequisites?: readonly LessonPrerequisite[] | undefined;
   /** Step view; without it (or with no steps) the lesson is one plain card. */
   steps?: LessonStepsView | undefined;
+  /** Server drafts of edited examples by example ID; undefined while loading. */
+  exampleDrafts?: ReadonlyMap<string, CodeDraft> | undefined;
 }) {
   const value = {
     lessonId,
     kind,
     concepts: new Map(concepts.map((c) => [c.id, c])),
     prerequisites,
+    exampleDrafts,
   };
   return (
     <LessonContext.Provider value={value}>

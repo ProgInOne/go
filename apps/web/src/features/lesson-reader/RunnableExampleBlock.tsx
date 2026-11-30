@@ -6,9 +6,18 @@ import {
   modKeyLabel,
   type CodeEditorHandle,
 } from '@proginone/exercise-ui';
+import type { CodeDraft } from '@proginone/shared';
 import { Button } from '@proginone/ui';
 import { AlignLeft, Pencil, Play, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useId, useRef, useState } from 'react';
+import { deleteExampleDraft } from '../../api/queries.ts';
+import {
+  clearLocalDraft,
+  GO_DRAFT_PATH,
+  loadLocalDraft,
+  pickDraft,
+  useDraftSaver,
+} from '../drafts/drafts.ts';
 import { runGo, useGoToolchain, type GoRunResponse } from '../go/api.ts';
 import { compileErrorLines, RunOutput } from '../go/RunOutput.tsx';
 import { ToolchainNotice } from '../go/ToolchainNotice.tsx';
@@ -19,7 +28,9 @@ const GoEditor = lazy(() => import('../go/GoEditor.tsx'));
  * Lesson Go example the learner runs on the local server (G-002, `<RunnableExample lang="go">`).
  * With `predict`, the learner writes down the expected output before the first run. With
  * `editable`, "코드 수정" opens the Go editor (gofmt with ⇧⌥F or the button); "원래 코드로"
- * restores the lesson's code. Edits are not saved yet.
+ * restores the lesson's code. With a `lessonId` the edited code is a draft (JS D-063): saved in
+ * this browser and on the server, restored on reopen (the newer of the two), and "원래 코드로"
+ * deletes it.
  */
 export function RunnableExampleBlock({
   id,
@@ -28,6 +39,8 @@ export function RunnableExampleBlock({
   allowSkip = true,
   editable = false,
   expectError = false,
+  lessonId,
+  serverDraft,
 }: {
   id: string;
   code: string;
@@ -37,11 +50,53 @@ export function RunnableExampleBlock({
   editable?: boolean;
   /** The example is meant to fail to compile; the output says so. */
   expectError?: boolean;
+  /** Lesson of the example: edits are kept as drafts. */
+  lessonId?: string;
+  /** The server draft (undefined while loading or without drafts). */
+  serverDraft?: CodeDraft | null | undefined;
 }) {
   const toolchain = useGoToolchain();
   const ready = toolchain.data?.status === 'ok';
-  const [code, setCode] = useState(original);
-  const [editing, setEditing] = useState(false);
+  const target = { kind: 'example', lessonId: lessonId ?? '', exampleId: id } as const;
+  const keepsDrafts = editable && lessonId !== undefined;
+  const restoredCode = (server: CodeDraft | null | undefined) => {
+    if (!keepsDrafts) return null;
+    const draft = pickDraft([loadLocalDraft(target), server], null);
+    return draft?.files[0]?.content ?? null;
+  };
+  const [code, setCode] = useState(() => restoredCode(serverDraft) ?? original);
+  const [editing, setEditing] = useState(() => code !== original);
+  const [touched, setTouched] = useState(false);
+  const drafts = useDraftSaver(target, null);
+
+  // The server draft arrives after the first render: use it unless the learner already typed
+  // (adjusting state while rendering, not in an effect).
+  const [seenServerDraft, setSeenServerDraft] = useState(serverDraft);
+  if (serverDraft !== seenServerDraft) {
+    setSeenServerDraft(serverDraft);
+    const restored = touched ? null : restoredCode(serverDraft);
+    if (restored !== null && restored !== code) {
+      setCode(restored);
+      setEditing(true);
+    }
+  }
+
+  const changeCode = (next: string) => {
+    setTouched(true);
+    setCode(next);
+    if (keepsDrafts) drafts.save([{ path: GO_DRAFT_PATH, content: next }]);
+  };
+
+  const resetCode = () => {
+    setTouched(true);
+    setCode(original);
+    setEditing(false);
+    setFormatNote(null);
+    if (!keepsDrafts) return;
+    drafts.discard();
+    clearLocalDraft(target);
+    deleteExampleDraft(lessonId, id).catch(() => undefined);
+  };
   const [prediction, setPrediction] = useState('');
   const [skipped, setSkipped] = useState(false);
   const [running, setRunning] = useState(false);
@@ -111,7 +166,7 @@ export function RunnableExampleBlock({
             <GoEditor
               ref={editor}
               value={code}
-              onChange={setCode}
+              onChange={changeCode}
               label="예제 코드 편집 (Go)"
               errorLines={compileErrorLines(result)}
               onFormatError={(e) => {
@@ -149,7 +204,7 @@ export function RunnableExampleBlock({
         <div className="flex flex-wrap items-center justify-end gap-2">
           {editing && (
             <span className="mr-auto text-fg-tertiary type-small" role="status">
-              {code === original ? '원래 코드' : '수정한 코드(저장되지 않아요)'}
+              {code === original ? '원래 코드' : (drafts.statusText ?? '수정한 코드')}
             </span>
           )}
           {editable && !editing && (
@@ -177,16 +232,7 @@ export function RunnableExampleBlock({
             </Button>
           )}
           {editing && (
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<RotateCcw size={16} />}
-              onClick={() => {
-                setCode(original);
-                setEditing(false);
-                setFormatNote(null);
-              }}
-            >
+            <Button variant="ghost" size="sm" icon={<RotateCcw size={16} />} onClick={resetCode}>
               원래 코드로
             </Button>
           )}

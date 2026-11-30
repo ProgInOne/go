@@ -6,14 +6,16 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GoRunResponse, GoToolchain } from '../go/api.ts';
 import { RunnableExampleBlock } from './RunnableExampleBlock.tsx';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 const READY: GoToolchain = {
@@ -34,10 +36,12 @@ function setup(options: {
   props?: Partial<Parameters<typeof RunnableExampleBlock>[0]>;
 }) {
   const runs: unknown[] = [];
+  const calls: { method: string; path: string }[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn((input: string, init: RequestInit = {}) => {
       const path = input.replace(/^\/api\/v1/, '');
+      calls.push({ method: init.method ?? 'GET', path });
       const json = (body: unknown) =>
         Promise.resolve(
           new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } }),
@@ -52,11 +56,15 @@ function setup(options: {
     }),
   );
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const rootRoute = createRootRoute({
-    component: () => (
-      <RunnableExampleBlock id="sum" code={CODE} predict={false} {...options.props} />
-    ),
-  });
+  let setProps: (props: Partial<Parameters<typeof RunnableExampleBlock>[0]>) => void = () => {
+    throw new Error('not rendered');
+  };
+  function Example() {
+    const [props, set] = useState(options.props ?? {});
+    setProps = set;
+    return <RunnableExampleBlock id="sum" code={CODE} predict={false} {...props} />;
+  }
+  const rootRoute = createRootRoute({ component: Example });
   const router = createRouter({
     routeTree: rootRoute,
     history: createMemoryHistory({ initialEntries: ['/'] }),
@@ -66,7 +74,15 @@ function setup(options: {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return { runs };
+  return {
+    runs,
+    calls,
+    rerender: (props: Partial<Parameters<typeof RunnableExampleBlock>[0]>) => {
+      act(() => {
+        setProps(props);
+      });
+    },
+  };
 }
 
 const ok = (stdout: string, extra: Partial<Extract<GoRunResponse, { phase: 'run' }>['run']> = {}) =>
@@ -170,5 +186,65 @@ describe('RunnableExampleBlock', () => {
     expect(screen.getByRole('button', { name: 'gofmt로 정리' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '원래 코드로' }));
     expect(screen.queryByRole('textbox', { name: '예제 코드 편집 (Go)' })).not.toBeInTheDocument();
+  });
+});
+
+describe('RunnableExampleBlock drafts (JS D-063)', () => {
+  const LESSON = 'go-basics.start.first-program';
+  const KEY = `proginone:draft:example:${LESSON}#sum`;
+  const EDITED = CODE.replace('3+4', '3*4');
+  const draft = (content: string, updatedAt: number) => ({
+    kind: 'example' as const,
+    id: 'sum',
+    files: [{ path: 'main.go', content }],
+    updatedAt,
+    practiceSetItemId: null,
+  });
+  const editor = () => screen.queryByRole('textbox', { name: '예제 코드 편집 (Go)' });
+
+  it('restores the newer draft, runs it, and deletes it with "원래 코드로"', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, ...draft(EDITED, 9) }));
+    const { runs, calls } = setup({
+      run: ok('합계: 12\n'),
+      props: { editable: true, lessonId: LESSON, serverDraft: draft(CODE.replace('3+4', '1'), 5) },
+    });
+    const user = userEvent.setup();
+    expect(await screen.findByRole('textbox', { name: '예제 코드 편집 (Go)' })).toHaveTextContent(
+      '3*4',
+    );
+    expect(screen.getByText('수정한 코드')).toBeInTheDocument();
+    const run = screen.getByRole('button', { name: /^실행/ });
+    await vi.waitFor(() => {
+      expect(run).toBeEnabled();
+    });
+    await user.click(run);
+    await screen.findByLabelText('표준 출력');
+    expect(runs).toEqual([{ source: EDITED, stdin: '' }]);
+
+    await user.click(screen.getByRole('button', { name: '원래 코드로' }));
+    expect(editor()).not.toBeInTheDocument();
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(calls).toContainEqual({
+      method: 'DELETE',
+      path: `/lessons/${encodeURIComponent(LESSON)}/example-drafts/sum`,
+    });
+  });
+
+  it('uses a server draft that arrives after the first render', async () => {
+    const props = { editable: true, lessonId: LESSON };
+    const { rerender } = setup({ props: { ...props, serverDraft: undefined } });
+    await screen.findByRole('button', { name: '코드 수정' });
+    expect(editor()).not.toBeInTheDocument();
+    rerender({ ...props, serverDraft: draft(EDITED, 1) });
+    expect(await screen.findByRole('textbox', { name: '예제 코드 편집 (Go)' })).toHaveTextContent(
+      '3*4',
+    );
+  });
+
+  it('keeps no drafts outside a lesson', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, ...draft(EDITED, 9) }));
+    setup({ props: { editable: true } });
+    await screen.findByRole('button', { name: '코드 수정' });
+    expect(editor()).not.toBeInTheDocument();
   });
 });

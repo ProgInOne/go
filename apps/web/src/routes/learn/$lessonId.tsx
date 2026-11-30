@@ -1,4 +1,4 @@
-import type { LessonDetail, PracticeSetView } from '@proginone/shared';
+import type { CodeDraft, LessonDetail, PracticeSetView } from '@proginone/shared';
 import { ErrorState, IconButton, ProgressBar, Skeleton } from '@proginone/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
@@ -14,6 +14,7 @@ import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from
 import { ApiRequestError } from '../../api/client.ts';
 import {
   createPracticeSet,
+  exampleDraftsQuery,
   lessonPrerequisitesQuery,
   lessonQuery,
   practiceSetQuery,
@@ -401,6 +402,17 @@ function LessonReader({ lesson }: { lesson: LessonDetail }) {
   );
   // Learner state: a failure only hides the mastery and the warning, never the lesson.
   const prerequisites = useQuery(lessonPrerequisitesQuery(lesson.id)).data;
+  // Edited examples (JS D-063). A failure restores only the browser drafts.
+  const drafts = useQuery(exampleDraftsQuery(lesson.id));
+  const exampleDrafts = useMemo(
+    () =>
+      drafts.data
+        ? new Map(drafts.data.drafts.map((d) => [d.id, d]))
+        : drafts.isError
+          ? new Map<string, CodeDraft>()
+          : undefined,
+    [drafts.data, drafts.isError],
+  );
   const stepView = useMemo(
     () => ({
       list: steps,
@@ -504,6 +516,7 @@ function LessonReader({ lesson }: { lesson: LessonDetail }) {
               concepts={lesson.concepts}
               prerequisites={prerequisites?.prerequisites}
               steps={stepView}
+              exampleDrafts={exampleDrafts}
             />
 
             {(lesson.previous ?? lesson.next) && (
