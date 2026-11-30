@@ -10,14 +10,14 @@ import type { CodeDraft } from '@proginone/shared';
 import { Button } from '@proginone/ui';
 import { AlignLeft, Pencil, Play, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useId, useRef, useState } from 'react';
-import { deleteExampleDraft, useSettings } from '../../api/queries.ts';
+import { deleteExampleDraft, useSettings } from '@proginone/web-kit/api/queries';
 import {
   clearLocalDraft,
-  GO_DRAFT_PATH,
   loadLocalDraft,
   pickDraft,
   useDraftSaver,
-} from '../drafts/drafts.ts';
+} from '@proginone/web-kit/drafts';
+import { GO_DRAFT_PATH } from '../drafts/go-draft.ts';
 import { runGo, useGoToolchain, type GoRunResponse } from '../go/api.ts';
 import { compileErrorLines, RunOutput } from '../go/RunOutput.tsx';
 import { ToolchainNotice } from '../go/ToolchainNotice.tsx';

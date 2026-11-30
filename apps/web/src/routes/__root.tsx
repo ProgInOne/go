@@ -2,14 +2,18 @@ import { EmptyState, UiProvider } from '@proginone/ui';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
-import { AppError } from '../app/AppError.tsx';
+import { AppError } from '@proginone/web-kit/shell/AppError';
 import { AppHeader } from '../app/AppHeader.tsx';
-import { RouteAnnouncer } from '../app/RouteAnnouncer.tsx';
-import { ThemeSync } from '../app/ThemeSync.tsx';
-import { sendHeartbeat } from '../api/queries.ts';
+import { RouteAnnouncer } from '@proginone/web-kit/shell/RouteAnnouncer';
+import { ThemeSync } from '@proginone/web-kit/shell/ThemeSync';
+import { sendHeartbeat } from '@proginone/web-kit/api/queries';
 import { lessonIdOfPath, useActivityHeartbeat } from '../features/activity/useActivityHeartbeat.ts';
 import { AiEventsSync } from '../features/ai/api.ts';
 import { ShortcutHelp } from '../features/shortcuts/ShortcutHelp.tsx';
+import { WebKitProvider } from '@proginone/web-kit/shell/identity';
+
+/** Same as the server's `GO_APP.displayName` (apps/server/src/config/app.ts). */
+const GO_WEB_APP = { displayName: 'ProgInOne Go' } as const;
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -41,17 +45,19 @@ function Shell({ children }: { children: React.ReactNode }) {
       s.location.pathname.startsWith('/learn/') || s.location.pathname === '/onboarding',
   });
   return (
-    <UiProvider>
-      <a
-        className="absolute -top-24 left-4 z-[calc(var(--z-header)+1)] rounded-md bg-surface px-4 py-2 text-fg shadow-2 focus:top-2"
-        href="#main"
-      >
-        본문으로 건너뛰기
-      </a>
-      {!focused && <AppHeader />}
-      <main id="main">{children}</main>
-      <RouteAnnouncer />
-    </UiProvider>
+    <WebKitProvider identity={GO_WEB_APP}>
+      <UiProvider>
+        <a
+          className="absolute -top-24 left-4 z-[calc(var(--z-header)+1)] rounded-md bg-surface px-4 py-2 text-fg shadow-2 focus:top-2"
+          href="#main"
+        >
+          본문으로 건너뛰기
+        </a>
+        {!focused && <AppHeader />}
+        <main id="main">{children}</main>
+        <RouteAnnouncer />
+      </UiProvider>
+    </WebKitProvider>
   );
 }
 

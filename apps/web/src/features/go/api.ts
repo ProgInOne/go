@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { api } from '../../api/client.ts';
+import { api } from '@proginone/web-kit/api/client';
 
 // `/go` API (G-002): the learner's Go, free runs and gofmt. Responses are validated like any
 // other server output.

@@ -12,7 +12,7 @@ import {
   Telescope,
 } from 'lucide-react';
 import { createContext, useContext, type ReactNode } from 'react';
-import { useSettings } from '../../api/queries.ts';
+import { useSettings } from '@proginone/web-kit/api/queries';
 import { MasteryIcon, STAGE_NAMES } from '../mastery/MasteryIcon.tsx';
 import { InlineExerciseSlot } from './InlineExerciseSlot.tsx';
 import { LessonDiagram } from './LessonDiagram.tsx';

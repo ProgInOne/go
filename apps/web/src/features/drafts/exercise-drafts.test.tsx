@@ -11,7 +11,11 @@ import {
   practiceSet,
   SET_ID,
 } from '../../test/practice-fixtures.ts';
-import { saveLocalDraft, SERVER_SAVE_DEBOUNCE_MS, type DraftSnapshot } from './drafts.ts';
+import {
+  saveLocalDraft,
+  SERVER_SAVE_DEBOUNCE_MS,
+  type DraftSnapshot,
+} from '@proginone/web-kit/drafts';
 
 // Code exercise drafts in a practice set (JS D-062, D-063).
 

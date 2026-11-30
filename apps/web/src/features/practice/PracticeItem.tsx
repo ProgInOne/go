@@ -34,21 +34,21 @@ import { Badge, Button, ErrorState, Skeleton } from '@proginone/ui';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Lock, RotateCcw, SkipForward } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ApiRequestError } from '../../api/client.ts';
+import { ApiRequestError } from '@proginone/web-kit/api/client';
 import {
   exerciseQuery,
   openHint,
   submitAttempt,
   useSettings,
   viewSolution,
-} from '../../api/queries.ts';
+} from '@proginone/web-kit/api/queries';
 import {
-  GO_DRAFT_PATH,
   loadLocalDraft,
   pickDraft,
   useDraftSaver,
   useServerExerciseDraft,
-} from '../drafts/drafts.ts';
+} from '@proginone/web-kit/drafts';
+import { GO_DRAFT_PATH } from '../drafts/go-draft.ts';
 import { useActiveTime } from './hooks.ts';
 import { Markdown } from './Markdown.tsx';
 import { TYPE_LABELS } from './model.ts';

@@ -17,6 +17,9 @@
 @import '@proginone/exercise-ui/exercise-ui.css' layer(components);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+/* Shared web-kit components use these utilities too (third extraction 3a). */
+@source '../../node_modules/@proginone/web-kit/dist';
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
