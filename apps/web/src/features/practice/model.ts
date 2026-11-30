@@ -16,10 +16,17 @@ export const STAGE_LABELS: Readonly<Record<MasteryStage, string>> = {
   mastered: '숙달',
 };
 
+/** Every exercise type of this app (exercise-kit `EXERCISE_TYPE_IDS`), named as in G-003~G-006. */
 export const TYPE_LABELS: Readonly<Record<string, string>> = {
   mcq_single: '객관식',
   mcq_multi: '복수 선택',
   true_false: '참/거짓',
+  predict_output: '실행 결과 예측',
+  implement_function: '함수 작성',
+  fix_bug: '버그 고치기',
+  fill_blank: '빈칸 채우기',
+  find_bug_line: '버그 줄 찾기',
+  parsons: '줄 순서 맞추기',
 };
 
 /** `submitted`: answered in an assessment in progress (the outcome is withheld). */
