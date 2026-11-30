@@ -27,6 +27,7 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 
 - `src/features/go/`: `/go` API(`api.ts`), 실행 결과 표시(`RunOutput.tsx`), 실행이 멈춘 이유와 가상 시간 안내(`messages.ts`), Go 에디터 언어(`language.ts`: `@codemirror/lang-go`, 탭 들여쓰기, 서버 `gofmt`)
 - 레슨의 실행 예제 `src/features/lesson-reader/RunnableExampleBlock.tsx`: 예측 후 실행, 코드 수정과 "gofmt로 정리", 컴파일 오류 줄 표시. 고친 코드는 초안으로 이 브라우저와 서버에 저장하고 다시 열 때 복원합니다(`src/features/drafts/`, JS D-063)
+- 코드 문제(`implement_function`·`fix_bug`)의 코드도 같은 방식으로 연습 세트 문제마다 초안을 둡니다. 같은 문제가 다른 세트(복습)에 나오면 처음 코드에서 시작합니다
 - 에디터(`GoEditor.tsx`)는 처음 "코드 수정"을 누를 때 불러와 첫 화면 번들에 들어가지 않습니다
 - 설정 > Go 실행 환경(`src/routes/settings/go.tsx`): 찾은 Go, 설치 안내, 다시 찾기
 

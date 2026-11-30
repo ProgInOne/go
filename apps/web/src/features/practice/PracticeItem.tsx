@@ -21,6 +21,7 @@ import {
   isWithheldAttempt,
   type AssessmentAttemptResponse,
   type AttemptResponse,
+  type CodeDraft,
   type ExerciseView,
   type OpenedHint,
   type PracticeItemView,
@@ -41,6 +42,13 @@ import {
   useSettings,
   viewSolution,
 } from '../../api/queries.ts';
+import {
+  GO_DRAFT_PATH,
+  loadLocalDraft,
+  pickDraft,
+  useDraftSaver,
+  useServerExerciseDraft,
+} from '../drafts/drafts.ts';
 import { useActiveTime } from './hooks.ts';
 import { Markdown } from './Markdown.tsx';
 import { TYPE_LABELS } from './model.ts';
@@ -97,7 +105,10 @@ export interface PracticeItemProps {
 /** One practice set item: the exercise, submission, feedback and hints (ui-ux.md 실습 모드). */
 export function PracticeItem(props: PracticeItemProps) {
   const query = useQuery(exerciseQuery(props.item.exerciseId, props.item.id));
-  if (query.isPending) return <Skeleton variant="card" height={360} />;
+  // Code exercises wait for the server draft too (JS D-062): the editor starts from it.
+  const isCode = query.data !== undefined && CODE_TYPES.has(query.data.type);
+  const serverDraft = useServerExerciseDraft(props.item.exerciseId, isCode);
+  if (query.isPending || !serverDraft.ready) return <Skeleton variant="card" height={360} />;
   if (query.isError) {
     const e = query.error instanceof ApiRequestError ? query.error : null;
     return (
@@ -121,8 +132,18 @@ export function PracticeItem(props: PracticeItemProps) {
       />
     );
   }
-  return <ItemWorkspace {...props} view={query.data} exercise={exercise} />;
+  return (
+    <ItemWorkspace
+      {...props}
+      view={query.data}
+      exercise={exercise}
+      serverDraft={serverDraft.draft}
+    />
+  );
 }
+
+/** Types whose answer is Go code in the editor (`{ code }`); they keep drafts (server `drafts`). */
+const CODE_TYPES: ReadonlySet<string> = new Set(['implement_function', 'fix_bug']);
 
 function errorText(e: unknown): string {
   if (e instanceof ApiRequestError) return e.message;
@@ -148,13 +169,30 @@ function ItemWorkspace({
   workedExample = null,
   view,
   exercise,
+  serverDraft,
 }: PracticeItemProps & {
   view: ExerciseView;
   exercise: RenderableExercise;
+  serverDraft: CodeDraft | null;
 }) {
   const promptId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [answer, setAnswer] = useState<Answer>(() => initialAnswer(exercise));
+  const isCode = CODE_TYPES.has(exercise.typeId);
+  const draftTarget = { kind: 'exercise', exerciseId: view.id } as const;
+  // The newest draft written in this item (browser or server); a review of the same exercise in
+  // another item starts from the starter code.
+  const [answer, setAnswer] = useState<Answer>(() => {
+    const draft = isCode ? pickDraft([loadLocalDraft(draftTarget), serverDraft], item.id) : null;
+    const code = draft?.files[0]?.content;
+    return code === undefined ? initialAnswer(exercise) : { code };
+  });
+  const drafts = useDraftSaver(draftTarget, item.id);
+  const changeAnswer = (next: Answer) => {
+    setAnswer(next);
+    if (isCode && next !== null && typeof next === 'object' && 'code' in next) {
+      drafts.save([{ path: GO_DRAFT_PATH, content: next.code }]);
+    }
+  };
   const [result, setResult] = useState<AttemptResponse | null>(null);
   // An assessment in progress: hints, the solution and the tutor are locked, each item takes one
   // submission and its result is withheld until the end (learning-engine.md#단원-평가-세트).
@@ -376,9 +414,10 @@ function ItemWorkspace({
     <ExerciseRenderer
       exercise={exercise}
       value={answer}
-      onChange={setAnswer}
+      onChange={changeAnswer}
       disabled={graded || submitting}
       labelledBy={promptId}
+      {...(drafts.statusText === undefined ? {} : { saveStatus: drafts.statusText })}
     />
   );
 

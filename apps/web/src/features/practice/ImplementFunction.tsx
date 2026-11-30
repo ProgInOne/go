@@ -24,6 +24,8 @@ export interface ImplementFunctionProps {
   onChange: (answer: CodeAnswer) => void;
   disabled?: boolean;
   labelledBy?: string;
+  /** How the draft is saved ("저장됨 · 이 브라우저", "저장됨"). */
+  saveStatus?: string;
 }
 
 /**
@@ -37,6 +39,7 @@ export function ImplementFunction({
   onChange,
   disabled,
   labelledBy,
+  saveStatus,
 }: ImplementFunctionProps) {
   const toolchain = useGoToolchain();
   const ready = toolchain.data?.status === 'ok';
@@ -124,6 +127,11 @@ export function ImplementFunction({
           />
         </Suspense>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {saveStatus !== undefined && (
+            <span className="mr-auto text-fg-tertiary type-small" role="status">
+              {saveStatus}
+            </span>
+          )}
           <Button
             variant="ghost"
             size="sm"

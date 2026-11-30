@@ -90,6 +90,12 @@ test('predicts output and writes Go code graded by the server', async ({ page, r
         await expectNoA11yViolations(page);
         await main.getByRole('button', { name: '다시 풀기' }).click();
         await typeCode(page, 'package main\n\nfunc Add(a, b int) int {\n\treturn a + b\n}\n');
+        // The code is a draft of this item: it comes back after a reload.
+        await expect(main.getByText('저장됨', { exact: true })).toBeVisible();
+        await page.reload();
+        await expect(page.getByRole('textbox', { name: '코드 편집 (main.go)' })).toContainText(
+          'return a + b',
+        );
         await main.getByRole('button', { name: /확실해요/ }).click();
         break;
       case 'program-greet':
