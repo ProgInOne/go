@@ -98,6 +98,18 @@ function LearningSettings() {
             />
           </Group>
 
+          <Group title="코드 에디터">
+            <Checkbox
+              label="자동 완성"
+              description="입력하는 동안 Go 키워드와 이름(fmt.Println 같은 표준 함수 포함)을 제안해요. 처음 배울 때는 직접 끝까지 써 보는 편이 문법을 익히는 데 도움이 돼서 기본으로 꺼 두었어요."
+              checked={settings.data['editor.autocomplete']}
+              disabled={pending}
+              onCheckedChange={(checked) => {
+                save({ 'editor.autocomplete': checked === true }, '자동 완성');
+              }}
+            />
+          </Group>
+
           <Group title="레슨 예제">
             <RadioGroup
               legend="예측 후 실행"

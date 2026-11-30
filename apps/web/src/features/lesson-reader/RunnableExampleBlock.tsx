@@ -10,7 +10,7 @@ import type { CodeDraft } from '@proginone/shared';
 import { Button } from '@proginone/ui';
 import { AlignLeft, Pencil, Play, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useId, useRef, useState } from 'react';
-import { deleteExampleDraft } from '../../api/queries.ts';
+import { deleteExampleDraft, useSettings } from '../../api/queries.ts';
 import {
   clearLocalDraft,
   GO_DRAFT_PATH,
@@ -56,6 +56,7 @@ export function RunnableExampleBlock({
   serverDraft?: CodeDraft | null | undefined;
 }) {
   const toolchain = useGoToolchain();
+  const autocomplete = useSettings().data?.['editor.autocomplete'] ?? false;
   const ready = toolchain.data?.status === 'ok';
   const target = { kind: 'example', lessonId: lessonId ?? '', exampleId: id } as const;
   const keepsDrafts = editable && lessonId !== undefined;
@@ -165,6 +166,7 @@ export function RunnableExampleBlock({
           >
             <GoEditor
               ref={editor}
+              autocomplete={autocomplete}
               value={code}
               onChange={changeCode}
               label="예제 코드 편집 (Go)"
