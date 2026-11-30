@@ -14,7 +14,7 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 | `src/routes/` | TanStack Router 파일 라우트. `routeTree.gen.ts`는 Vite 플러그인이 만듭니다 |
 | `src/api/` | API 클라이언트(세션 토큰, 오류 형식)와 TanStack Query 조회·변경 |
 | `src/features/lesson-reader/` | 레슨 본문(content-cli가 검증한 MDX 트리)과 본문 안 이해도 확인 |
-| `src/features/practice/` | 연습 세트, 채점·피드백·힌트·정답 보기. `exercise.tsx`가 이 저장소의 문제 유형 모델입니다 |
+| `src/features/practice/` | 연습 세트, 채점·피드백·힌트·정답 보기, 끝난 세트의 "푼 문제 돌아보기"(`SetReview.tsx`, JS D-098). `exercise.tsx`가 이 저장소의 문제 유형 모델입니다 |
 | `src/features/tutor/` | AI 튜터 드로어, AI 힌트, 오답 설명 |
 | `src/features/` 그 밖 | 대시보드, 복습, 개념, 목표, 설정, 데이터(백업·복원) |
 | `src/test/` | jsdom 설정과 가짜 API 데이터 |

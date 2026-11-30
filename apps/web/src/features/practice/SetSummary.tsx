@@ -78,6 +78,7 @@ export function SetSummary({
   title,
   changes,
   actions,
+  review,
 }: {
   set: PracticeSetView;
   /** e.g. "첫 프로그램" (lesson) or null for a review set. */
@@ -85,6 +86,8 @@ export function SetSummary({
   /** Concept changes of this session (first before → last after). */
   changes: readonly MasteryChange[];
   actions: ReactNode;
+  /** "푼 문제 돌아보기" (JS D-098), between the result and the next step. */
+  review?: ReactNode;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -165,6 +168,8 @@ export function SetSummary({
           </ul>
         </div>
       )}
+
+      {review}
 
       <div className="set-summary__actions">{actions}</div>
     </section>
