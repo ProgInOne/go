@@ -1,7 +1,7 @@
 import { Button, ErrorState, Skeleton } from '@proginone/ui';
 import { createFileRoute } from '@tanstack/react-router';
 import { RefreshCw } from 'lucide-react';
-import { cardClass, pageTitleClass } from '../../app/layout.ts';
+import { cardClass, pageTitleClass } from '@proginone/web-kit/shell/layout';
 import { useGoToolchain, useRefreshGoToolchain, type GoToolchain } from '../../features/go/api.ts';
 import { toolchainProblem } from '../../features/go/messages.ts';
 

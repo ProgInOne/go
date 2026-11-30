@@ -12,7 +12,8 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 | 위치 | 내용 |
 |---|---|
 | `src/routes/` | TanStack Router 파일 라우트. `routeTree.gen.ts`는 Vite 플러그인이 만듭니다 |
-| `src/api/` | API 클라이언트(세션 토큰, 오류 형식)와 TanStack Query 조회·변경 |
+| `@proginone/web-kit` | 공통 기반층(core 3차 분리 3a): API 클라이언트와 공통 조회·변경(`api/*`), 코드 초안(`drafts`), lib, 오류 화면·경로 알림 같은 셸 조각, 공통 화면 CSS. 앱 이름은 `__root.tsx`의 `WebKitProvider`로 넘깁니다 |
+| `src/app/` | 앱 머리글, Tailwind 설정(`@source`로 web-kit 클래스 포함), 이 앱에만 있는 화면 CSS(`practice.css`, `ai.css`) |
 | `src/features/lesson-reader/` | 레슨 본문(content-cli가 검증한 MDX 트리)과 본문 안 이해도 확인 |
 | `src/features/practice/` | 연습 세트, 채점·피드백·힌트·정답 보기, 끝난 세트의 "푼 문제 돌아보기"(`SetReview.tsx`, JS D-098). `exercise.tsx`가 이 저장소의 문제 유형 모델입니다 |
 | `src/features/tutor/` | AI 튜터 드로어, AI 힌트, 오답 설명 |
@@ -38,7 +39,7 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 ## Go 실행
 
 - `src/features/go/`: `/go` API(`api.ts`), 실행 결과 표시(`RunOutput.tsx`), 실행이 멈춘 이유와 가상 시간 안내(`messages.ts`), Go 에디터 언어(`language.ts`: `@codemirror/lang-go`, 탭 들여쓰기, 서버 `gofmt`)
-- 레슨의 실행 예제 `src/features/lesson-reader/RunnableExampleBlock.tsx`: 예측 후 실행, 코드 수정과 "gofmt로 정리", 컴파일 오류 줄 표시. 고친 코드는 초안으로 이 브라우저와 서버에 저장하고 다시 열 때 복원합니다(`src/features/drafts/`, JS D-063)
+- 레슨의 실행 예제 `src/features/lesson-reader/RunnableExampleBlock.tsx`: 예측 후 실행, 코드 수정과 "gofmt로 정리", 컴파일 오류 줄 표시. 고친 코드는 초안으로 이 브라우저와 서버에 저장하고 다시 열 때 복원합니다(`@proginone/web-kit/drafts`, JS D-063. Go 코드는 `main.go` 한 파일: `src/features/drafts/go-draft.ts`)
 - 코드 문제(`implement_function`·`fix_bug`)의 코드도 같은 방식으로 연습 세트 문제마다 초안을 둡니다. 같은 문제가 다른 세트(복습)에 나오면 처음 코드에서 시작합니다
 - 에디터(`GoEditor.tsx`)는 처음 "코드 수정"을 누를 때 불러와 첫 화면 번들에 들어가지 않습니다
 - 자동 완성(설정 > 학습 방식, 기본 꺼짐): lang-go의 스니펫·지역 이름에 더해 `src/features/go/completions.ts`의 Go 키워드, 미리 선언된 타입·함수, 표준 패키지 멤버(`fmt.Println` 등)를 한국어 설명과 함께 제안합니다. 문자열과 주석 안에서는 제안하지 않습니다
