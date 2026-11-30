@@ -21,7 +21,19 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 
 ## 문제 유형
 
-지금은 공통 선택형 3종(`mcq_single`, `mcq_multi`, `true_false`)만 있습니다. 렌더러, 답안 모델, 확신도·힌트·피드백 위젯은 공통 패키지 `@proginone/exercise-ui`에서 받고, `src/features/practice/exercise.tsx`가 이 앱의 이름으로 묶습니다. Go 코드를 쓰는 유형은 G-002의 다음 단계에서 추가합니다.
+`src/features/practice/exercise.tsx`가 이 앱의 문제 유형 모델입니다. 공개 스펙 읽기, 처음 답, 제출 가능 여부, 렌더러 고르기를 한곳에서 합니다. 확신도·힌트·피드백 위젯은 공통 패키지 `@proginone/exercise-ui`에서 받습니다.
+
+| 유형 | 렌더러 | 결정 |
+|---|---|---|
+| `mcq_single`, `mcq_multi`, `true_false` | 공통 선택형 렌더러(`@proginone/exercise-ui`) | JS D-096 |
+| `predict_output` | `PredictOutput.tsx`: 출력 적기 또는 결과 고르기 | G-003 |
+| `implement_function` | `ImplementFunction.tsx`: Go 에디터, 확인하는 사례, gofmt, 프로그램은 실행 | G-003 |
+| `fix_bug` | `ImplementFunction.tsx`에 버그 증상과 버그 있는 코드를 넘김 | G-005 |
+| `fill_blank` | `FillBlank.tsx`: 코드 안 빈칸 | G-005 |
+| `find_bug_line` | `FindBugLine.tsx`: 줄과 원인 고르기(실행 버튼 없음) | G-006 |
+| `parsons` | `Parsons.tsx`: 코드 조각 놓기, 중괄호 깊이로 자동 들여쓰기 | G-006 |
+
+채점은 서버가 합니다. 코드를 실행해야 하는 유형은 서버가 학습자의 Go로 실행해 채점하고(G-003), 웹은 실행 결과를 보내지 않습니다. "정답 보기"와 오답 노트·돌아보기의 "내 답"은 서버가 만든 보기를 `parts.tsx`의 `SolutionContent`로 그립니다.
 
 ## Go 실행
 
