@@ -40,6 +40,13 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # The full suite runs (setup and specs share the E2E servers), and lesson examples run on
+      # the real Go as in the CI e2e job (G-002). Without Go those specs fail and skip the upload.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - run: pnpm build
 
       - name: Playwright (update snapshots)
