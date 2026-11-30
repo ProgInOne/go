@@ -3,14 +3,19 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
 import { AppError } from '@proginone/web-kit/shell/AppError';
-import { AppHeader } from '../app/AppHeader.tsx';
+import { AppHeader } from '@proginone/web-kit/shell/AppHeader';
 import { RouteAnnouncer } from '@proginone/web-kit/shell/RouteAnnouncer';
 import { ThemeSync } from '@proginone/web-kit/shell/ThemeSync';
 import { sendHeartbeat } from '@proginone/web-kit/api/queries';
-import { lessonIdOfPath, useActivityHeartbeat } from '../features/activity/useActivityHeartbeat.ts';
-import { AiEventsSync } from '../features/ai/api.ts';
-import { ShortcutHelp } from '../features/shortcuts/ShortcutHelp.tsx';
+import {
+  lessonIdOfPath,
+  useActivityHeartbeat,
+} from '@proginone/web-kit/activity/useActivityHeartbeat';
+import { AiEventsSync } from '@proginone/web-kit/ai/api';
+import { ShortcutHelp } from '@proginone/web-kit/shortcuts/ShortcutHelp';
 import { WebKitProvider } from '@proginone/web-kit/shell/identity';
+import { WebLanguageProvider } from '@proginone/web-kit/language';
+import { GO_WEB_EXTENSIONS, GO_WEB_LANGUAGE } from '../language/web-language.ts';
 
 /** Same as the server's `GO_APP.displayName` (apps/server/src/config/app.ts). */
 const GO_WEB_APP = { displayName: 'ProgInOne Go' } as const;
@@ -46,17 +51,19 @@ function Shell({ children }: { children: React.ReactNode }) {
   });
   return (
     <WebKitProvider identity={GO_WEB_APP}>
-      <UiProvider>
-        <a
-          className="absolute -top-24 left-4 z-[calc(var(--z-header)+1)] rounded-md bg-surface px-4 py-2 text-fg shadow-2 focus:top-2"
-          href="#main"
-        >
-          본문으로 건너뛰기
-        </a>
-        {!focused && <AppHeader />}
-        <main id="main">{children}</main>
-        <RouteAnnouncer />
-      </UiProvider>
+      <WebLanguageProvider kit={GO_WEB_LANGUAGE} extensions={GO_WEB_EXTENSIONS}>
+        <UiProvider>
+          <a
+            className="absolute -top-24 left-4 z-[calc(var(--z-header)+1)] rounded-md bg-surface px-4 py-2 text-fg shadow-2 focus:top-2"
+            href="#main"
+          >
+            본문으로 건너뛰기
+          </a>
+          {!focused && <AppHeader />}
+          <main id="main">{children}</main>
+          <RouteAnnouncer />
+        </UiProvider>
+      </WebLanguageProvider>
     </WebKitProvider>
   );
 }

@@ -1,7 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { render as renderPlain, screen } from '@testing-library/react';
+import { WebLanguageProvider } from '@proginone/web-kit/language';
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { completeParagraphsEnd, speakable } from '../tutor/announce.ts';
-import { Markdown } from './Markdown.tsx';
+import { Markdown } from '@proginone/web-kit/practice/Markdown';
+import { GO_WEB_LANGUAGE } from '../../language/web-language.ts';
+
+/** Markdown reads the course language's code fences from the language kit. */
+const render = (ui: ReactElement) =>
+  renderPlain(ui, {
+    wrapper: ({ children }) => (
+      <WebLanguageProvider kit={GO_WEB_LANGUAGE}>{children}</WebLanguageProvider>
+    ),
+  });
 
 describe('Markdown (AI variant)', () => {
   it('never interprets raw HTML', () => {

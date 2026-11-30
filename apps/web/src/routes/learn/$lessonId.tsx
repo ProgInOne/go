@@ -26,9 +26,9 @@ import {
   LockedTutorButton,
 } from '../../features/assessment/Assessment.tsx';
 import { PracticeSession } from '../../features/practice/PracticeSession.tsx';
-import { ThemeToggleButton } from '../../features/settings/ThemeToggle.tsx';
-import { AIStatusIndicator } from '../../features/ai/AIStatusIndicator.tsx';
-import { openShortcutHelp } from '../../features/shortcuts/ShortcutHelp.tsx';
+import { ThemeToggleButton } from '@proginone/web-kit/settings/ThemeToggle';
+import { AIStatusIndicator } from '@proginone/web-kit/ai/AIStatusIndicator';
+import { openShortcutHelp } from '@proginone/web-kit/shortcuts/ShortcutHelp';
 import { SELECTABLE_ATTR } from '../../features/tutor/selection.ts';
 import { TutorProvider, useTutorScope } from '../../features/tutor/TutorContext.tsx';
 import { TutorButton, TutorLayout } from '../../features/tutor/TutorLayout.tsx';
