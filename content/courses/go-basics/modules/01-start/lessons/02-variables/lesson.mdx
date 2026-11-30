@@ -92,6 +92,24 @@ func main() {
 
 </RunnableExample>
 
+<Pitfall misconception="go.mc.assign-cannot-change">
+<Wrong>`:=`로 만든 변수는 처음 값을 계속 가져서, `count = count + 1`처럼 써도 값이 그대로다.</Wrong>
+<Actual>`=`는 오른쪽을 먼저 계산해서 그 결과를 `count`에 넣어요. `count`가 `1`이었다면 이 줄부터는 `2`예요.</Actual>
+<Right>코드를 따라갈 때는 `=`가 있는 줄마다 그 변수의 값을 새로 적어 둬요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.assign-declares">
+<Wrong>`count = 2`라고 쓰면 원래 `count`는 그대로 두고 같은 이름의 새 변수가 생긴다.</Wrong>
+<Actual>`=`는 새 변수를 만들지 않아요. 이미 있는 그 `count`에 새 값을 넣어요. 새 변수를 만드는 것은 `:=`예요.</Actual>
+<Right>새 변수는 `:=`, 있는 변수의 값 바꾸기는 `=`로 구분해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.copy-stays-linked">
+<Wrong>`b := a`로 만든 `b`는 `a`와 연결되어서, 나중에 `a`를 바꾸면 `b`도 바뀐다.</Wrong>
+<Actual>`b := a`는 그 순간의 `a` 값을 `b`에 복사해요. 그 뒤에 `a`를 바꿔도 `b`는 처음 받은 값 그대로예요.</Actual>
+<Right>`b`가 바뀐 값을 가져야 한다면, `a`를 바꾼 다음에 `b := a`로 만들어요(이미 있는 `b`라면 `b = a`).</Right>
+</Pitfall>
+
 <Pitfall misconception="go.mc.unused-variable-ok">
 <Wrong>선언만 하고 쓰지 않은 변수는 그냥 무시된다.</Wrong>
 <Actual>함수 안의 쓰지 않은 변수는 `declared and not used` 컴파일 오류가 되어 프로그램이 실행되지 않아요.</Actual>
