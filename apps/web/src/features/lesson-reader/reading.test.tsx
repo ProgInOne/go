@@ -176,3 +176,42 @@ describe('activity heartbeat', () => {
     expect(send.mock.calls.length).toBe(idleCount + 1);
   });
 });
+
+describe('edited examples (JS D-063)', () => {
+  it('opens a lesson example from its server draft', async () => {
+    const CODE = 'package main\n\nfunc main() {}\n';
+    const withExample = {
+      ...lesson,
+      body: [
+        ...lesson.body,
+        {
+          type: 'component',
+          name: 'RunnableExample',
+          props: { id: 'hello', lang: 'go', code: CODE },
+        },
+      ],
+    };
+    renderApp(`/learn/${LESSON_ID}`, (method, path, body) => {
+      if (path === `/lessons/${encodeURIComponent(LESSON_ID)}`) return { body: withExample };
+      if (path === `/lessons/${encodeURIComponent(LESSON_ID)}/example-drafts`) {
+        return {
+          body: {
+            drafts: [
+              {
+                kind: 'example',
+                id: 'hello',
+                files: [{ path: 'main.go', content: '// 고친 코드' }],
+                updatedAt: 5,
+                practiceSetItemId: null,
+              },
+            ],
+          },
+        };
+      }
+      return api(method, path, body);
+    });
+    expect(await screen.findByRole('textbox', { name: '예제 코드 편집 (Go)' })).toHaveTextContent(
+      '// 고친 코드',
+    );
+  });
+});

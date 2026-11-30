@@ -72,6 +72,19 @@ test.describe('Go examples', () => {
     await sum.getByRole('button', { name: /다시 실행/ }).click();
     await expect(sum.getByLabel('표준 출력')).toHaveText('2');
 
+    // The edit is a draft: it comes back after a reload, and "원래 코드로" deletes it.
+    await expect(sum.getByText('저장됨', { exact: false })).toBeVisible();
+    await page.reload();
+    await expect(editor).toContainText('func main() { fmt.Println(1 + 1) }');
+    const deleted = page.waitForResponse(
+      (r) => r.request().method() === 'DELETE' && r.url().includes('/example-drafts/'),
+    );
+    await sum.getByRole('button', { name: '원래 코드로' }).click();
+    expect((await deleted).ok()).toBe(true);
+    await page.reload();
+    await expect(sum.getByRole('button', { name: '코드 수정' })).toBeVisible();
+    await expect(editor).toHaveCount(0);
+
     const broken = page.locator('figure.lesson-example').nth(1);
     await broken.getByRole('button', { name: /^실행/ }).click();
     await expect(broken.getByLabel('컴파일 오류')).toContainText(
