@@ -27,11 +27,11 @@ pnpm start               # 프로덕션 모드: OS 표준 위치의 ProgInOne Go
 
 - 실행이 필요한 문제는 `POST /attempts`가 먼저 문제 유형의 실행 계획을 학습자의 Go로 실행하고(`server` 실행 방식, `GoService.runPlan`) 그 결과로 채점합니다(G-003). 실행 결과는 저장하지 않습니다.
 - 클라이언트가 보낸 실행 결과(`runResult`)는 무시하지 않고 400(`VALIDATION_RUN_RESULT_INVALID`)으로 거부합니다. 브라우저용 실행 계획(`/exercises/:id/run-plan`)은 열지 않습니다.
-- 코드 초안 API(`/code-drafts/exercises/:id`, `/lessons/:id/example-drafts`)는 `implement_function`·`fix_bug`와 `lang="go"` 예제를 받습니다. 웹은 예제 초안을 씁니다.
+- 코드 초안 API(`/code-drafts/exercises/:id`, `/lessons/:id/example-drafts`)는 `implement_function`·`fix_bug`와 `lang="go"` 예제를 받습니다. 웹은 둘 다 씁니다.
 
 ## 아직 없는 것
 
-- 웹의 코드 문제 초안과 연습 돌아보기 화면(서버 API는 공통 패키지에 있음)
+- 웹의 연습 돌아보기 화면(서버 API는 공통 패키지에 있음)
 - 프로젝트 화면, 러너 셸(`/sandbox/*`). 호스트는 `127.0.0.1`·`localhost`만 받습니다.
 - 문제 템플릿 변형(content-cli가 아직 템플릿을 빌드하지 않음)
 

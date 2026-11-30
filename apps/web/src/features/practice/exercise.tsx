@@ -180,10 +180,19 @@ export interface ExerciseRendererProps {
   labelledBy?: string;
   /** mcq_single: correct option revealed after grading. */
   correctOptionId?: string | null;
+  /** Code types: how the draft is saved ("저장됨"). */
+  saveStatus?: string;
 }
 
 /** Picks the renderer for `exercise.typeId`. */
-export function ExerciseRenderer({ exercise, value, onChange, ...rest }: ExerciseRendererProps) {
+export function ExerciseRenderer({
+  exercise,
+  value,
+  onChange,
+  saveStatus,
+  ...rest
+}: ExerciseRendererProps) {
+  const status = saveStatus === undefined ? {} : { saveStatus };
   if (exercise.typeId === 'predict_output') {
     const { correctOptionId: _ignored, ...common } = rest;
     return (
@@ -202,6 +211,7 @@ export function ExerciseRenderer({ exercise, value, onChange, ...rest }: Exercis
         spec={exercise.spec}
         value={value as ImplementFunctionAnswer}
         onChange={onChange}
+        {...status}
         {...common}
       />
     );
@@ -247,6 +257,7 @@ export function ExerciseRenderer({ exercise, value, onChange, ...rest }: Exercis
         spec={{ ...others, starter: buggy }}
         value={value as ImplementFunctionAnswer}
         onChange={onChange}
+        {...status}
         {...common}
       />
     );
