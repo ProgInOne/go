@@ -3,6 +3,7 @@ import { FormatError, type CodeEditorHandle } from '@proginone/exercise-ui';
 import { Button } from '@proginone/ui';
 import { AlignLeft, Play, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useRef, useState } from 'react';
+import { useSettings } from '../../api/queries.ts';
 import { runGo, useGoToolchain, type GoRunResponse } from '../go/api.ts';
 import { compileErrorLines, RunOutput } from '../go/RunOutput.tsx';
 import { ToolchainNotice } from '../go/ToolchainNotice.tsx';
@@ -42,6 +43,7 @@ export function ImplementFunction({
   saveStatus,
 }: ImplementFunctionProps) {
   const toolchain = useGoToolchain();
+  const autocomplete = useSettings().data?.['editor.autocomplete'] ?? false;
   const ready = toolchain.data?.status === 'ok';
   const editor = useRef<CodeEditorHandle>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -111,6 +113,7 @@ export function ImplementFunction({
         >
           <GoEditor
             ref={editor}
+            autocomplete={autocomplete}
             value={value.code}
             onChange={(code) => {
               onChange({ code });
