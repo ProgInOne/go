@@ -49,16 +49,16 @@ import {
   useServerExerciseDraft,
 } from '@proginone/web-kit/drafts';
 import { GO_DRAFT_PATH } from '../drafts/go-draft.ts';
-import { useActiveTime } from './hooks.ts';
-import { Markdown } from './Markdown.tsx';
-import { TYPE_LABELS } from './model.ts';
+import { useActiveTime } from '@proginone/web-kit/practice/hooks';
+import { Markdown } from '@proginone/web-kit/practice/Markdown';
+import { TYPE_LABELS } from '../../language/web-language.ts';
 import {
   ExerciseCode,
   feedbackResultOf,
   MasteryChangeList,
   ReportButton,
   SolutionContent,
-} from './parts.tsx';
+} from '@proginone/web-kit/practice/parts';
 import {
   adaptationNote,
   addedItemLabel,

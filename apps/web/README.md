@@ -11,13 +11,14 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 
 | 위치 | 내용 |
 |---|---|
-| `src/routes/` | TanStack Router 파일 라우트. `routeTree.gen.ts`는 Vite 플러그인이 만듭니다 |
-| `@proginone/web-kit` | 공통 기반층(core 3차 분리 3a): API 클라이언트와 공통 조회·변경(`api/*`), 코드 초안(`drafts`), lib, 오류 화면·경로 알림 같은 셸 조각, 공통 화면 CSS. 앱 이름은 `__root.tsx`의 `WebKitProvider`로 넘깁니다 |
+| `src/routes/` | TanStack Router 파일 라우트. `routeTree.gen.ts`는 Vite 플러그인이 만듭니다. web-kit으로 옮긴 화면의 라우트는 그 화면을 부르는 얇은 파일입니다 |
+| `@proginone/web-kit` | core 3차 분리로 옮긴 공통 부분: 기반층(3a: API 조회·변경, 코드 초안, lib, 셸 조각, 공통 화면 CSS)과 화면(3b-1: 설정·목표·AI 설정·데이터·단축키 도움말·앱 머리글, 연습 공통 조각). 앱 이름은 `__root.tsx`의 `WebKitProvider`로 넘깁니다 |
+| `src/language/web-language.ts` | 공통 화면에 넘기는 Go 언어 묶음(`GO_WEB_LANGUAGE`: 유형 이름, 서버 실행, 코드 강조 언어, 문구)과 확장(`GO_WEB_EXTENSIONS`: 설정 > Go 실행 환경, Go 단축키). `__root.tsx`의 `WebLanguageProvider`로 넘깁니다 |
 | `src/app/` | 앱 머리글, Tailwind 설정(`@source`로 web-kit 클래스 포함), 이 앱에만 있는 화면 CSS(`practice.css`, `ai.css`) |
 | `src/features/lesson-reader/` | 레슨 본문(content-cli가 검증한 MDX 트리)과 본문 안 이해도 확인 |
 | `src/features/practice/` | 연습 세트, 채점·피드백·힌트·정답 보기, 끝난 세트의 "푼 문제 돌아보기"(`SetReview.tsx`, JS D-098). `exercise.tsx`가 이 저장소의 문제 유형 모델입니다 |
 | `src/features/tutor/` | AI 튜터 드로어, AI 힌트, 오답 설명 |
-| `src/features/` 그 밖 | 대시보드, 복습, 개념, 목표, 설정, 데이터(백업·복원) |
+| `src/features/` 그 밖 | 대시보드, 복습, 개념, 단원 평가, 튜터(3b-2에서 web-kit으로 옮길 예정) |
 | `src/test/` | jsdom 설정과 가짜 API 데이터 |
 
 ## 문제 유형
