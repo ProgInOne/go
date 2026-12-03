@@ -66,10 +66,10 @@ import {
   RemediationCard,
   remediationWhy,
 } from './Relearning.tsx';
-import { AiHint } from '../tutor/AiHint.tsx';
-import { AiMistakeExplanation } from '../tutor/AiMistakeExplanation.tsx';
-import { SELECTABLE_ATTR } from '../tutor/selection.ts';
-import { useSuggestHelp, useTutorScope } from '../tutor/TutorContext.tsx';
+import { AiHint } from '@proginone/web-kit/tutor/AiHint';
+import { AiMistakeExplanation } from '@proginone/web-kit/tutor/AiMistakeExplanation';
+import { SELECTABLE_ATTR } from '@proginone/web-kit/tutor/selection';
+import { useSuggestHelp, useTutorScope } from '@proginone/web-kit/tutor/TutorContext';
 
 type Answer = AnswerByType[RenderableTypeId];
 

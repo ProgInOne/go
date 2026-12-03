@@ -25,6 +25,7 @@ export const GO_WEB_LANGUAGE: WebLanguageKit = {
     // Any other course language (the API leaves it open, JS D-092) or none: no highlighting.
     keyOf: (courseLang) => (courseLang === 'go' ? 'go' : null),
     fenceKey: (lang) => (lang === 'go' || lang === 'golang' ? 'go' : null),
+    courseLabels: { go: 'Go' },
   },
   texts: {
     autocompleteDescription:
