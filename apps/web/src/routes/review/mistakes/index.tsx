@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { MistakesScreen, validateMistakeSearch } from '@proginone/web-kit/screens/review/mistakes';
+import { MistakesScreen } from '@proginone/web-kit/screens/review/mistakes';
+import { validateMistakeSearch } from '@proginone/web-kit/screens/route-options';
 
 export const Route = createFileRoute('/review/mistakes/')({
   validateSearch: validateMistakeSearch,

@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { OnboardingScreen, validateOnboardingSearch } from '@proginone/web-kit/screens/onboarding';
+import { OnboardingScreen } from '@proginone/web-kit/screens/onboarding';
+import { validateOnboardingSearch } from '@proginone/web-kit/screens/route-options';
 
 export const Route = createFileRoute('/onboarding')({
   validateSearch: validateOnboardingSearch,
