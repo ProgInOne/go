@@ -204,7 +204,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.8
-        version: 2.1.11(hono@4.13.20)
+        version: 2.1.11(hono@4.13.23)
       '@proginone/ai':
         specifier: ^0.8.0
         version: 0.8.0
@@ -225,7 +225,7 @@ importers:
         version: 0.8.0
       '@proginone/server-kit':
         specifier: ^0.8.0
-        version: 0.8.0(@hono/node-server@2.1.11(hono@4.13.20))(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+        version: 0.8.0(@hono/node-server@2.1.11(hono@4.13.23))(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
       '@proginone/shared':
         specifier: ^0.8.0
         version: 0.8.0
@@ -239,8 +239,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0
       hono:
-        specifier: ^4.13.19
-        version: 4.13.20
+        specifier: ^4.13.23
+        version: 4.13.23
       pino:
         specifier: ^10.4.0
         version: 10.4.0
@@ -2887,8 +2887,8 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
-  hono@4.13.20:
-    resolution: {integrity: sha512-xo6gecEJQ+CjTtOUUbcLHE8CdRKMeF4qITe+DT+OhFnSUmZR/ZBa9XavAfiGh4HlukmlaHFdaK4dz5tkTYFNmA==}
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
     engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
@@ -4477,9 +4477,9 @@ snapshots:
 
   '@fontsource/outfit@5.3.0': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.20)':
+  '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
-      hono: 4.13.20
+      hono: 4.13.23
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -4680,9 +4680,9 @@ snapshots:
     dependencies:
       ts-fsrs: 6.0.1
 
-  '@proginone/server-kit@0.8.0(@hono/node-server@2.1.11(hono@4.13.20))(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)':
+  '@proginone/server-kit@0.8.0(@hono/node-server@2.1.11(hono@4.13.23))(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.20)
+      '@hono/node-server': 2.1.11(hono@4.13.23)
       '@proginone/ai': 0.8.0
       '@proginone/content-schema': 0.8.0(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
       '@proginone/exercise-core': 0.8.0
@@ -4692,7 +4692,7 @@ snapshots:
       better-sqlite3: 13.2.0
       drizzle-orm: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
       env-paths: 4.0.0
-      hono: 4.13.20
+      hono: 4.13.23
       pino: 10.4.0
       zod: 4.6.7
     transitivePeerDependencies:
@@ -6716,7 +6716,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  hono@4.13.20: {}
+  hono@4.13.23: {}
 
   hookified@1.15.1: {}
 
