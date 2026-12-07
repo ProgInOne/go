@@ -10,6 +10,7 @@ import type { CodeDraft } from '@proginone/shared';
 import { Button } from '@proginone/ui';
 import { AlignLeft, Pencil, Play, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useId, useRef, useState } from 'react';
+import type { LessonComponentProps } from '@proginone/web-kit/language';
 import { deleteExampleDraft, useSettings } from '@proginone/web-kit/api/queries';
 import {
   clearLocalDraft,
@@ -287,5 +288,30 @@ export function RunnableExampleBlock({
         </div>
       )}
     </figure>
+  );
+}
+
+/**
+ * `<RunnableExample>` of a lesson (`WebLanguageKit.lessonComponents`). Only Go examples exist
+ * here; content-cli rejects other languages, and anything else renders nothing.
+ */
+export function GoRunnableExample({ props: p, lesson }: LessonComponentProps) {
+  const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+  if ((str(p['lang']) ?? 'go') !== 'go') return null;
+  const id = str(p['id']) ?? '';
+  return (
+    <RunnableExampleBlock
+      id={id}
+      code={str(p['code']) ?? ''}
+      predict={p['predict'] === true}
+      allowSkip={lesson.allowSkip}
+      // `editable` defaults to true, as in the JavaScript app.
+      editable={p['editable'] !== false}
+      expectError={p['expectError'] === true}
+      lessonId={lesson.lessonId}
+      serverDraft={
+        lesson.exampleDrafts === undefined ? undefined : (lesson.exampleDrafts.get(id) ?? null)
+      }
+    />
   );
 }
