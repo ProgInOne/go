@@ -96,7 +96,9 @@ test('predicts output and writes Go code graded by the server', async ({ page, r
         await expect(page.getByRole('textbox', { name: '코드 편집 (main.go)' })).toContainText(
           'return a + b',
         );
-        await main.getByRole('button', { name: /확실해요/ }).click();
+        // A code exercise asks for confidence on the first submission only (web-kit 3b-3).
+        await expect(main.getByRole('button', { name: /확실해요/ })).toHaveCount(0);
+        await main.getByRole('button', { name: /^제출/ }).click();
         break;
       case 'program-greet':
         await typeCode(

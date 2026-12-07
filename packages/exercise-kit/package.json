@@ -5,13 +5,15 @@
   "description": "Go 저장소의 문제 유형 레지스트리와 경계 함수(공통 선택형 3종)",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./public": "./src/public.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@proginone/exercise-core": "^0.8.0",
+    "@proginone/exercise-core": "0.9.0-next.20261207010937",
     "zod": "^4.6.7"
-  }
+  },
+  "sideEffects": false
 }
