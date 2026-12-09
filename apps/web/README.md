@@ -14,7 +14,7 @@ ProgInOne Go의 웹 앱(React SPA)입니다. JavaScript 앱의 `apps/web`을 복
 | `src/routes/` | TanStack Router 파일 라우트. `routeTree.gen.ts`는 Vite 플러그인이 만듭니다. web-kit으로 옮긴 화면의 라우트는 그 화면을 부르는 얇은 파일입니다 |
 | `@proginone/web-kit` | core 3차 분리로 옮긴 공통 부분: 기반층(3a: API 조회·변경, 코드 초안, lib, 셸 조각, 공통 화면 CSS)과 화면(3b-1: 설정·목표·AI 설정·데이터·단축키 도움말·앱 머리글, 연습 공통 조각 / 3b-2: 대시보드·개념·복습·단원 평가·튜터·온보딩·과정 화면 / 3b-3: 연습 세트·문제, 레슨 읽기, 학습 화면). 앱 이름은 `__root.tsx`의 `WebKitProvider`로 넘깁니다 |
 | `src/language/web-language.ts` | 공통 화면에 넘기는 Go 언어 묶음(`GO_WEB_LANGUAGE`: 유형 이름·렌더러 묶음·코드 유형·초안 변환·채점 체크 문구, 서버 실행, 레슨 실행 예제, 코드 강조 언어, 과정 언어 이름, 문구)과 확장(`GO_WEB_EXTENSIONS`: 설정 > Go 실행 환경, Go 단축키). `__root.tsx`의 `WebLanguageProvider`로 넘깁니다. 렌더러와 실행 예제는 첫 화면 번들에 넣지 않도록 `lazy-parts.tsx`에서 지연 로드합니다 |
-| `src/app/` | 앱 머리글, Tailwind 설정(`@source`로 web-kit 클래스 포함), 이 앱에만 있는 화면 CSS(`ai.css`) |
+| `src/app/` | Tailwind 설정(`@source`로 web-kit 클래스 포함)과 앱 전체 테스트 |
 | `src/features/lesson-reader/` | 레슨의 Go 실행 예제(`RunnableExampleBlock.tsx`). 레슨 본문과 학습 화면은 web-kit입니다 |
 | `src/features/practice/` | 이 저장소의 문제 유형: 모델(`exercise-model.ts`)과 렌더러(`exercise.tsx`). 연습 세트·문제 화면은 web-kit입니다 |
 | `src/test/` | jsdom 설정과 가짜 API 데이터 |
