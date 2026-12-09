@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildRunPlan, executeRunPlan, gradeSubmission } from '@proginone/exercise-kit';
 import { createGoRunner, findGoToolchain, type GoRunner } from '@proginone/go-runner';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 // implement_function grading against the real Go (G-003): the exercise-kit harness and grader,
 // executed the way the server and content:check:run execute them.
@@ -53,6 +53,10 @@ const programSpec = {
     { id: 'go', kind: 'stdout', stdin: 'Go\n', text: '안녕,', match: 'contains' },
   ],
 };
+
+// Every grade compiles Go code: a test that grades several answers can take over 5 s on a busy CI
+// runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe.skipIf(lookup.status !== 'ok')('implement_function with the real Go', () => {
   let runner: GoRunner;
