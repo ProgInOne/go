@@ -2,10 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { checkContent, runCheck, type RunCheckResult } from '@proginone/content-kit';
 import { createGoRunner, findGoToolchain, type GoRunner } from '@proginone/go-runner';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { checkContent } from './check.ts';
-import { runCheckContent } from './run-check.ts';
+import { createGoLanguage, GO_LANGUAGE } from './language.ts';
+import { runCheckStats, type RunCheckStats } from './run-check.ts';
 import { FIXTURE_BLOCKS, LESSON_MDX, lessonMdx, writeContent } from './test/fixture.ts';
 
 const lookup = await findGoToolchain();
@@ -19,9 +20,25 @@ const UNFORMATTED = 'package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Prin
 const UNUSED = 'package main\n\nfunc main() {\n\tx := 1\n}';
 const PANICS = 'package main\n\nfunc main() {\n\tvar a []int\n\t_ = a[1]\n}';
 
+const failedMessages = (result: RunCheckResult) =>
+  result.items
+    .filter((item) => item.outcome.status === 'fail')
+    .flatMap((item) => item.outcome.messages);
+
+/** Runs `check --run` on the fixture with the real Go. */
+async function runFixture(root: string, frozen = false) {
+  const result = await runCheck(root, {
+    language: createGoLanguage(runner),
+    ...(frozen ? { frozen } : {}),
+  });
+  const stats: RunCheckStats = runCheckStats(result.items);
+  return { result, stats, messages: failedMessages(result) };
+}
+
+let runner: GoRunner;
+
 /** Lesson examples run with the real Go (G-002). */
-describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
-  let runner: GoRunner;
+describe.skipIf(lookup.status !== 'ok')('run check', () => {
   beforeAll(async () => {
     if (lookup.status !== 'ok') return;
     runner = createGoRunner({
@@ -32,16 +49,12 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
   }, 180_000);
 
   async function check(examples: string) {
-    const result = checkContent(
-      writeContent((files) => {
-        files[LESSON_MDX] = lessonMdx({ ...FIXTURE_BLOCKS, examples });
-      }),
-    );
-    // The fixture's own notes (e.g. a pitfall without its misconception) are not ours.
-    const before = result.diagnostics.items.length;
-    expect(result.diagnostics.items.filter((d) => d.level === 'error')).toEqual([]);
-    const stats = await runCheckContent(result, runner, { root: result.source.root });
-    return { stats, messages: result.diagnostics.items.slice(before).map((d) => d.message) };
+    const root = writeContent((files) => {
+      files[LESSON_MDX] = lessonMdx({ ...FIXTURE_BLOCKS, examples });
+    });
+    const first = checkContent(root, { language: GO_LANGUAGE });
+    expect(first.diagnostics.items.filter((d) => d.level === 'error')).toEqual([]);
+    return runFixture(root);
   }
 
   it('passes formatted examples that run, and expectError examples that do not compile', async () => {
@@ -64,17 +77,15 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
     expect(stats).toMatchObject({ examples: 4, passed: 0 });
     expect(messages).toEqual([
       expect.stringMatching(
-        /^<RunnableExample id="spaces"> \(\d+행\): gofmt 형식이 아닙니다\(코드 6번째 줄부터\)\. gofmt로 정리한 코드를 쓰세요$/,
+        /^<RunnableExample id="spaces">: gofmt 형식이 아닙니다\(코드 6번째 줄부터\)\. gofmt로 정리한 코드를 쓰세요$/,
       ),
       expect.stringMatching(
-        /^<RunnableExample id="unused"> \(\d+행\): 컴파일 오류가 납니다\. 의도한 오류라면 expectError를 표시하세요: \.\/main\.go:4:2: declared and not used: x$/,
+        /^<RunnableExample id="unused">: 컴파일 오류가 납니다\. 의도한 오류라면 expectError를 표시하세요: \.\/main\.go:4:2: declared and not used: x$/,
       ),
       expect.stringMatching(
-        /^<RunnableExample id="panics"> \(\d+행\): 오류 없이 끝나야 합니다\(panic, 종료 코드 2\): panic: runtime error: index out of range \[1\] with length 0$/,
+        /^<RunnableExample id="panics">: 오류 없이 끝나야 합니다\(panic, 종료 코드 2\): panic: runtime error: index out of range \[1\] with length 0$/,
       ),
-      expect.stringMatching(
-        /^<RunnableExample id="fine"> \(\d+행\): expectError로 표시했지만 컴파일됩니다/,
-      ),
+      expect.stringMatching(/^<RunnableExample id="fine">: expectError로 표시했지만 컴파일됩니다/),
     ]);
   });
 
@@ -100,7 +111,7 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
         };
       });
     const errorsOf = (root: string) =>
-      checkContent(root)
+      checkContent(root, { language: GO_LANGUAGE })
         .diagnostics.items.filter((d) => d.file.includes('predict'))
         .map((d) => `${d.level} ${d.message}`);
 
@@ -110,9 +121,9 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
         'error 실행 기대값이 아직 없습니다. pnpm content:check:run으로 계산하세요',
       ]);
 
-      const result = checkContent(root, { skipExpectations: true });
-      const stats = await runCheckContent(result, runner, { root });
-      expect(stats).toMatchObject({ predicts: 1, predictsPassed: 1, expectationsChanged: true });
+      const first = await runFixture(root);
+      expect(first.stats).toMatchObject({ predicts: 1, predictsPassed: 1 });
+      expect(first.result.expectationsChanged).toBe(true);
       expect(
         JSON.parse(readFileSync(join(root, '.generated/predict-expected.json'), 'utf8')),
       ).toMatchObject({
@@ -123,27 +134,24 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
         },
       });
 
-      const after = checkContent(root);
       expect(errorsOf(root)).toEqual([]);
-      const spec = after.source.courses[0]?.modules[0]?.lessons[0]?.exercises.find(
+      const spec = checkContent(root, {
+        language: GO_LANGUAGE,
+      }).source.courses[0]?.modules[0]?.lessons[0]?.exercises.find(
         (x) => x.data.type === 'predict_output',
       )?.data.spec;
       expect(spec?.['expected']).toEqual({ kind: 'output', lines: ['합계: 7'] });
 
       // Unchanged: a frozen run passes. Changed code: check says the key is stale.
-      const again = await runCheckContent(checkContent(root, { skipExpectations: true }), runner, {
-        root,
-        frozen: true,
-      });
-      expect(again.expectationsChanged).toBe(false);
+      const again = await runFixture(root, true);
+      expect(again.result.expectationsChanged).toBe(false);
       const yaml = join(root, PREDICT_YAML);
       writeFileSync(yaml, readFileSync(yaml, 'utf8').replace('3+4', '3+5'));
       expect(errorsOf(root)).toEqual([
         expect.stringContaining('error 코드가 바뀌어 실행 기대값이 낡았습니다'),
       ]);
-      const frozen = checkContent(root, { skipExpectations: true });
-      await runCheckContent(frozen, runner, { root, frozen: true });
-      expect(frozen.diagnostics.items.map((d) => d.message)).toContainEqual(
+      const frozen = await runFixture(root, true);
+      expect(frozen.result.diagnostics.items.map((d) => d.message)).toContainEqual(
         expect.stringContaining('최신이 아닙니다'),
       );
     });
@@ -157,12 +165,11 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
           { id: 'b', text: '컴파일 오류가 난다', outcome: 'compile-error' },
         ],
       });
-      const stats = await runCheckContent(checkContent(root, { skipExpectations: true }), runner, {
-        root,
-      });
+      const { stats } = await runFixture(root);
       expect(stats.predictsPassed).toBe(1);
-      const after = checkContent(root);
-      const spec = after.source.courses[0]?.modules[0]?.lessons[0]?.exercises.find(
+      const spec = checkContent(root, {
+        language: GO_LANGUAGE,
+      }).source.courses[0]?.modules[0]?.lessons[0]?.exercises.find(
         (x) => x.data.type === 'predict_output',
       )?.data.spec;
       expect(spec?.['expected']).toEqual({ kind: 'choice', choiceId: 'b' });
@@ -172,12 +179,9 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
       const code =
         'package main\n\nimport "fmt"\n\nfunc main() {\n\tm := map[int]bool{1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true}\n\tfor k := range m {\n\t\tfmt.Print(k)\n\t}\n}';
       const root = predict({ code, answerKind: 'output' }, 'draft');
-      const result = checkContent(root, { skipExpectations: true });
-      const stats = await runCheckContent(result, runner, { root });
+      const { stats, messages } = await runFixture(root);
       expect(stats.predictsPassed).toBe(0);
-      expect(result.diagnostics.items.map((d) => d.message)).toContainEqual(
-        expect.stringContaining('실행할 때마다 결과가 다릅니다'),
-      );
+      expect(messages).toContainEqual(expect.stringContaining('실행할 때마다 결과가 다릅니다'));
     });
   });
 
@@ -207,14 +211,7 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
     };
     const run = async (s: Record<string, unknown>) => {
       const root = implement(s);
-      const result = checkContent(root, { skipExpectations: true });
-      const stats = await runCheckContent(result, runner, { root });
-      return {
-        stats,
-        messages: result.diagnostics.items
-          .filter((d) => d.file.includes('implement'))
-          .map((d) => d.message),
-      };
+      return runFixture(root);
     };
 
     it('passes when the solution passes and the starter does not', async () => {
@@ -261,9 +258,8 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
           review: { status: 'draft', draftedBy: 'ai:claude' },
         };
       });
-      const result = checkContent(root, { skipExpectations: true });
-      await runCheckContent(result, runner, { root });
-      expect(result.diagnostics.items.map((d) => d.message)).toContainEqual(
+      const { messages } = await runFixture(root);
+      expect(messages).toContainEqual(
         expect.stringContaining('버그가 있는 코드가 모든 사례를 통과합니다'),
       );
     });
@@ -296,14 +292,7 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
           review: { status: 'draft', draftedBy: 'ai:claude' },
         };
       });
-      const result = checkContent(root, { skipExpectations: true });
-      const stats = await runCheckContent(result, runner, { root });
-      return {
-        stats,
-        messages: result.diagnostics.items
-          .filter((d) => d.file.includes('find'))
-          .map((d) => d.message),
-      };
+      return runFixture(root);
     };
 
     it('passes when the buggy code shows the symptom and the fix runs clean', async () => {
@@ -363,14 +352,7 @@ describe.skipIf(lookup.status !== 'ok')('runCheckContent', () => {
           review: { status: 'draft', draftedBy: 'ai:claude' },
         };
       });
-      const result = checkContent(root, { skipExpectations: true });
-      const stats = await runCheckContent(result, runner, { root });
-      return {
-        stats,
-        messages: result.diagnostics.items
-          .filter((d) => d.file.includes('order'))
-          .map((d) => d.message),
-      };
+      return runFixture(root);
     };
 
     it('passes when the correct order passes and a distractor fails', async () => {

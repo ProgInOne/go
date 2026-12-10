@@ -289,7 +289,7 @@ export const predictOutput: ExerciseTypeDef<
     if (!spec.expected) {
       issues.push({
         severity: 'warning',
-        code: 'EXPECTED_MISSING',
+        code: 'PREDICT_EXPECTED_MISSING',
         message: '실행 기대값이 없습니다. pnpm content:check:run으로 계산하세요',
         path: 'expected',
       });
