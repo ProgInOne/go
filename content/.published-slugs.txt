@@ -25,6 +25,9 @@ exercise go-basics.start.variables.predict-redeclare
 exercise go-basics.start.variables.write-price
 lesson go-basics.start.first-program
 lesson go-basics.start.variables
+misconception go.mc.assign-cannot-change
+misconception go.mc.assign-declares
+misconception go.mc.copy-stays-linked
 misconception go.mc.println-without-import
 misconception go.mc.short-decl-reassigns
 misconception go.mc.top-function-runs-first
