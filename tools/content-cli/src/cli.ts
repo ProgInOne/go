@@ -2,12 +2,11 @@
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createGoRunner, findGoToolchain } from '@proginone/go-runner';
+import { buildContent, checkContent, runCheck } from '@proginone/content-kit';
 import { parseArgs } from 'node:util';
-import { buildContent } from './build.ts';
-import { checkContent } from './check.ts';
-import type { Diagnostics } from './diagnostics.ts';
-import { exerciseKit } from './kit.ts';
-import { runCheckContent } from './run-check.ts';
+import type { Diagnostics } from '@proginone/content-kit';
+import { createGoLanguage, GO_LANGUAGE } from './language.ts';
+import { runCheckStats } from './run-check.ts';
 
 const USAGE = `사용법: content-cli <명령> [옵션]
 
@@ -58,37 +57,48 @@ function report(diagnostics: Diagnostics): boolean {
 }
 
 if (command === 'check') {
-  const result = checkContent(resolve(values.dir), {
-    validateSpec: exerciseKit.validateSpec,
-    // --run computes the predict_output answer keys itself.
-    skipExpectations: values.run,
-  });
-  if (values.run) {
-    const lookup = await findGoToolchain(
-      values.go === undefined ? {} : { configuredPath: values.go },
+  const root = resolve(values.dir);
+  if (!values.run) {
+    const result = checkContent(root, { language: GO_LANGUAGE });
+    process.exit(report(result.diagnostics) ? 1 : 0);
+  }
+
+  const lookup = await findGoToolchain(
+    values.go === undefined ? {} : { configuredPath: values.go },
+  );
+  if (lookup.status !== 'ok') {
+    console.error(
+      `실행 검증에 쓸 Go를 찾지 못했습니다(${lookup.status}). Go 1.22 이상을 설치하세요.`,
     );
-    if (lookup.status !== 'ok') {
-      console.error(
-        `실행 검증에 쓸 Go를 찾지 못했습니다(${lookup.status}). Go 1.22 이상을 설치하세요.`,
-      );
-      process.exit(1);
-    }
-    const runner = createGoRunner({
-      toolchain: lookup.toolchain,
-      dataDir: join(tmpdir(), 'proginone-content-go-runner'),
-      maxConcurrent: 4,
-    });
-    const started = performance.now();
-    const stats = await runCheckContent(result, runner, {
-      root: resolve(values.dir),
-      frozen: values.frozen,
-    });
+    process.exit(1);
+  }
+  const runner = createGoRunner({
+    toolchain: lookup.toolchain,
+    dataDir: join(tmpdir(), 'proginone-content-go-runner'),
+    maxConcurrent: 4,
+  });
+  const started = performance.now();
+  const result = await runCheck(root, {
+    language: createGoLanguage(runner),
+    frozen: values.frozen,
+    // The Go runner already limits concurrency; tasks run one at a time to keep the old order.
+    concurrency: 1,
+  });
+  if (result.ran) {
+    const stats = runCheckStats(result.items);
     console.log(
       `실행 검증 (${lookup.toolchain.version.raw}): 예제 ${String(stats.passed)}/${String(stats.examples)}, 출력 예측 ${String(stats.predictsPassed)}/${String(stats.predicts)}, 코드 작성 ${String(stats.codeExercisesPassed)}/${String(stats.codeExercises)}, 버그 줄 찾기 ${String(stats.findBugsPassed)}/${String(stats.findBugs)}, 줄 순서 ${String(stats.parsonsPassed)}/${String(stats.parsons)} 통과, ${String(Math.round(performance.now() - started))}ms`,
     );
-    if (stats.wrote) console.log(`실행 기대값을 갱신했습니다: ${stats.wrote}`);
+    for (const item of result.items) {
+      for (const message of item.outcome.messages) {
+        if (item.outcome.status === 'fail') console.log(`오류  ${item.file}  ${message}`);
+      }
+    }
+    if (result.wrote.length > 0)
+      console.log(`실행 기대값을 갱신했습니다: ${result.wrote.join(', ')}`);
   }
-  process.exit(report(result.diagnostics) ? 1 : 0);
+  const failed = result.items.some((item) => item.outcome.status === 'fail');
+  process.exit(report(result.diagnostics) || failed ? 1 : 0);
 }
 
 if (command === 'build') {
@@ -101,7 +111,7 @@ if (command === 'build') {
     );
   }
   const result = buildContent(resolve(values.dir), out, {
-    kit: exerciseKit,
+    language: GO_LANGUAGE,
     includeDrafts,
     updatePublishedSlugs: !includeDrafts,
   });

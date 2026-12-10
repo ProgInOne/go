@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { docUrlOf, goConceptSchema, goCourseSchema } from './schema.ts';
+import { docUrlOf, goConceptSchema, goCourseSchema } from './language.ts';
 
 // This repository's language kit over the common content schemas (JS D-092).
 describe('Go language kit schemas', () => {

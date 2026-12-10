@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { exerciseKit } from './kit.ts';
+import { GO_LANGUAGE } from './language.ts';
+
+const exerciseKit = GO_LANGUAGE.exercises;
 
 const mcq = {
   options: [

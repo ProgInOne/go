@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
-import { SECTION_KINDS } from '../mdx.ts';
+import { SECTION_KINDS } from '@proginone/content-kit';
 
 export const LESSON = 'go-basics.start.first-program';
 export const EXERCISE = `${LESSON}.mcq-what-is-println`;
@@ -89,7 +89,14 @@ export function writeContent(
       concepts: [{ id: 'go.basics.println', weight: 1 }],
       estimatedSeconds: 40,
       prompt: '`fmt.Println`는 무엇을 하나요?',
-      spec: { options: [] },
+      spec: {
+        options: [
+          { id: 'a', text: '콘솔에 출력한다' },
+          { id: 'b', text: '값을 저장한다' },
+          { id: 'c', text: '함수를 끝낸다' },
+        ],
+        correct: 'a',
+      },
       hints: ['a', 'b', 'c'],
       explanation: '출력합니다.',
       review: { status: 'approved', draftedBy: 'ai:claude', reviewedBy: 'ai:reviewer' },
