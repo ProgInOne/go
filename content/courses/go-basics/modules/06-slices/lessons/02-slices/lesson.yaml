@@ -1,0 +1,15 @@
+id: go-basics.slices.slices
+title: 슬라이스 기초
+summary: 슬라이스 리터럴과 make·len·cap, append와 재할당, nil 슬라이스와 빈 슬라이스를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.slice.literal-make, go.slice.append, go.slice.nil-empty]
+objectives:
+  - 슬라이스 리터럴과 make로 슬라이스를 만들고 len과 cap을 구분할 수 있다.
+  - append의 반환값을 받아 슬라이스를 늘리고, 용량이 차면 새 배열이 만들어지는 것을 설명할 수 있다.
+  - nil 슬라이스와 빈 슬라이스의 차이와 공통점을 설명할 수 있다.
+  - 슬라이스 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

@@ -1,0 +1,36 @@
+id: go-basics.slices.slices.fill-make-len-cap
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.slice.literal-make, weight: 1 }
+tags: [slice, make, len, cap]
+estimatedSeconds: 60
+prompt: '`s`를 길이 `2`, 용량 `5`인 슬라이스로 만들고 원소를 하나 추가했을 때 `3 5`가 출력되도록 빈칸을 채우세요.'
+spec:
+  mode: text
+  template: |
+    s := make([]int, {{blank:len}}, 5)
+    s = append(s, 7)
+    fmt.Println({{blank:lencexpr}}, cap(s))
+  blanks:
+    - id: len
+      accept: ['2']
+      width: 4
+      misconceptionMap: { '5': go.mc.slice-make-len-cap }
+    - id: lencexpr
+      accept: ['len(s)']
+      width: 8
+misconceptions: [go.mc.slice-make-len-cap]
+hints:
+  - '`make([]int, 길이, 용량)`에서 두 번째 인자가 길이예요.'
+  - '길이 2인 슬라이스에 원소를 하나 추가하면 길이는 `3`이 돼요.'
+  - '`fmt.Println`에는 길이를 구하는 `len(s)`를 넣어요.'
+explanation: |
+  빈칸은 차례대로 `2`, `len(s)`예요.
+
+  `make([]int, 2, 5)`는 길이 2, 용량 5인 슬라이스를 만들어요. 여기에 `append(s, 7)`로 원소를 하나 추가하면 길이는 3, 용량은 5 그대로예요. `fmt.Println(len(s), cap(s))`는 `3 5`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,42 @@
+id: go-basics.slices.slice-ops.predict-copy-short
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.slice.copy, weight: 1 }
+tags: [slice, copy, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	src := []int{1, 2, 3}
+    	dst := make([]int, 2)
+    	n := copy(dst, src)
+    	dst[0] = 9
+    	fmt.Println(n, dst)
+    	fmt.Println(src)
+    }
+  answerKind: output
+misconceptions: [go.mc.copy-grows-destination]
+hints:
+  - '`copy(dst, src)`는 두 슬라이스 중 짧은 길이만큼만 복사해요.'
+  - '`dst`의 길이는 `2`, `src`의 길이는 `3`이라서 `2`개만 복사돼요.'
+  - '`dst[0] = 9`는 `dst`만 바꾸고 `src`는 그대로예요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  2 [9 2]
+  [1 2 3]
+  ```
+
+  `dst`의 길이가 2라서 `copy(dst, src)`는 `src`의 앞 두 원소만 복사하고 `2`를 반환해요. `dst`는 `[1 2]`가 된 뒤 `dst[0] = 9`로 `[9 2]`가 돼요. `src`는 별개의 배열이라서 `[1 2 3]` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

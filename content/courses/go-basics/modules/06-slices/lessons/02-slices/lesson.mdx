@@ -1,0 +1,219 @@
+<Section kind="objectives">
+- 슬라이스 리터럴과 `make`로 슬라이스를 만들고 `len`과 `cap`을 구분할 수 있어요.
+- `append`의 반환값을 받아 슬라이스를 늘리고, 용량이 차면 새 배열이 만들어지는 것을 설명할 수 있어요.
+- `nil` 슬라이스와 빈 슬라이스의 차이와 공통점을 설명할 수 있어요.
+- 슬라이스 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.array.type-length">배열 타입과 길이</ConceptLink>
+- <ConceptLink to="go.vars.short-declaration">`:=`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.types.zero-values">제로 값</ConceptLink>
+</Section>
+
+<Section kind="intro">
+배열은 길이가 타입에 정해져 있어서 원소를 더 넣으려면 새 배열을 만들어야 했어요. 실제 프로그램에서는 목록이 늘어나고 줄어드는 일이 많아서, Go는 길이가 변하는 **슬라이스**를 기본 목록으로 써요.
+
+이 단원에서는 <ConceptLink to="go.slice.literal-make">슬라이스 리터럴과 make·len·cap</ConceptLink>, <ConceptLink to="go.slice.append">append와 재할당</ConceptLink>, <ConceptLink to="go.slice.nil-empty">nil 슬라이스와 빈 슬라이스</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 슬라이스 리터럴과 make·len·cap
+
+슬라이스 타입은 대괄호 안에 길이를 적지 않고 `[]int`처럼 써요. `[3]int`는 길이 3인 배열이지만 `[]int`는 슬라이스예요.
+
+```go
+nums := []int{1, 2, 3}
+empty := make([]int, 0, 4)
+zeros := make([]int, 3, 5)
+fmt.Println(nums, len(nums), cap(nums))     // [1 2 3] 3 3
+fmt.Println(empty, len(empty), cap(empty))  // [] 0 4
+fmt.Println(zeros, len(zeros), cap(zeros))  // [0 0 0] 3 5
+```
+
+- 슬라이스 리터럴 `[]int{1, 2, 3}`은 길이 3, 용량 3인 슬라이스를 만들어요.
+- `make([]int, 길이, 용량)`은 길이만큼 공간을 쓰고, 용량만큼 기반 배열을 확보해요. 용량을 생략하면 길이와 같아요.
+- `len(s)`는 지금 들어 있는 원소 수이고, `cap(s)`는 다시 할당하지 않고 쓸 수 있는 최대 길이예요. `make([]int, 3, 5)`의 길이는 3, 용량은 5예요.
+
+### append와 재할당
+
+슬라이스에 원소를 추가할 때는 `append`를 써요. `append`는 원소를 추가한 **새 슬라이스**를 돌려줘요. 그래서 반환값을 꼭 받아야 해요.
+
+```go
+s := make([]int, 2, 4)
+s[0] = 1
+s[1] = 2
+t := append(s, 3)
+s[0] = 9
+fmt.Println(s) // [9 2]
+fmt.Println(t) // [9 2 3]
+```
+
+`s`는 길이 2, 용량 4라서 남은 용량이 있어요. 그래서 `append(s, 3)`은 새 배열을 만들지 않고 같은 기반 배열에 `3`을 이어 붙여요. 그 결과 `t`와 `s`가 같은 배열을 공유해서 `s[0] = 9`를 하면 `t[0]`도 `9`가 돼요.
+
+반면 남은 용량이 부족하면 `append`는 더 큰 새 배열을 만들어 기존 원소를 옮겨요.
+
+```go
+a := make([]int, 2, 2)
+a[0] = 1
+a[1] = 2
+b := a
+a = append(a, 3)
+a[0] = 9
+fmt.Println(b) // [1 2]
+fmt.Println(a) // [9 2 3]
+```
+
+이번에는 `a`의 용량이 2로 꽉 차 있어서 `append`가 새 배열을 만들어요. 그래서 `a[0] = 9`는 새 배열만 바꾸고, 예전 배열을 보고 있는 `b`는 `[1 2]` 그대로예요. `s = append(s, 값)`처럼 반환값을 받지 않으면 `s`의 길이는 그대로예요.
+
+### nil 슬라이스와 빈 슬라이스
+
+슬라이스를 초기값 없이 선언하면 `nil` 슬라이스가 돼요. 반면 `[]int{}`는 `nil`이 아닌 빈 슬라이스예요.
+
+```go
+var a []int
+b := []int{}
+fmt.Println(a == nil, b == nil) // true false
+fmt.Println(len(a), len(b))     // 0 0
+a = append(a, 1)
+fmt.Println(a)                  // [1]
+```
+
+둘 다 `len`이 0이고 `range`로 순회할 수 있고 `append`도 쓸 수 있어요. `append`는 nil 슬라이스에도 새 슬라이스를 돌려줘요. 다만 `a == nil` 비교 결과는 달라서, 슬라이스가 비었는지 확인할 때는 보통 `len(s) == 0`을 써요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="slice-make" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	s := make([]int, 3, 5)
+	fmt.Println(len(s), cap(s), s)
+	s = append(s, 7)
+	fmt.Println(len(s), cap(s), s)
+}
+```
+
+</RunnableExample>
+
+아래 예제는 용량이 꽉 찬 슬라이스에 `append`를 했을 때 원래 슬라이스와 분리되는 모습을 보여 줘요.
+
+<RunnableExample id="append-grow" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	s := make([]int, 2, 2)
+	s[0] = 1
+	s[1] = 2
+	t := s
+	s = append(s, 3)
+	s[0] = 9
+	fmt.Println(t)
+	fmt.Println(s)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="nil-empty" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var a []int
+	b := []int{}
+	fmt.Println(a == nil, b == nil)
+	fmt.Println(len(a), len(b))
+	a = append(a, 1, 2)
+	fmt.Println(a)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`slice-make` 예제부터 따라가 봐요.
+
+1. `make([]int, 3, 5)`는 길이 3, 용량 5인 슬라이스를 만들어요. 길이만큼 세 칸이 `0`으로 채워져요.
+1. `fmt.Println(len(s), cap(s), s)`는 `3 5 [0 0 0]`을 출력해요.
+1. `s = append(s, 7)`은 남은 용량이 있어 같은 기반 배열에 `7`을 붙여요. 길이는 4가 되고 용량은 5 그대로예요.
+1. `fmt.Println(len(s), cap(s), s)`는 `4 5 [0 0 0 7]`을 출력해요.
+
+`append-grow` 예제에서는 `s`의 용량이 2로 꽉 차 있어요. `t := s`는 같은 배열을 가리키지만, `s = append(s, 3)`이 새 배열을 만들어요. 그래서 `s[0] = 9`를 해도 `t`는 예전 배열을 보므로 `[1 2]`를 출력하고, `s`는 `[9 2 3]`을 출력해요.
+
+`nil-empty` 예제에서는 `var a []int`가 nil 슬라이스라서 `a == nil`이 `true`, `b := []int{}`는 빈 슬라이스지만 nil이 아니라서 `b == nil`은 `false`예요. `len(a)`와 `len(b)`는 모두 `0`이에요. `a = append(a, 1, 2)`는 nil 슬라이스에도 문제없이 동작해서 `[1 2]`를 출력해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.slice-make-len-cap">
+<Wrong>`make([]int, 3, 5)`는 길이 5, 용량 3인 슬라이스를 만든다.</Wrong>
+<Actual>`make([]int, 길이, 용량)` 순서라서 길이는 3, 용량은 5예요. `len(s)`는 3, `cap(s)`는 5예요.</Actual>
+<Right>`make`의 두 번째 인자가 길이, 세 번째 인자가 용량이라고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.slice-type-no-length">
+<Wrong>`[]int`는 길이를 적지 않은 배열 타입이라서 `[3]int`와 같은 종류다.</Wrong>
+<Actual>`[]int`는 슬라이스 타입이고, `[3]int`처럼 대괄호 안에 길이를 적으면 배열 타입이에요. 서로 다른 타입이에요.</Actual>
+<Right>대괄호 안에 길이가 있으면 배열, 비어 있으면 슬라이스라고 구분해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.append-mutates-no-assign">
+<Wrong>`append(s, 4)`처럼 호출만 해도 `s`의 길이가 1 늘어난다.</Wrong>
+<Actual>`append`는 원소를 추가한 새 슬라이스를 돌려줘요. `s = append(s, 4)`처럼 반환값을 받아야 `s`가 늘어나요.</Actual>
+<Right>`append`를 쓸 때는 항상 `s = append(s, ...)`처럼 결과를 받아요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.append-always-new-array">
+<Wrong>`append`는 항상 새 배열을 만들어서 원래 슬라이스와 기반 배열을 공유하지 않는다.</Wrong>
+<Actual>남은 용량이 있으면 `append`는 같은 기반 배열을 이어 써요. 그래서 같은 배열을 보는 다른 슬라이스의 기존 원소가 함께 바뀔 수 있어요.</Actual>
+<Right>용량이 부족할 때만 새 배열이 만들어지고, 남은 용량이 있으면 기반 배열을 공유한다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.nil-slice-not-appendable">
+<Wrong>`var s []int`로 만든 nil 슬라이스에 `append`를 쓰면 panic이 난다.</Wrong>
+<Actual>nil 슬라이스에도 `append`를 쓸 수 있어요. `append`는 새 슬라이스를 돌려주고 `range`로 순회해도 안전해요.</Actual>
+<Right>nil 슬라이스는 길이 0인 슬라이스라고 생각하고, 비었는지 확인할 때는 `len(s) == 0`을 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.empty-literal-is-nil">
+<Wrong>`s := []int{}`로 만든 슬라이스는 `var s []int`와 같은 nil 슬라이스다.</Wrong>
+<Actual>`[]int{}`는 nil이 아닌 빈 슬라이스이고 `var s []int`가 nil 슬라이스예요. `s == nil` 비교 결과가 서로 달라요.</Actual>
+<Right>nil 슬라이스를 만들고 싶으면 `var s []int`를, nil이 아닌 빈 슬라이스를 만들고 싶으면 `[]int{}`나 `make([]int, 0)`을 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+실제 Go 코드에서는 슬라이스를 만들 때 `var s []int`로 시작해 `append`로 채우는 경우가 많아요. 결과를 담는 슬라이스를 함수가 만들어 돌려줄 때는 `[]int{}`나 `make([]int, 0)`로 만들면 호출한 쪽에서 `nil` 확인을 하지 않아도 돼요. `len`과 `cap`을 함께 출력해 보면 `append`가 언제 새 배열을 만드는지 직접 확인할 수 있어요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.slices.slices.check-make-len-cap" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 슬라이스 리터럴과 make·len·cap, append와 재할당, nil 슬라이스와 빈 슬라이스를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `[]T`는 슬라이스 타입이고, `make([]T, 길이, 용량)`으로 길이와 용량을 정해 만들어요.
+- `append`는 새 슬라이스를 반환하므로 반드시 받아 써야 하고, 남은 용량이 있으면 같은 배열을 이어 쓰며 넘치면 새 배열로 옮겨요.
+- `var s []T`는 nil 슬라이스, `[]T{}`는 nil이 아닌 빈 슬라이스예요. 둘 다 `len`은 0이고 `append`와 `range`를 쓸 수 있어요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 슬라이스를 <ConceptLink to="go.slice.slicing">잘라 쓰는 법</ConceptLink>과, <ConceptLink to="go.slice.copy">copy로 독립 사본을 만드는 법</ConceptLink>, 2차원 슬라이스를 배워요.
+</Section>

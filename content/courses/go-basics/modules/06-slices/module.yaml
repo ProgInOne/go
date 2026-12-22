@@ -1,4 +1,5 @@
 id: go-basics.slices
 title: 배열과 슬라이스
-summary: 자리 표시자
-lessons: [placeholder]
+summary: 고정 길이 배열의 타입과 값 복사, 슬라이스 리터럴·make·append·len·cap, 자르기와 기반 배열 공유, copy, 2차원 슬라이스를 배웁니다.
+lessons: [arrays, slices, slice-ops, slices-review]
+assessment: slices-review

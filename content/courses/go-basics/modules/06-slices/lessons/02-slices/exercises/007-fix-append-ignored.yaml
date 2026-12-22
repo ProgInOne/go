@@ -1,0 +1,57 @@
+id: go-basics.slices.slices.fix-append-ignored
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.slice.append, weight: 1 }
+tags: [slice, append, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `nums`에 `4`를 추가해 `[1 2 3 4]`를 출력하려고 해요. 그런데 `[1 2 3]`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`[1 2 3 4]`가 출력되어야 하는데 `[1 2 3]`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	nums := []int{1, 2, 3}
+    	append(nums, 4)
+    	fmt.Println(nums)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	nums := []int{1, 2, 3}
+    	nums = append(nums, 4)
+    	fmt.Println(nums)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "[1 2 3 4]"
+      description: '`[1 2 3 4]`가 출력됨'
+    - id: uses-result
+      kind: source
+      description: '`append`의 반환값을 `nums`에 다시 대입함'
+      require:
+        - { call: append }
+        - { assign: nums }
+  maxEditDistance: 4
+  bugMisconception: go.mc.append-mutates-no-assign
+misconceptions: [go.mc.append-mutates-no-assign]
+hints:
+  - '`append`는 원소를 추가한 새 슬라이스를 돌려줘요.'
+  - 반환값을 버리면 `nums`에는 아무 변화가 없어요.
+  - '`nums = append(nums, 4)`처럼 반환값을 `nums`에 다시 넣어 보세요.'
+explanation: |
+  `append(nums, 4)`를 `nums = append(nums, 4)`로 고치면 돼요.
+
+  `append`는 원소를 추가한 새 슬라이스를 반환해요. 반환값을 받지 않고 호출만 하면 `nums`는 길이 3 그대로예요. `nums = append(nums, 4)`처럼 반환값을 받아야 `nums`가 `[1 2 3 4]`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

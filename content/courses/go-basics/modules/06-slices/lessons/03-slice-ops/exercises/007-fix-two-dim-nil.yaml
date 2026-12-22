@@ -1,0 +1,55 @@
+id: go-basics.slices.slice-ops.fix-two-dim-nil
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.slice.two-dim, weight: 1 }
+tags: [slice, two-dim, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 2x2 2차원 슬라이스를 만들어 `(0, 0)`과 `(1, 1)`에 값을 넣고 `[[1 0] [0 2]]`를 출력하려고 하지만 실행하면 panic이 나요. 버그를 고치세요.
+spec:
+  bugDescription: '실행하면 `index out of range` panic이 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	grid := make([][]int, 2)
+    	grid[0][0] = 1
+    	grid[1][1] = 2
+    	fmt.Println(grid)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	grid := make([][]int, 2)
+    	for r := range grid {
+    		grid[r] = make([]int, 2)
+    	}
+    	grid[0][0] = 1
+    	grid[1][1] = 2
+    	fmt.Println(grid)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "[[1 0] [0 2]]"
+      description: '`[[1 0] [0 2]]`가 출력됨'
+  maxEditDistance: 10
+misconceptions: []
+hints:
+  - '`make([][]int, 2)`는 바깥 슬라이스만 만들고 각 행 슬라이스는 아직 `nil`이에요.'
+  - '`grid[0]`에 값을 넣기 전에 `grid[0]`을 `make([]int, 2)`로 만들어야 해요.'
+  - '반복문으로 모든 행에 `make([]int, 2)`를 해 보세요.'
+explanation: |
+  각 행을 `make([]int, 2)`로 만든 뒤 값을 넣으면 돼요.
+
+  `make([][]int, 2)`는 두 개의 `[]int` 자리를 만들지만 각 자리의 슬라이스는 아직 `nil`이에요. `grid[0][0] = 1`처럼 `nil` 슬라이스의 원소에 값을 넣으면 `index out of range` panic이 나요. 반복문으로 `grid[r] = make([]int, 2)`를 해서 각 행을 만든 뒤 값을 넣으면 `[[1 0] [0 2]]`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

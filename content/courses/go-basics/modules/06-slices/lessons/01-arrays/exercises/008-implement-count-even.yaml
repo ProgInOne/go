@@ -1,0 +1,65 @@
+id: go-basics.slices.arrays.implement-count-even
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.array.literal-index, weight: 1 }
+tags: [array, range, implement]
+estimatedSeconds: 150
+prompt: |
+  배열 `a`에서 짝수인 원소의 개수를 돌려주는 `CountEven` 함수를 완성하세요.
+
+  `range`로 배열을 순회하며 원소를 확인하세요.
+spec:
+  entry: CountEven
+  starter: |
+    package main
+
+    func CountEven(a [5]int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func CountEven(a [5]int) int {
+    	count := 0
+    	for _, n := range a {
+    		if n%2 == 0 {
+    			count++
+    		}
+    	}
+    	return count
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[5]int{2, 4, 5, 6, 8}']
+      want: ['4']
+      description: '`[2 4 5 6 8]`에서 짝수는 4개'
+    - id: none
+      kind: call
+      args: ['[5]int{1, 3, 5, 7, 9}']
+      want: ['0']
+    - id: uses-range
+      kind: source
+      description: '`range`로 배열을 순회함'
+      require:
+        - { range: true }
+    - id: all-even
+      kind: call
+      args: ['[5]int{0, 2, 4, 6, 8}']
+      want: ['5']
+      hidden: true
+misconceptions: []
+hints:
+  - 짝수는 `2`로 나눈 나머지가 `0`인 수예요.
+  - '`count := 0`으로 시작하고 `for _, n := range a`로 원소를 하나씩 확인해요.'
+  - '`if n%2 == 0 { count++ }`로 짝수일 때만 개수를 늘린 뒤 `return count`를 써요.'
+explanation: |
+  `range`로 배열의 모든 원소를 확인하며 짝수의 개수를 세면 돼요.
+
+  `count := 0`으로 시작하고 `for _, n := range a`로 각 원소를 꺼내 `n%2 == 0`인지 확인해요. 짝수이면 `count++`로 개수를 늘리고, 반복이 끝나면 `return count`로 개수를 돌려줘요. `[2 4 5 6 8]`에는 짝수가 4개, `[1 3 5 7 9]`에는 0개 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

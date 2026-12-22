@@ -1,0 +1,61 @@
+id: go-basics.slices.slices.implement-non-nil
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.slice.nil-empty, weight: 1 }
+tags: [slice, nil, empty, implement]
+estimatedSeconds: 150
+prompt: |
+  문자열 슬라이스를 받아, `nil`이면 `nil`이 아닌 빈 슬라이스 `[]string{}`를 돌려주고 아니면 받은 슬라이스를 그대로 돌려주는 `NonNil` 함수를 완성하세요.
+spec:
+  entry: NonNil
+  starter: |
+    package main
+
+    func NonNil(s []string) []string {
+    	return s
+    }
+  solution: |
+    package main
+
+    func NonNil(s []string) []string {
+    	if s == nil {
+    		return []string{}
+    	}
+    	return s
+    }
+  checks:
+    - id: nil-input
+      kind: call
+      args: ['nil']
+      want: ['[]string{}']
+      description: '`NonNil(nil)`이 `nil`이 아닌 빈 슬라이스를 돌려줌'
+    - id: values
+      kind: call
+      args: ['[]string{"가", "나"}']
+      want: ['[]string{"가", "나"}']
+    - id: nil-check
+      kind: source
+      description: '`if s == nil`로 nil인지 확인함'
+      require:
+        - { if: true }
+        - { binaryOp: "==" }
+    - id: empty-input
+      kind: call
+      args: ['[]string{}']
+      want: ['[]string{}']
+      hidden: true
+misconceptions: [go.mc.empty-literal-is-nil]
+hints:
+  - '`nil` 슬라이스는 `s == nil`이 참이에요.'
+  - '`if s == nil`일 때 `return []string{}`를 반환해요.'
+  - nil이 아니면 받은 `s`를 그대로 반환해요.
+explanation: |
+  `s == nil`인지 확인해서 nil일 때 빈 슬라이스를 돌려주면 돼요.
+
+  `if s == nil { return []string{} }`로 nil 슬라이스일 때 nil이 아닌 빈 슬라이스를 돌려주고, 아니면 `return s`로 받은 슬라이스를 그대로 돌려줘요. `[]string{}`는 `nil`이 아니라서 `reflect.DeepEqual`로 비교했을 때 `nil`과 다른 빈 슬라이스로 구분돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

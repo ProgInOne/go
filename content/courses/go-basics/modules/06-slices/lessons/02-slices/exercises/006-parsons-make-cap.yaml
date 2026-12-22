@@ -1,0 +1,46 @@
+id: go-basics.slices.slices.parsons-make-cap
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.slice.literal-make, weight: 1 }
+tags: [slice, make, len, cap, parsons]
+estimatedSeconds: 120
+prompt: |
+  길이 3, 용량 5인 슬라이스를 만들어 두 원소를 채우고 길이와 용량을 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  [1 0 3] 3 5
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: nums, code: 'nums := make([]int, 3, 5)' }
+    - { id: set0, code: 'nums[0] = 1' }
+    - { id: set2, code: 'nums[2] = 3' }
+    - { id: out, code: 'fmt.Println(nums, len(nums), cap(nums))' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: wrong-cap
+      code: 'nums := make([]int, 3)'
+      replaces: nums
+  checks:
+    - id: output
+      kind: stdout
+      text: "[1 0 3] 3 5"
+      description: '`[1 0 3] 3 5`가 출력됨'
+misconceptions: [go.mc.slice-make-len-cap]
+hints:
+  - Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓아요.
+  - '`make([]int, 길이, 용량)`으로 길이 3, 용량 5인 슬라이스를 만들어요.'
+  - '`[1 0 3] 3 5`가 나오려면 용량이 `5`여야 해요. `make([]int, 3)`은 용량이 `3`이에요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `nums := make([]int, 3, 5)` → `nums[0] = 1` → `nums[2] = 3` → 출력 → `}` 순서예요.
+
+  `make([]int, 3, 5)`는 길이 3, 용량 5인 슬라이스를 만들어요. `nums[0]`과 `nums[2]`를 채우면 `nums`는 `[1 0 3]`이 되고, `len(nums)`는 3, `cap(nums)`는 5라서 `[1 0 3] 3 5`가 출력돼요. `make([]int, 3)`은 용량이 3이라서 `[1 0 3] 3 3`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
