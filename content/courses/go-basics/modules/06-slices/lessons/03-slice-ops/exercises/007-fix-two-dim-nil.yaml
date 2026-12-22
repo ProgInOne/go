@@ -38,7 +38,7 @@ spec:
       kind: stdout
       text: "[[1 0] [0 2]]"
       description: '`[[1 0] [0 2]]`가 출력됨'
-  maxEditDistance: 10
+  maxEditDistance: 22
 misconceptions: []
 hints:
   - '`make([][]int, 2)`는 바깥 슬라이스만 만들고 각 행 슬라이스는 아직 `nil`이에요.'

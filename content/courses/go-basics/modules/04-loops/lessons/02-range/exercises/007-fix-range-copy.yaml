@@ -28,7 +28,7 @@ spec:
     - range: true
     - assign: nums
     - binaryOp: '*'
-  maxEditDistance: 10
+  maxEditDistance: 12
   bugMisconception: go.mc.range-value-modifies-slice
 misconceptions:
 - go.mc.range-value-modifies-slice

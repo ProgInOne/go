@@ -1,0 +1,46 @@
+id: go-basics.slices.slices-review.predict-named-variadic
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.func.named-variadic, weight: 1 }
+tags: [function, variadic, assessment]
+estimatedSeconds: 60
+prompt: 다음 프로그램의 출력은 무엇인가요?
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func sum(nums ...int) (total int) {
+    	for _, n := range nums {
+    		total += n
+    	}
+    	return
+    }
+
+    func main() {
+    	fmt.Println(sum(1, 2, 3))
+    	fmt.Println(sum())
+    }
+  answerKind: output
+misconceptions: [go.mc.named-result-no-return, go.mc.variadic-needs-slice]
+hints:
+  - '`nums ...int` 매개변수는 인수를 몇 개까지 받을 수 있나요?'
+  - '이름 있는 결과 `total`은 빈 `return`으로 그때의 값을 돌려줘요.'
+  - '`sum(1, 2, 3)`은 1, 2, 3을 모두 더하고, `sum()`은 받은 인수가 없어요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```
+  6
+  0
+  ```
+
+  `nums ...int`는 같은 타입 인수를 0개 이상 받아요. 이름 있는 결과 `total`은 0에서 시작해 더한 값으로 바뀌고, 빈 `return`은 그 값 `6`을 돌려줘요. 인수를 주지 않은 `sum()`은 `0`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

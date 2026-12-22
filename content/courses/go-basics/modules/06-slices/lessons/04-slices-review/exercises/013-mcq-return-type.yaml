@@ -1,0 +1,40 @@
+id: go-basics.slices.slices-review.mcq-return-type
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.func.declaration, weight: 1 }
+tags: [function, declaration, assessment]
+estimatedSeconds: 40
+prompt: 두 정수를 더한 결과를 돌려주는 함수 `add`의 선언으로 알맞은 것은?
+spec:
+  options:
+    - id: a
+      text: '`func add(a, b int) int { return a + b }`'
+      rationale: 매개변수 `a, b int`와 반환 타입 `int`를 바르게 적었어요.
+    - id: b
+      text: '`func add(a, b int) { return a + b }`'
+      misconception: go.mc.void-return-type
+      rationale: 반환 타입을 생략하면 값을 돌려줄 수 없어서 `return a + b`가 컴파일 오류가 나요.
+    - id: c
+      text: '`func add(a, b int) int { a + b }`'
+      misconception: go.mc.missing-return
+      rationale: 반환 타입이 `int`이면 값을 돌려주는 `return` 문이 있어야 해요.
+    - id: d
+      text: '`add(a, b int) int { return a + b }`'
+      rationale: 함수 선언은 `func` 키워드로 시작해요.
+  correct: a
+misconceptions: [go.mc.void-return-type, go.mc.missing-return]
+hints:
+  - 함수 선언은 어떤 키워드로 시작하나요?
+  - 반환 타입과 `return` 문이 함수에 맞게 적혀 있는지 보세요.
+  - 반환값이 있으면 매개변수 목록 뒤에 반환 타입을 적고 본문에서 `return`으로 돌려줘요.
+explanation: |
+  정답은 `func add(a, b int) int { return a + b }`예요.
+
+  `func` 키워드 뒤에 이름·매개변수·반환 타입을 적고, 반환 타입이 있으면 `return`으로 그 타입의 값을 돌려줘야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

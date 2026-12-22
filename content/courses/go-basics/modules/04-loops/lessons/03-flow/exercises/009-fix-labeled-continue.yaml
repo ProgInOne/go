@@ -52,7 +52,7 @@ spec:
     - '15'
     hidden: true
   maxEditDistance: 6
-  bugMisconception: go.mc.label-on-break
+  bugMisconception: go.mc.label-unneeded-nested
 misconceptions:
 - go.mc.label-unneeded-nested
 - go.mc.label-on-break

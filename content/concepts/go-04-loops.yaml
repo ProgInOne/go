@@ -58,7 +58,7 @@
 - id: go.flow.break-continue
   title: break와 continue
   importance: standard
-  summary: '`break`는 반복문을 바로 빠져나오고 증가식·조건 검사를 거치지 않아요. `continue`는 그번 반복의 나머지 문장을 건너뛰고 다음 반복의 조건 검사로 넘어가요.'
+  summary: '`break`는 반복문을 바로 빠져나오고 증가식·조건 검사를 거치지 않아요. `continue`는 그번 반복의 나머지 문장을 건너뛰고, 증가식이 있으면 증가식을 실행한 뒤 다음 조건 검사로 넘어가요.'
   prerequisites: [go.for.forms, go.for.execution-order]
   misconceptions: [go.mc.continue-stops-loop, go.mc.break-skips-increment]
   doc: https://go.dev/ref/spec#Break_statements

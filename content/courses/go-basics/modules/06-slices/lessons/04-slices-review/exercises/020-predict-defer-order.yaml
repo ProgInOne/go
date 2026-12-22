@@ -1,0 +1,44 @@
+id: go-basics.slices.slices-review.predict-defer-order
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.func.defer-order, weight: 1 }
+tags: [function, defer, assessment]
+estimatedSeconds: 70
+prompt: 다음 프로그램의 출력은 무엇인가요?
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	x := 1
+    	defer fmt.Println(x)
+    	x = 2
+    	defer fmt.Println("끝")
+    }
+  answerKind: output
+  misconceptionByAnswer:
+    '1\n끝': go.mc.defer-fifo
+    '2\n끝': go.mc.defer-args-evaluated-at-exit
+misconceptions: [go.mc.defer-fifo, go.mc.defer-args-evaluated-at-exit]
+hints:
+  - '`defer`로 미룬 호출은 어떤 순서로 실행되나요?'
+  - '`defer`에 넘긴 인수는 언제 계산되나요?'
+  - '나중에 적은 `defer`가 먼저 실행되고, `fmt.Println(x)`의 `x`는 `defer` 문을 만난 순간의 값이에요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```
+  끝
+  1
+  ```
+
+  여러 `defer`는 나중에 적은 것부터 역순(LIFO)으로 실행돼요. `defer fmt.Println(x)`의 인수 `x`는 `defer` 문을 만나는 순간의 값 `1`로 계산돼서, 나중에 `x = 2`로 바꿔도 출력에는 `1`이 나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,49 @@
+id: go-basics.slices.slices-review.mcq-defer-cleanup
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.func.defer-cleanup, weight: 1 }
+tags: [function, defer, assessment]
+estimatedSeconds: 45
+prompt: |
+  다음 함수가 `3`을 돌려줄 때 출력 순서로 알맞은 것은?
+
+  ```go
+  func run() int {
+  	defer fmt.Println("정리")
+  	x := 3
+  	fmt.Println("값", x)
+  	return x
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`정리`가 먼저, `값 3`이 나중에 출력된다'
+      rationale: '`defer`는 함수의 본문이 끝난 뒤 반환되기 직전에 실행돼요.'
+    - id: b
+      text: '`값 3`이 먼저, `정리`가 나중에 출력된다'
+      rationale: '`defer`는 함수가 반환되기 직전에 실행돼요.'
+    - id: c
+      text: '`정리`는 출력되지 않는다'
+      misconception: go.mc.defer-skipped-on-return
+      rationale: '`return`으로 함수가 끝나도 `defer`는 실행돼요.'
+    - id: d
+      text: '둘 다 출력되지 않는다'
+      rationale: '본문의 `fmt.Println`과 `defer`로 미룬 `fmt.Println`이 차례로 실행돼요.'
+  correct: b
+misconceptions: [go.mc.defer-skipped-on-return]
+hints:
+  - '`defer`는 함수의 어느 시점에 실행되나요?'
+  - '`return`으로 함수가 끝나기 직전에 `defer`가 실행돼요.'
+  - '보통 문장이 먼저 실행되고, `값 3`을 출력한 뒤 반환 직전에 `정리`가 출력돼요.'
+explanation: |
+  정답은 "`값 3`이 먼저, `정리`가 나중에 출력된다"예요.
+
+  `defer`로 미룬 호출은 함수가 반환되기 직전에 실행돼요. 그래서 본문의 `fmt.Println("값", x)`가 먼저 출력하고, `return x`로 함수가 끝나기 직전에 `fmt.Println("정리")`가 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

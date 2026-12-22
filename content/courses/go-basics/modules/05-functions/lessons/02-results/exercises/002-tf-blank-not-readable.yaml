@@ -18,7 +18,7 @@ hints:
 explanation: |
   틀린 설명이에요.
 
-  `_`는 빈 식별자라서 값을 버리는 자리예요. `fmt.Println(_)`처럼 `_`를 식에서 읽으려 하면 `cannot use _ as value` 컴파일 오류가 나요. 나중에 쓸 값은 `_` 대신 이름 있는 변수로 받아야 해요.
+  `_`는 빈 식별자라서 값을 버리는 자리예요. `fmt.Println(_)`처럼 `_`를 식에서 읽으려 하면 `cannot use _ as value or type` 컴파일 오류가 나요. 나중에 쓸 값은 `_` 대신 이름 있는 변수로 받아야 해요.
 origin: authored
 review:
   status: approved

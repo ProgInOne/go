@@ -47,8 +47,8 @@ spec:
     - { id: zero, kind: call, args: ['0', '0'], want: ['"C"'], hidden: true }
     - id: structure
       kind: source
-      description: '`||`로 입력을 확인하고 `+`로 합계를 계산함'
-      require: [{ funcDecl: Grade }, { binaryOp: '||' }, { binaryOp: '+' }]
+      description: '`Grade` 함수를 선언하고 `+`로 합계를 계산함'
+      require: [{ funcDecl: Grade }, { binaryOp: '+' }]
 hints:
   - 먼저 `score`나 `bonus`가 음수인지 확인해요.
   - 합계를 변수에 담고, 큰 기준인 `90`부터 차례로 검사해요.

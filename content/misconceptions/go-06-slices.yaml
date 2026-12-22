@@ -10,8 +10,9 @@
     `[5]int`와 `[6]int`처럼 길이만 다른 배열은 같은 타입이라서 서로 대입할 수 있다고
     생각한다.
   reality: >-
-    Go에서 배열 길이는 타입의 일부다. `[2]int`와 `[3]int`는 서로 다른 타입이라서 대입하면
-    mismatched types 컴파일 오류가 난다. 길이가 바뀌어야 하면 슬라이스를 쓴다.
+    Go에서 배열 길이는 타입의 일부다. `[2]int` 변수에 `[3]int` 값을 대입하면 cannot use b
+    (variable of type [3]int) as [2]int value in assignment 컴파일 오류가 난다. 길이가
+    바뀌어야 하면 슬라이스를 쓴다.
   remediation:
     lessonSection: go-basics.slices.arrays#pitfalls
 

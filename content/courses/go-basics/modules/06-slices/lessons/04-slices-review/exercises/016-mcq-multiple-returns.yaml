@@ -1,0 +1,40 @@
+id: go-basics.slices.slices-review.mcq-multiple-returns
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.func.multiple-returns, weight: 1 }
+tags: [function, returns, assessment]
+estimatedSeconds: 45
+prompt: '`func pair() (int, string)` 함수의 결과 두 개를 받는 코드로 알맞은 것은?'
+spec:
+  options:
+    - id: a
+      text: '`n, s := pair()`'
+      rationale: 반환 타입 순서대로 변수 두 개로 받으면 돼요.
+    - id: b
+      text: '`n := pair()`'
+      misconception: go.mc.unused-return-auto-dropped
+      rationale: 반환값이 두 개라서 변수 하나로 받으면 컴파일 오류가 나요.
+    - id: c
+      text: '`n, s := pair{}`'
+      rationale: 함수는 괄호를 붙여 `pair()`로 불러요.
+    - id: d
+      text: '`n, s := pair[0], pair[1]`'
+      misconception: go.mc.multi-return-returns-slice
+      rationale: 여러 반환값은 슬라이스가 아니라 각각의 값이에요. 반환값 수만큼 변수로 받아요.
+  correct: a
+misconceptions: [go.mc.unused-return-auto-dropped, go.mc.multi-return-returns-slice]
+hints:
+  - 여러 반환값은 어떤 형태로 돌려받나요?
+  - 반환값 수만큼 왼쪽에 변수를 두고 `:=`로 받아요.
+  - '`n, s := pair()`처럼 반환 순서대로 변수 두 개로 받아요.'
+explanation: |
+  정답은 `n, s := pair()`예요.
+
+  반환 타입이 `(int, string)`이면 `int`와 `string` 두 값을 순서대로 돌려줘요. `n, s := pair()`처럼 반환값 수만큼 변수로 받아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

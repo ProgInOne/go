@@ -1,0 +1,41 @@
+id: go-basics.slices.slices-review.predict-call-by-value
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.func.call-by-value, weight: 1 }
+tags: [function, copy, assessment]
+estimatedSeconds: 60
+prompt: 다음 프로그램의 출력은 무엇인가요?
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func change(x int) {
+    	x = 10
+    }
+
+    func main() {
+    	n := 3
+    	change(n)
+    	fmt.Println(n)
+    }
+  answerKind: output
+  misconceptionByAnswer:
+    '10': go.mc.func-arg-shares-variable
+misconceptions: [go.mc.func-arg-shares-variable]
+hints:
+  - '`change(n)`을 부를 때 `n`의 값이 어떻게 전달되나요?'
+  - '함수 안의 `x`는 호출한 쪽의 `n`과 다른 변수예요.'
+  - 함수를 부를 때 `n`의 값 `3`이 `x`에 복사되고, `x = 10`은 `n`을 바꾸지 않아요.
+explanation: |
+  출력은 `3`이에요.
+
+  Go는 함수를 부를 때 인수 값을 매개변수에 복사해서 넘겨요. `change(n)` 안에서 `x = 10`으로 바꾼 것은 복사본 `x`라서, 호출한 쪽의 `n`은 `3` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

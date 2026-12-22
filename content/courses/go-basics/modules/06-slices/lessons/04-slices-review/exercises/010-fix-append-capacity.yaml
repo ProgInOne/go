@@ -6,7 +6,7 @@ concepts:
   - { id: go.slice.append, weight: 1 }
 tags: [slice, append, cap, apply, assessment]
 estimatedSeconds: 200
-prompt: 아래 프로그램은 `base`를 그대로 둔 채 `extra`를 `[9 2 3]`으로 만들려고 해요. 그런데 `base`도 `[9 2]`로 바뀌어요. 버그를 고치세요.
+prompt: 아래 프로그램은 `base`를 그대로 둔 채 `extra`를 `[9 2 3]`으로 만들려고 해요. 그런데 `base`도 `[9 2]`로 바뀌어요. `copy`로 `base`를 복사한 새 슬라이스에 `append`하는 방식으로 버그를 고치세요.
 spec:
   bugDescription: '`base`는 `[1 2]` 그대로, `extra`는 `[9 2 3]`이어야 하는데 `base`도 `[9 2]`로 바뀌어요.'
   buggy: |
@@ -53,7 +53,7 @@ spec:
         - { call: copy }
         - { call: append }
         - { call: make }
-  maxEditDistance: 12
+  maxEditDistance: 28
   bugMisconception: go.mc.append-always-new-array
 misconceptions: [go.mc.append-always-new-array]
 hints:

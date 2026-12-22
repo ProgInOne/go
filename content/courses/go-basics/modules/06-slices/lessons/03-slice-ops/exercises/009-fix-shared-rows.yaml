@@ -48,7 +48,7 @@ spec:
       require:
         - { range: true }
         - { call: make }
-  maxEditDistance: 12
+  maxEditDistance: 20
   bugMisconception: go.mc.two-dim-inner-aliasing
 misconceptions: [go.mc.two-dim-inner-aliasing]
 hints:

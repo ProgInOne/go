@@ -106,8 +106,8 @@
   title: _ 로 받은 값도 나중에 읽을 수 있다고 생각함
   statement: '`_, err := f()`에서 `_`로 받은 첫 번째 값도 나중에 변수 이름처럼 읽을 수 있다고 생각한다.'
   reality: >-
-    `_`는 빈 식별자라서 값을 버리는 자리다. `_`를 식에서 읽으려 하면 `cannot use _ as value`
-    컴파일 오류가 난다. 값이 필요하면 `_` 대신 이름 있는 변수로 받아야 한다.
+    `_`는 빈 식별자라서 값을 버리는 자리다. `_`를 식에서 읽으려 하면 `cannot use _ as value or
+    type` 컴파일 오류가 난다. 값이 필요하면 `_` 대신 이름 있는 변수로 받아야 한다.
   remediation:
     lessonSection: go-basics.functions.results#pitfalls
 
