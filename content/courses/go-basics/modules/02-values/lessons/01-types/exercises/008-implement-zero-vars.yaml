@@ -1,0 +1,76 @@
+id: go-basics.values.types.implement-zero-vars
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.types.zero-values, weight: 1 }
+tags: [zero-value, var, write-program]
+estimatedSeconds: 180
+prompt: |
+  초기값 없이 선언한 네 변수의 제로 값을 출력하는 프로그램을 완성하세요.
+
+  1. `count`는 `int`, `ratio`는 `float64`, `label`은 `string`, `ready`는 `bool` 변수로 만들고 초기값은 주지 않아요.
+  1. `fmt.Println(count, ratio, label, ready)`로 출력해요.
+
+  출력은 `0 0  false`여야 해요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var count int = 1
+    	var ratio float64 = 1.5
+    	var label string = "go"
+    	var ready bool = true
+    	fmt.Println(count, ratio, label, ready)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var count int
+    	var ratio float64
+    	var label string
+    	var ready bool
+    	fmt.Println(count, ratio, label, ready)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "0 0  false"
+      description: '`0 0  false`가 출력됨(빈 문자열 자리 때문에 공백이 두 번 들어감)'
+    - id: declarations
+      kind: source
+      description: '`count`, `ratio`, `label`, `ready`를 `var`로 선언하고 초기값을 주지 않음'
+      require:
+        - { varDecl: count }
+        - { varDecl: ratio }
+        - { varDecl: label }
+        - { varDecl: ready }
+      forbid:
+        - { shortVarDecl: count }
+        - { shortVarDecl: ratio }
+        - { shortVarDecl: label }
+        - { shortVarDecl: ready }
+misconceptions: [go.mc.zero-value-uninitialized]
+hints:
+  - 변수를 만들 때 값을 주지 않으면 자료형마다 정해진 제로 값이 들어가요.
+  - '`var count int`처럼 타입만 적고 선언하면 `0`이 들어가요. 다른 세 변수도 같은 모양으로 바꿔 보세요.'
+  - 시작 코드에서 각 변수의 `= 값` 부분을 지우면 돼요. `count`는 `0`, `ratio`는 `0`, `label`은 빈 문자열, `ready`는 `false`가 돼요.
+explanation: |
+  네 변수 모두 초기값을 지우고 `var 이름 타입` 형태로 선언해요.
+
+  - `var count int`: 제로 값 `0`
+  - `var ratio float64`: 제로 값 `0`
+  - `var label string`: 제로 값인 빈 문자열 `""`
+  - `var ready bool`: 제로 값 `false`
+
+  `fmt.Println(count, ratio, label, ready)`는 값 사이에 공백을 하나씩 넣어 `0 0  false`를 출력해요. `label` 자리가 비어 있어서 `0` 두 개 뒤 공백이 두 번 들어가요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

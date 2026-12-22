@@ -1,0 +1,58 @@
+id: go-basics.values.conversion.implement-itoa-year
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.convert.strconv, weight: 1 }
+tags: [strconv, itoa, write-program]
+estimatedSeconds: 180
+prompt: |
+  정수 `2026`을 문자열로 바꿔 `연도: 2026`을 출력하는 프로그램을 완성하세요.
+
+  `string(year)`는 숫자를 글자로 바꾸는 변환이 아니라 유니코드 코드 포인트를 문자로 바꾸는 변환이라서 `"2026"`이 되지 않아요. `strconv.Itoa`를 써서 정수를 십진 문자열로 바꾸세요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	year := 2026
+    	fmt.Println("연도: " + string(year))
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    )
+
+    func main() {
+    	year := 2026
+    	fmt.Println("연도: " + strconv.Itoa(year))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "연도: 2026"
+      description: '`연도: 2026`이 출력됨'
+    - id: uses-itoa
+      kind: source
+      description: '`strconv.Itoa`로 정수를 문자열로 바꿈'
+      require:
+        - { import: strconv }
+        - { call: strconv.Itoa }
+misconceptions: [go.mc.string-int-convert]
+hints:
+  - '`string(2026)`은 `"2026"`이 아니라 코드 포인트 2026에 해당하는 문자 하나를 만들어요.'
+  - 정수를 십진 문자열로 바꾸는 함수는 `strconv.Itoa`예요.
+  - '`"strconv"`를 import하고 `string(year)`를 `strconv.Itoa(year)`로 바꿔 보세요.'
+explanation: |
+  `year`를 문자열로 만들 때 `strconv.Itoa(year)`를 써요.
+
+  `string(정수)`는 정수를 숫자 문자열로 바꾸지 않고 유니코드 코드 포인트를 문자로 바꿔요. 그래서 `string(2026)`은 `"2026"`이 아니에요. `strconv.Itoa(year)`는 `"2026"`을 돌려주고, `"연도: "`와 이어 붙이면 `연도: 2026`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

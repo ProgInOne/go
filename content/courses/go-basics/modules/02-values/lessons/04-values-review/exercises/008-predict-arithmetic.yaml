@@ -1,0 +1,44 @@
+id: go-basics.values.values-review.predict-arithmetic
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.fmt.arithmetic, weight: 1 }
+tags: [operators, predict-output, assessment]
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	fmt.Println(23 / 5)
+    	fmt.Println(23 % 5)
+    	fmt.Println(3 + 4*2)
+    }
+  answerKind: output
+  misconceptionByAnswer:
+    "4.6\n3\n11": go.mc.int-division-fraction
+    "4\n3\n14": go.mc.precedence-left-to-right
+misconceptions: [go.mc.int-division-fraction, go.mc.precedence-left-to-right]
+hints:
+  - '`23 / 5`는 정수끼리의 나눗셈이라서 몫만 남아요.'
+  - '`23 % 5`는 나머지이고, `3 + 4*2`는 `*`를 먼저 계산해요.'
+  - '`23 / 5`는 `4`, `23 % 5`는 `3`, `3 + 4*2`는 `11`이에요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  4
+  3
+  11
+  ```
+
+  `23 / 5`는 정수끼리라서 몫 `4`, `23 % 5`는 나머지 `3`이에요. `3 + 4*2`는 `4*2`를 먼저 계산해 `3 + 8 = 11`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

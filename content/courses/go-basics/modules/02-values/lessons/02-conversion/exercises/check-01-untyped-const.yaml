@@ -1,0 +1,38 @@
+id: go-basics.values.conversion.check-untyped-const
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.convert.constants, weight: 1 }
+tags: [const, untyped-const]
+estimatedSeconds: 40
+prompt: '`const x = 5`로 만든 상수를 `var f float64 = x`처럼 `float64` 변수에 넣으면 어떻게 되나요?'
+spec:
+  options:
+    - id: a
+      text: 컴파일 오류가 난다.
+      misconception: go.mc.const-untyped-is-int
+      rationale: '`x`는 타입 없는 상수라서 `float64` 자리에 쓸 수 있어요.'
+    - id: b
+      text: '`f`에는 `5`가 들어가고 타입은 `float64`가 된다.'
+    - id: c
+      text: '`x`의 타입이 `float64`로 바뀐다.'
+      rationale: '상수 `x`는 타입이 없을 뿐이고, `float64` 변수 `f`에 맞춰질 뿐이에요.'
+    - id: d
+      text: '`f`에는 `0`이 들어간다.'
+      rationale: '`f`에는 `x`의 값 `5`가 들어가요.'
+  correct: b
+misconceptions: [go.mc.const-untyped-is-int]
+hints:
+  - '`const x = 5`에는 타입이 적혀 있나요?'
+  - 타입 없는 상수는 쓰이는 자리의 타입에 맞춰져요.
+  - '`var f float64 = x`에서 `x`는 `float64` 자리에 쓰였어요.'
+explanation: |
+  정답은 "`f`에는 `5`가 들어가고 타입은 `float64`가 된다"예요.
+
+  `const x = 5`는 타입 없는 상수라서 `var f float64 = x`처럼 `float64` 자리에 쓰면 `float64` 맥락으로 맞춰져요. 그래서 `f`에는 `5`가 들어가고 `f`의 타입은 `float64`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

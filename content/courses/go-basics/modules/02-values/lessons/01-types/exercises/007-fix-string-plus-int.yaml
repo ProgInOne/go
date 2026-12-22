@@ -1,0 +1,47 @@
+id: go-basics.values.types.fix-string-plus-int
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.types.basic-types, weight: 1 }
+tags: [types, string, compile-error]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 가격을 출력하려고 하지만 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '컴파일하면 `invalid operation: "가격: " + price (mismatched types string and int)` 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	price := 2500
+    	fmt.Println("가격: " + price)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	price := 2500
+    	fmt.Println("가격:", price)
+    }
+  checks:
+    - { id: builds, kind: compile }
+    - { id: output, kind: stdout, text: "가격: 2500", description: '`가격: 2500`이 출력됨' }
+  maxEditDistance: 6
+  bugMisconception: go.mc.string-plus-number
+misconceptions: [go.mc.string-plus-number]
+hints:
+  - 오류 메시지는 `string`과 `int`를 `+`로 더할 수 없다고 말해요.
+  - '`fmt.Println`에는 값을 여러 개 넘길 수 있고, 사이에 공백을 하나 넣어 출력해요.'
+  - '`fmt.Println("가격:", price)`처럼 `"가격:"`과 `price`를 쉼표로 나눠 넘겨 보세요.'
+explanation: |
+  `fmt.Println("가격: " + price)`를 `fmt.Println("가격:", price)`로 고치면 돼요.
+
+  Go는 `string`과 `int`를 `+`로 더할 수 없어서 컴파일 오류가 나요. `fmt.Println`에 값 두 개를 쉼표로 넘기면 사이에 공백을 하나 넣어 `가격: 2500`을 출력해요. 꼭 문자열로 이어 붙여야 한다면 `strconv.Itoa(price)`로 정수를 문자열로 바꿔요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

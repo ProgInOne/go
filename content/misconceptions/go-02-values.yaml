@@ -1,2 +1,190 @@
-# 자리 표시자
-[]
+# ── types ──
+
+- id: go.mc.string-plus-number
+  concept: go.types.basic-types
+  title: 문자열과 숫자를 +로 이어 붙일 수 있다고 생각함
+  statement: >-
+    `"가격: " + 2500`처럼 문자열과 정수를 +로 더하면 문자열이 된다고 생각한다.
+  reality: >-
+    Go는 string과 int를 +로 더할 수 없다. mismatched types string and int 컴파일 오류가
+    난다. 출력할 때는 `fmt.Println("가격:", 2500)`처럼 값을 나눠 넘기거나,
+    `strconv.Itoa`로 정수를 문자열로 바꿔야 한다.
+  remediation:
+    lessonSection: go-basics.values.types#pitfalls
+
+- id: go.mc.bool-arithmetic
+  concept: go.types.basic-types
+  title: bool을 숫자처럼 계산할 수 있다고 생각함
+  statement: >-
+    `true + 1`처럼 bool과 숫자를 더하거나 `true`를 1처럼 계산에 쓸 수 있다고 생각한다.
+  reality: >-
+    Go에서 bool은 참과 거짓만 담는 별도 자료형이라서 숫자와 계산할 수 없다.
+    mismatched types 컴파일 오류가 난다.
+  remediation:
+    lessonSection: go-basics.values.types#pitfalls
+
+- id: go.mc.zero-value-uninitialized
+  concept: go.types.zero-values
+  title: 초기값 없는 변수에는 값이 없거나 오류가 난다고 생각함
+  statement: >-
+    `var count int`처럼 초기값 없이 변수를 선언하면 값이 비어 있거나 컴파일 오류가
+    난다고 생각한다.
+  reality: >-
+    초기값 없이 선언한 변수에는 자료형마다 정해진 제로 값이 들어간다. int와 float64는 0,
+    string은 빈 문자열 "", bool은 false다.
+  remediation:
+    lessonSection: go-basics.values.types#pitfalls
+
+- id: go.mc.var-requires-type
+  concept: go.types.var-declaration
+  title: var로 선언할 때는 항상 타입을 적어야 한다고 생각함
+  statement: >-
+    `var`로 변수를 만들 때는 `var count int = 3`처럼 타입을 언제나 적어야 하고, 타입을
+    생략하면 오류가 난다고 생각한다.
+  reality: >-
+    초기값이 있으면 `var count = 3`처럼 타입을 생략할 수 있고, 초기값의 자료형으로 타입이
+    정해진다. 타입을 생략할 때는 초기값도 함께 적어야 한다.
+  remediation:
+    lessonSection: go-basics.values.types#pitfalls
+
+- id: go.mc.type-can-change
+  concept: go.types.var-declaration
+  title: 한번 정해진 변수의 타입이 바뀔 수 있다고 생각함
+  statement: >-
+    `var count = 3`으로 만든 변수에 나중에 `"세 개"`나 `3.5`를 넣으면 변수의 타입이 그
+    값에 맞게 바뀐다고 생각한다.
+  reality: >-
+    변수의 타입은 선언할 때 한 번 정해지고 바뀌지 않는다. int 변수에 string이나 float64
+    값을 넣으면 mismatched types 컴파일 오류가 난다.
+  remediation:
+    lessonSection: go-basics.values.types#pitfalls
+
+# ── conversion ──
+
+- id: go.mc.const-reassign
+  concept: go.convert.constants
+  title: const로 만든 상수의 값을 바꿀 수 있다고 생각함
+  statement: >-
+    `const rate = 0.1` 다음 줄에 `rate = 0.2`라고 쓰면 상수의 값이 바뀐다고 생각한다.
+  reality: >-
+    const로 만든 상수는 값을 바꿀 수 없다. 다시 대입하면 cannot assign to rate (declared
+    const) 컴파일 오류가 난다. 값이 바뀌어야 하면 var로 선언한다.
+  remediation:
+    lessonSection: go-basics.values.conversion#pitfalls
+
+- id: go.mc.const-untyped-is-int
+  concept: go.convert.constants
+  title: 타입 없는 상수는 int로 고정된다고 생각함
+  statement: >-
+    `const limit = 10`처럼 타입 없이 만든 상수는 int로 정해져서 `var ratio float64 = limit`처럼
+    float64 변수에 넣을 수 없다고 생각한다.
+  reality: >-
+    타입 없는 상수는 쓰이는 자리의 타입에 맞춰진다. `var ratio float64 = limit`은 문제없이
+    10.0이 들어간다. 반대로 `const max int = 10`처럼 타입을 적은 상수는 int로 고정된다.
+  remediation:
+    lessonSection: go-basics.values.conversion#pitfalls
+
+- id: go.mc.implicit-conversion
+  concept: go.convert.type-conversion
+  title: 다른 숫자 타입끼리 자동으로 변환된다고 생각함
+  statement: >-
+    int와 float64를 `total := count + price`처럼 함께 계산하면 Go가 자동으로 타입을 맞춰
+    준다고 생각한다.
+  reality: >-
+    Go는 서로 다른 타입끼리 자동으로 변환하지 않는다. int와 float64를 더하면 mismatched
+    types int and float64 컴파일 오류가 난다. `float64(count) + price`처럼 직접 변환한다.
+  remediation:
+    lessonSection: go-basics.values.conversion#pitfalls
+
+- id: go.mc.string-int-convert
+  concept: go.convert.type-conversion
+  title: string(65)가 "65"가 된다고 생각함
+  statement: >-
+    정수 65를 문자열로 바꿀 때 `string(65)`라고 쓰면 `"65"`가 된다고 생각한다.
+  reality: >-
+    string(정수)는 숫자를 십진 문자열로 바꾸는 것이 아니라 유니코드 코드 포인트를 문자로
+    바꾼다. `string(65)`는 `"A"`다. 정수를 `"65"`로 바꾸려면 `strconv.Itoa(65)`를 쓴다.
+  remediation:
+    lessonSection: go-basics.values.conversion#pitfalls
+
+- id: go.mc.atoi-ignore-error
+  concept: go.convert.strconv
+  title: Atoi의 오류를 무시해도 된다고 생각함
+  statement: >-
+    `strconv.Atoi`가 돌려주는 두 번째 값(error)은 신경 쓰지 않아도 되고, 숫자가 아닌
+    문자열을 넣어도 원하는 값이 나온다고 생각한다.
+  reality: >-
+    `strconv.Atoi("12x")`처럼 숫자가 아닌 문자열이면 정수는 0이고 error는 nil이 아니다.
+    두 번째 값을 확인하지 않으면 변환 실패를 놓친다. 실제 프로그램에서는 error를 확인해
+    처리해야 한다.
+  remediation:
+    lessonSection: go-basics.values.conversion#pitfalls
+
+# ── fmt ──
+
+- id: go.mc.int-division-fraction
+  concept: go.fmt.arithmetic
+  title: 정수끼리 나누면 소수까지 나온다고 생각함
+  statement: >-
+    `7 / 2`처럼 정수끼리 나누면 `3.5`가 나온다고 생각한다.
+  reality: >-
+    정수끼리 /는 몫만 남기고 소수 부분을 버린다. `7 / 2`는 3이다. 소수 결과가 필요하면
+    `float64(7) / 2`처럼 피연산자를 실수로 변환한다. 나머지는 %로 구한다.
+  remediation:
+    lessonSection: go-basics.values.fmt#pitfalls
+
+- id: go.mc.precedence-left-to-right
+  concept: go.fmt.arithmetic
+  title: 연산을 항상 왼쪽부터 계산한다고 생각함
+  statement: >-
+    `2 + 3 * 4`를 왼쪽부터 차례로 계산해 `20`이 된다고 생각한다.
+  reality: >-
+    Go는 *, /, %를 +, -보다 먼저 계산한다. `2 + 3 * 4`는 `2 + 12`라서 14다. 먼저 계산할
+    부분은 괄호로 묶는다.
+  remediation:
+    lessonSection: go-basics.values.fmt#pitfalls
+
+- id: go.mc.equality-single-equals
+  concept: go.fmt.comparison-logical
+  title: 비교할 때 =를 쓴다고 생각함
+  statement: >-
+    두 값이 같은지 비교할 때 `count = 4`처럼 `=`를 쓴다고 생각한다.
+  reality: >-
+    Go에서 `=`는 값을 대입하는 기호이고, 같은지 비교할 때는 `==`를 쓴다. 다른지 비교할
+    때는 `!=`를 쓴다.
+  remediation:
+    lessonSection: go-basics.values.fmt#pitfalls
+
+- id: go.mc.number-as-condition
+  concept: go.fmt.comparison-logical
+  title: 숫자를 그대로 조건으로 쓸 수 있다고 생각함
+  statement: >-
+    `count := 3` 같은 정수 변수를 `count && ok`처럼 논리 연산에 쓰거나 조건식 자리에
+    그대로 써서 0이 아니면 참으로 취급된다고 생각한다.
+  reality: >-
+    Go의 논리 연산자와 조건에는 bool 값만 쓸 수 있다. int를 논리 연산에 쓰면 mismatched
+    types 컴파일 오류가 난다. `count != 0`처럼 비교 결과를 bool로 만든다.
+  remediation:
+    lessonSection: go-basics.values.fmt#pitfalls
+
+- id: go.mc.println-format-verbs
+  concept: go.fmt.printing
+  title: Println도 서식 동사를 해석한다고 생각함
+  statement: >-
+    `fmt.Println("%d", 42)`라고 쓰면 `42`가 출력된다고 생각한다.
+  reality: >-
+    `fmt.Println`은 서식 동사를 해석하지 않는다. `%d 42`처럼 값을 그대로 출력한다. 서식
+    동사를 쓰려면 `fmt.Printf`나 `fmt.Sprintf`를 쓴다.
+  remediation:
+    lessonSection: go-basics.values.fmt#pitfalls
+
+- id: go.mc.sprintf-prints
+  concept: go.fmt.printing
+  title: Sprintf가 화면에 출력한다고 생각함
+  statement: >-
+    `fmt.Sprintf("%d", 7)`을 쓰면 화면에 `7`이 바로 출력된다고 생각한다.
+  reality: >-
+    `fmt.Sprintf`는 출력하지 않고 서식에 맞춘 문자열을 돌려준다. 화면에 보려면 그 결과를
+    변수에 담아 `fmt.Println` 등으로 출력해야 한다. Printf는 화면에 바로 출력한다.
+  remediation:
+    lessonSection: go-basics.values.fmt#pitfalls

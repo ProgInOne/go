@@ -1,0 +1,174 @@
+<Section kind="objectives">
+- `const`로 상수를 선언하고 타입 없는 상수와 타입 있는 상수의 차이를 설명할 수 있어요.
+- `int()`, `float64()`, `string()`처럼 명시적으로 형 변환할 수 있어요.
+- `strconv.Atoi`, `strconv.Itoa`, `strconv.ParseFloat`으로 문자열과 숫자를 바꾸고 오류를 확인할 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.types.var-declaration">var 선언과 타입 추론</ConceptLink>
+- <ConceptLink to="go.types.basic-types">기본 자료형 (int, float64, string, bool)</ConceptLink>
+</Section>
+
+<Section kind="intro">
+값이 계산 중에 바뀌지 않고 늘 같아야 할 때는 **상수**로 선언해요. 또 정수와 실수처럼 자료형이 다른 값을 함께 쓰려면 Go에 다른 타입끼리 자동으로 바뀌지 않는다는 규칙을 알아야 해요. 이 단원에서는 `const`, 명시적 형 변환, 문자열과 숫자를 바꾸는 `strconv` 패키지를 배워요.
+</Section>
+
+<Section kind="principle">
+### const 상수
+
+<ConceptLink to="go.convert.constants">상수와 타입 있는 상수</ConceptLink>는 `const`로 선언해요.
+
+```go
+const rate = 0.1
+const maxUsers int = 100
+```
+
+`const`로 만든 상수는 값을 바꿀 수 없어요. `rate = 0.2`처럼 다시 대입하면 `cannot assign to rate (declared const)` 컴파일 오류가 나요.
+
+상수에는 타입을 적지 않을 수도 있고 적을 수도 있어요.
+
+- 타입 없는 상수 `const limit = 10`은 쓰이는 자리의 타입에 맞춰져요. `var ratio float64 = limit`도 되고 `var count int = limit`도 돼요.
+- 타입 있는 상수 `const max int = 10`은 `int`로 고정돼요. `var ratio float64 = max`처럼 그대로 넣으면 컴파일 오류가 나고, `float64(max)`로 변환해야 해요.
+
+### 명시적 형 변환
+
+<ConceptLink to="go.convert.type-conversion">명시적 형 변환</ConceptLink>은 `T(값)` 형태로 다른 타입의 값을 만드는 문법이에요.
+
+```go
+var count int = 5
+var total float64 = float64(count) + 2.5
+var back int = int(total) // 7.5를 int로 바꾸면 소수 부분을 버려 7
+```
+
+Go는 서로 다른 타입끼리 자동으로 변환하지 않아요. `count + 2.5`처럼 `int`와 `float64`를 함께 계산하면 `mismatched types` 컴파일 오류가 나요. `int(7.5)`처럼 정수로 바꾸면 소수 부분을 버리고(양수에서는 내림), `string(65)`처럼 정수를 문자열로 바꾸면 숫자가 아니라 유니코드 문자 `"A"`가 돼요.
+
+### strconv로 문자열과 숫자 바꾸기
+
+문자열 `"42"`를 숫자로, 숫자 `42`를 문자열로 바꿀 때는 <ConceptLink to="go.convert.strconv">strconv 패키지</ConceptLink>를 써요.
+
+```go
+number, err := strconv.Atoi("42") // 문자열 → int, err는 오류 값
+text := strconv.Itoa(42)          // int → 문자열 "42"
+ratio, parseErr := strconv.ParseFloat("3.14", 64) // 문자열 → float64
+```
+
+`Atoi`와 `ParseFloat`은 변환 결과와 함께 `error` 값을 돌려줘요. 변환에 성공하면 `err`는 `nil`이고, `"12x"`처럼 숫자가 아닌 문자열이면 정수는 `0`, `err`는 `nil`이 아니에요. `string(65)`와 달리 `strconv.Itoa(65)`는 숫자 `65`를 글자 `"65"`로 바꿔요.
+</Section>
+
+<Section kind="examples">
+아래 프로그램을 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="untyped-const" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	const base = 10
+	const limit int = 10
+	var price float64 = base
+	fmt.Println(price, limit)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="explicit-conversion" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var count int = 5
+	var total float64 = float64(count) + 2.5
+	fmt.Println(total)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="strconv-basics" lang="go" predict>
+
+```go
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	text := "42"
+	number, err := strconv.Atoi(text)
+	fmt.Println(number, err)
+	fmt.Println(strconv.Itoa(number + 8))
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+1. 첫 번째 예제에서 `base`는 타입 없는 상수라서 `var price float64 = base`에 넣을 때 `float64` 맥락으로 맞춰져요. `limit`은 `int`로 타입을 적은 상수예요. 둘 다 `10`으로 출력돼요.
+1. 두 번째 예제에서 `count`는 `int`이고 `2.5`는 `float64`예요. `float64(count)`로 `count`를 `float64`로 바꾼 뒤 더해서 `total`은 `7.5`가 돼요.
+1. 세 번째 예제에서 `strconv.Atoi("42")`는 정수 `42`와 오류 값 `nil`을 돌려줘요. `fmt.Println(number, err)`는 `42 <nil>`을 출력해요.
+1. `number + 8`은 `50`이고, `strconv.Itoa(50)`은 `"50"`을 돌려줘요. 그래서 둘째 줄에는 `50`이 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.const-reassign">
+<Wrong>`const rate = 0.1` 다음 줄에 `rate = 0.2`라고 쓰면 `rate`가 `0.2`로 바뀐다.</Wrong>
+<Actual>`const`로 만든 상수는 값을 바꿀 수 없어요. `cannot assign to rate (declared const)` 컴파일 오류가 나요.</Actual>
+<Right>값이 바뀌어야 하는 값은 `var rate = 0.1`처럼 `var`로 선언하고 `=`로 값을 바꿔요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.const-untyped-is-int">
+<Wrong>`const limit = 10`은 타입 없이 만들었어도 `int`로 고정되어 `var ratio float64 = limit`에 넣을 수 없다.</Wrong>
+<Actual>타입 없는 상수는 쓰이는 자리의 타입에 맞춰져요. `var ratio float64 = limit`에서 `limit`은 `float64` 맥락으로 쓰여 `10`이 문제없이 들어가요.</Actual>
+<Right>타입 없는 상수는 여러 숫자 타입 자리에 쓸 수 있고, 타입을 적은 상수 `const max int = 10`만 `int`로 고정돼요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.implicit-conversion">
+<Wrong>`count := 3; price := 2.5; total := count + price`처럼 `int`와 `float64`를 더하면 Go가 자동으로 `float64`로 바꿔 계산한다.</Wrong>
+<Actual>Go는 서로 다른 타입끼리 자동으로 변환하지 않아요. `mismatched types int and float64` 컴파일 오류가 나요.</Actual>
+<Right>`float64(count) + price`처럼 계산하기 전에 직접 형 변환을 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.string-int-convert">
+<Wrong>`string(65)`는 정수 `65`를 문자열 `"65"`로 바꾼다.</Wrong>
+<Actual>`string(정수)`는 유니코드 코드 포인트를 문자로 바꿔요. `string(65)`는 `"A"`가 돼요.</Actual>
+<Right>정수를 십진 문자열로 바꾸려면 `strconv.Itoa(65)`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.atoi-ignore-error">
+<Wrong>`strconv.Atoi`의 두 번째 값(error)은 신경 쓰지 않아도 되고, 숫자가 아닌 문자열을 넣어도 원하는 값이 나온다.</Wrong>
+<Actual>`strconv.Atoi("12x")`처럼 숫자가 아닌 문자열이면 정수는 `0`이고 `error`는 `nil`이 아니에요. 오류 값을 확인하지 않으면 변환 실패를 놓쳐요.</Actual>
+<Right>`number, err := strconv.Atoi(text)`로 받아서 `err`가 `nil`인지 확인해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+프로그램이 설정 파일이나 입력에서 받은 문자열을 숫자로 바꿀 때는 `strconv.Atoi`나 `strconv.ParseFloat`을 자주 써요. 변환 결과와 함께 돌아오는 `error`를 확인하지 않으면 잘못된 입력이 조용히 `0`으로 바뀌어 버려요. 계산할 때 `mismatched types` 오류가 나면 어느 값을 어떤 타입으로 변환해야 하는지 먼저 찾아보세요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.values.conversion.check-untyped-const" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `const` 상수, 명시적 형 변환, `strconv` 사용을 확인해요.
+</Section>
+
+<Section kind="summary">
+- `const`로 만든 상수는 값을 바꿀 수 없고, 타입 없는 상수는 쓰이는 자리의 타입에 맞춰져요.
+- 서로 다른 타입끼리는 자동으로 바뀌지 않아서 `int(x)`, `float64(x)`처럼 직접 변환해요.
+- 문자열과 숫자 변환에는 `strconv.Atoi`, `strconv.Itoa`, `strconv.ParseFloat`을 쓰고 오류 값을 확인해요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 산술·비교·논리 연산자와 <ConceptLink to="go.fmt.printing">fmt 출력과 서식 동사</ConceptLink>를 배워요.
+</Section>

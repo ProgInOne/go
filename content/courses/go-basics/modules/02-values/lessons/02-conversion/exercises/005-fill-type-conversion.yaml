@@ -1,0 +1,37 @@
+id: go-basics.values.conversion.fill-type-conversion
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.convert.type-conversion, weight: 1 }
+tags: [type-conversion, fill-blank]
+estimatedSeconds: 60
+prompt: 빈칸을 채워 `count`를 `float64`로 바꿔 `ratio`에 넣고, `ratio`를 `int`로 바꿔 `back`에 넣으세요.
+spec:
+  mode: text
+  template: |
+    var count int = 4
+    var ratio float64 = {{blank:convert}}
+    var back int = {{blank:back-type}}(ratio)
+    fmt.Println(ratio, back)
+  blanks:
+    - id: convert
+      accept: ['float64(count)']
+      width: 16
+      misconceptionMap: { 'count': go.mc.implicit-conversion }
+    - id: back-type
+      accept: [int]
+      width: 4
+misconceptions: [go.mc.implicit-conversion]
+hints:
+  - '`int` 값을 `float64`로 바꾸는 문법은 `T(값)` 형태예요.'
+  - 첫 빈칸에는 `float64(count)`를 쓰고, 둘째 빈칸에는 타입 이름 `int`만 쓰면 돼요.
+  - '`int`와 `float64`는 자동으로 바뀌지 않아서 한쪽을 직접 변환해야 해요.'
+explanation: |
+  첫째 빈칸은 `float64(count)`, 둘째 빈칸은 `int`예요.
+
+  `float64(count)`는 `int` 변수 `count`의 값을 `float64`로 바꿔요. `int(ratio)`는 `float64` 값을 `int`로 바꿔요. `var ratio float64 = count`처럼 변환 없이 쓰면 `mismatched types` 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
