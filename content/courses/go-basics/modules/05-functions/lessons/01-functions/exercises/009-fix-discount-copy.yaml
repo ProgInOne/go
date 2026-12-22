@@ -1,0 +1,66 @@
+id: go-basics.functions.functions.fix-discount-copy
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.func.call-by-value, weight: 1 }
+tags: [func, call-by-value, fix-bug, apply]
+estimatedSeconds: 240
+prompt: |
+  아래 함수 `finalPrice(500, 50)`은 `500`에서 `100`을 뺀 뒤 `50`을 다시 빼서 `350`을 반환해야 하는데, `450`이 나와요. 버그를 고치세요.
+spec:
+  entry: finalPrice
+  bugDescription: '`finalPrice(500, 50)`이 `350`이어야 하는데 `450`이 나와요.'
+  buggy: |
+    package main
+
+    func applyDiscount(price int) {
+    	price = price - 100
+    }
+
+    func finalPrice(price, coupon int) int {
+    	applyDiscount(price)
+    	return price - coupon
+    }
+  solution: |
+    package main
+
+    func applyDiscount(price int) int {
+    	return price - 100
+    }
+
+    func finalPrice(price, coupon int) int {
+    	price = applyDiscount(price)
+    	return price - coupon
+    }
+  checks:
+    - { id: sample, kind: call, args: ['500', '50'], want: ['350'] }
+    - { id: no-coupon, kind: call, args: ['200', '0'], want: ['100'] }
+    - { id: zero-floor, kind: call, args: ['100', '20'], want: ['-20'] }
+    - { id: large, kind: call, args: ['1000', '0'], want: ['900'], hidden: true }
+    - { id: small, kind: call, args: ['150', '30'], want: ['20'], hidden: true }
+  bugMisconception: go.mc.func-arg-shares-variable
+misconceptions: [go.mc.func-arg-shares-variable]
+hints:
+  - '`applyDiscount` 안에서 바꾼 `price` 값이 `finalPrice`로 돌아오나요?'
+  - Go는 매개변수를 복사해서 넘기므로, 함수가 바꾼 값을 돌려주려면 반환값이 필요해요.
+  - '`applyDiscount`가 `price - 100`을 반환하게 하고, `finalPrice`에서 `price = applyDiscount(price)`로 결과를 받으세요.'
+explanation: |
+  `applyDiscount`가 할인한 값을 반환하게 하고, `finalPrice`에서 그 반환값을 받아야 해요.
+
+  ```go
+  func applyDiscount(price int) int {
+  	return price - 100
+  }
+
+  func finalPrice(price, coupon int) int {
+  	price = applyDiscount(price)
+  	return price - coupon
+  }
+  ```
+
+  원래 `applyDiscount`는 반환값이 없고 매개변수 `price`만 `400`으로 바꿨어요. Go는 인수 값을 복사해서 넘기므로 `finalPrice`의 `price`는 그대로 `500`이었고, `500 - 50`인 `450`이 반환됐어요. 반환값을 돌려받아 `price`에 다시 담으면 `400 - 50`인 `350`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

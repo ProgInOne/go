@@ -1,0 +1,48 @@
+id: go-basics.functions.results.check-01-blank-identifier
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.func.blank-identifier, weight: 1 }
+tags: [func, blank-identifier]
+estimatedSeconds: 45
+prompt: |
+  아래 프로그램이 출력하는 내용은 무엇인가요?
+
+  ```go
+  func pair() (int, string) {
+  	return 7, "go"
+  }
+
+  func main() {
+  	n, _ := pair()
+  	fmt.Println(n)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`7`'
+    - id: b
+      text: '`7 go`'
+      rationale: 두 번째 값은 `_`에 받아 버렸어요. 출력하지 않아요.
+    - id: c
+      text: '컴파일 오류가 난다: `_`는 변수 이름으로 쓸 수 없다.'
+      rationale: '`_`는 값을 버리는 빈 식별자라서 받는 자리에 쓸 수 있어요.'
+    - id: d
+      text: '`go`'
+      rationale: '`n`은 두 번째 값이 아니라 첫 번째 값 `7`을 받아요.'
+  correct: a
+hints:
+  - '`pair`가 반환하는 두 값은 무엇인가요?'
+  - '`n`은 첫 번째 값, `_`는 두 번째 값을 받아요.'
+  - '`_`로 받은 값은 버려지고 출력되지 않아요.'
+explanation: |
+  정답은 `7`이에요.
+
+  `pair()`는 `7`과 `"go"`를 반환해요. `n`은 첫 번째 값 `7`을 받고, 두 번째 값은 `_`로 받아 버려요. 그래서 `fmt.Println(n)`은 `7`만 출력해요. `_`는 빈 식별자라서 받는 자리에 쓸 수 있지만, 받은 값을 나중에 읽을 수는 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

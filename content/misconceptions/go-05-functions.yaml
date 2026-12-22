@@ -1,2 +1,226 @@
-# 자리 표시자
-[]
+# Go 오개념
+# 모듈 5. 함수: functions, results, closures
+
+# ── functions ──
+
+- id: go.mc.void-return-type
+  concept: go.func.declaration
+  title: 반환값이 없는 함수에도 반환 타입이 필요하다고 생각함
+  statement: >-
+    `func greet() { ... }`처럼 반환값이 없는 함수를 만들려면 반환 타입 자리에 `void` 같은
+    타입을 적어야 한다고 생각한다.
+  reality: >-
+    Go에서는 반환값이 없으면 반환 타입을 아예 적지 않는다. `func greet() void`처럼 적으면
+    `undefined: void` 컴파일 오류가 난다. `return`도 값을 쓰지 않고 함수를 끝내면 된다.
+  remediation:
+    lessonSection: go-basics.functions.functions#pitfalls
+
+- id: go.mc.missing-return
+  concept: go.func.declaration
+  title: return이 없는 경로는 제로 값을 돌려준다고 생각함
+  statement: >-
+    반환 타입이 있는 함수에서 `if` 안에만 `return`을 쓰고 함수 끝에 `return`을 빠뜨려도,
+    그 경로에서는 제로 값이 반환된다고 생각한다.
+  reality: >-
+    Go 컴파일러는 반환 타입이 있는 함수의 모든 경로가 값을 돌려주는지 검사한다. `return`이
+    없는 경로가 있으면 `missing return` 컴파일 오류가 나고 실행되지 않는다.
+  remediation:
+    lessonSection: go-basics.functions.functions#pitfalls
+
+- id: go.mc.func-name-without-call
+  concept: go.func.call
+  title: 함수 이름만 적으면 함수가 실행된다고 생각함
+  statement: '`main` 안에 `greet`라고 한 줄만 적으면 `greet` 함수가 호출되어 실행된다고 생각한다.'
+  reality: >-
+    Go에서 함수를 실행하려면 `greet()`처럼 괄호를 붙여 불러야 한다. 함수 이름만 문장으로
+    쓰면 `greet (value of type func()) is not used` 같은 컴파일 오류가 난다.
+  remediation:
+    lessonSection: go-basics.functions.functions#pitfalls
+
+- id: go.mc.arg-order-flexible
+  concept: go.func.call
+  title: 인수 순서를 바꿔 넘겨도 매개변수 이름에 맞춰 들어간다고 생각함
+  statement: >-
+    `func intro(name string, age int)` 함수를 부를 때 `intro(3, "고퍼")`처럼 순서를 바꿔
+    넘겨도 매개변수 이름을 보고 알아서 맞춰진다고 생각한다.
+  reality: >-
+    함수 호출의 인수는 매개변수 자리 순서대로 전달된다. 순서를 바꾸면 타입도 자리와 맞지
+    않아 `cannot use 3 ... as string value` 같은 컴파일 오류가 난다. 같은 타입이면 순서를
+    바꿔도 컴파일은 되지만 값이 뒤바뀐 채 들어간다.
+  remediation:
+    lessonSection: go-basics.functions.functions#pitfalls
+
+- id: go.mc.func-arg-shares-variable
+  concept: go.func.call-by-value
+  title: 함수 안에서 매개변수를 바꾸면 호출한 변수도 바뀐다고 생각함
+  statement: >-
+    `func boost(score int) { score = score + 30 }`처럼 함수 안에서 매개변수에 새 값을 넣으면,
+    호출한 쪽의 `score` 변수도 함께 바뀐다고 생각한다.
+  reality: >-
+    Go는 인수 값을 매개변수에 복사해서 넘긴다. 함수 안의 `score`는 복사본이라서 바꿔도
+    호출한 쪽 변수는 그대로다. 바뀐 값을 돌려받으려면 함수가 값을 반환하고 호출한 쪽에서 그
+    결과를 받아야 한다.
+  remediation:
+    lessonSection: go-basics.functions.functions#pitfalls
+
+- id: go.mc.param-persists-between-calls
+  concept: go.func.call-by-value
+  title: 함수 안에서 바꾼 매개변수 값이 다음 호출에도 남는다고 생각함
+  statement: >-
+    한 번 호출한 함수 안에서 매개변수에 새 값을 넣으면, 그 함수를 다시 부를 때도 그 값에서
+    시작한다고 생각한다.
+  reality: >-
+    매개변수는 함수를 부를 때마다 새로 만들어지고 넘긴 인수 값으로 초기화된다. 함수 호출이
+    끝나면 사라지므로 안에서 바꾼 값은 다음 호출에 남지 않는다.
+  remediation:
+    lessonSection: go-basics.functions.functions#pitfalls
+
+# ── results ──
+
+- id: go.mc.single-return-only
+  concept: go.func.multiple-returns
+  title: 함수는 반환값을 하나만 돌려줄 수 있다고 생각함
+  statement: >-
+    `func f() (int, int)`처럼 반환 타입을 두 개 쓰면 문법 오류라고 생각하고, Go 함수는 값을
+    하나만 반환한다고 생각한다.
+  reality: >-
+    Go 함수는 괄호 안에 반환 타입을 쉼표로 나열해 여러 값을 반환할 수 있다.
+    `func divmod(a, b int) (int, int)`처럼 쓰고 `return a / b, a % b`로 두 값을 돌려준다.
+  remediation:
+    lessonSection: go-basics.functions.results#pitfalls
+
+- id: go.mc.multi-return-returns-slice
+  concept: go.func.multiple-returns
+  title: 여러 반환값은 슬라이스 하나로 묶여 돌아온다고 생각함
+  statement: >-
+    여러 값을 반환하는 함수는 그 값들이 슬라이스 하나에 담겨 돌아오므로 `results := f()`처럼
+    변수 하나로 받을 수 있다고 생각한다.
+  reality: >-
+    여러 반환값은 각 값이 따로 돌아온다. 호출한 쪽에서 `q, r := divmod(7, 2)`처럼 반환값
+    수만큼 변수를 써서 받는다. 변수 하나로 받으면 `assignment mismatch` 컴파일 오류가 난다.
+  remediation:
+    lessonSection: go-basics.functions.results#pitfalls
+
+- id: go.mc.blank-identifier-usable
+  concept: go.func.blank-identifier
+  title: _ 로 받은 값도 나중에 읽을 수 있다고 생각함
+  statement: '`_, err := f()`에서 `_`로 받은 첫 번째 값도 나중에 변수 이름처럼 읽을 수 있다고 생각한다.'
+  reality: >-
+    `_`는 빈 식별자라서 값을 버리는 자리다. `_`를 식에서 읽으려 하면 `cannot use _ as value`
+    컴파일 오류가 난다. 값이 필요하면 `_` 대신 이름 있는 변수로 받아야 한다.
+  remediation:
+    lessonSection: go-basics.functions.results#pitfalls
+
+- id: go.mc.unused-return-auto-dropped
+  concept: go.func.blank-identifier
+  title: 받지 않은 반환값은 자동으로 버려진다고 생각함
+  statement: >-
+    값을 두 개 돌려주는 함수를 `q := divmod(7, 2)`처럼 변수 하나로 받으면 나머지 값은 자동으로
+    버려진다고 생각한다.
+  reality: >-
+    Go에서는 받는 변수 수가 반환값 수와 같아야 한다. `q := divmod(7, 2)`는 `assignment
+    mismatch: 1 variable but divmod returns 2 values` 컴파일 오류가 난다. 버릴 값은
+    `q, _ := divmod(7, 2)`처럼 `_`로 명시적으로 받는다.
+  remediation:
+    lessonSection: go-basics.functions.results#pitfalls
+
+- id: go.mc.named-result-no-return
+  concept: go.func.named-variadic
+  title: 이름 있는 결과를 쓰면 return 없이도 반환된다고 생각함
+  statement: >-
+    `func total(nums ...int) (sum int)`처럼 이름 있는 결과를 선언하면 함수 끝에 `return`을 쓰지
+    않아도 `sum`이 반환된다고 생각한다.
+  reality: >-
+    이름 있는 결과를 써도 `return` 문은 필요하다. 함수 끝에 `return`이 없으면 `missing return`
+    컴파일 오류가 난다. 값을 적지 않은 `return`을 쓰면 그 순간 이름 있는 결과 변수의 값이
+    반환된다.
+  remediation:
+    lessonSection: go-basics.functions.results#pitfalls
+
+- id: go.mc.variadic-needs-slice
+  concept: go.func.named-variadic
+  title: 가변 인자에 값을 나열해 넘길 수 없다고 생각함
+  statement: >-
+    `func sum(nums ...int)` 함수를 부를 때는 슬라이스를 만들어 `sum(nums...)`처럼 펼쳐 넘겨야
+    하고, `sum(1, 2, 3)`처럼 값을 나열해 넘길 수는 없다고 생각한다.
+  reality: >-
+    `...int` 가변 인자 매개변수에는 `sum(1, 2, 3)`처럼 값을 쉼표로 나열해 바로 넘길 수 있다.
+    넘긴 값들은 함수 안에서 `nums`라는 슬라이스로 묶여 들어온다. 이미 만든 슬라이스를 펼쳐
+    넘길 때만 `nums...`를 쓴다.
+  remediation:
+    lessonSection: go-basics.functions.results#pitfalls
+
+# ── closures ──
+
+- id: go.mc.closure-copies-value
+  concept: go.func.closures
+  title: 클로저가 바깥 변수의 값을 복사해 간다고 생각함
+  statement: >-
+    `x := 1; f := func() int { return x }; x = 10`에서 `f`는 `x`를 만들 때의 값 `1`을 복사해
+    가져가므로 `f()`가 `1`을 돌려준다고 생각한다.
+  reality: >-
+    클로저는 바깥 변수를 복사하지 않고 그 변수를 붙잡는다. `f()`를 부를 때 그 순간의 `x` 값을
+    읽으므로 `x`를 `10`으로 바꾼 뒤 부르면 `10`을 돌려준다.
+  remediation:
+    lessonSection: go-basics.functions.closures#pitfalls
+
+- id: go.mc.closure-separate-variables
+  concept: go.func.closures
+  title: 한 함수에서 만든 클로저들이 변수를 따로 가진다고 생각함
+  statement: >-
+    한 번의 함수 호출 안에서 만든 두 클로저는 각자 별도의 변수를 붙잡아서, 한 클로저에서 바꾼
+    값을 다른 클로저가 보지 못한다고 생각한다.
+  reality: >-
+    같은 함수 호출 안에서 만든 클로저들은 같은 변수를 공유한다. 한 클로저가 바꾼 값을 다른
+    클로저도 본다. 함수를 다시 호출하면 그때마다 새 변수가 만들어져 새 클로저들이 그 새 변수를
+    공유한다.
+  remediation:
+    lessonSection: go-basics.functions.closures#pitfalls
+
+- id: go.mc.defer-runs-immediately
+  concept: go.func.defer-order
+  title: defer를 붙인 호출이 그 자리에서 실행된다고 생각함
+  statement: '`defer fmt.Println("정리")`를 쓰면 그 줄에 도달했을 때 바로 `정리`가 출력된다고 생각한다.'
+  reality: >-
+    `defer`를 붙인 호출은 지금 실행되지 않고, 그 `defer`를 감싼 함수가 반환되기 직전까지
+    미뤄진다. 그래서 함수의 나머지 문장을 모두 실행한 뒤에 실행된다.
+  remediation:
+    lessonSection: go-basics.functions.closures#pitfalls
+
+- id: go.mc.defer-args-evaluated-at-exit
+  concept: go.func.defer-order
+  title: defer에 넘긴 인수가 함수가 끝날 때의 값으로 계산된다고 생각함
+  statement: >-
+    `x := 1; defer fmt.Println(x); x = 10`처럼 쓴 뒤 함수가 끝날 때 `10`이 출력된다고
+    생각한다.
+  reality: >-
+    `defer`에 넘긴 인수는 `defer` 문을 만나는 순간의 값으로 이미 계산돼 저장된다. 그래서 `x`가
+    `1`일 때 `x`를 넘겼으면 나중에 `x`를 `10`으로 바꿔도 `1`이 출력된다. 나중 값을 쓰려면
+    클로저로 감싸야 한다.
+  remediation:
+    lessonSection: go-basics.functions.closures#pitfalls
+
+- id: go.mc.defer-fifo
+  concept: go.func.defer-cleanup
+  title: defer 여러 개가 적은 순서대로 실행된다고 생각함
+  statement: >-
+    `defer fmt.Println("첫째")` 다음 줄에 `defer fmt.Println("둘째")`를 쓰면 함수가 끝날 때
+    `첫째` 다음 `둘째`가 출력된다고 생각한다.
+  reality: >-
+    여러 `defer`는 스택처럼 나중에 등록한 것부터 역순(LIFO)으로 실행된다. 나중에 적은 `defer`가
+    먼저 실행되고, 먼저 적은 `defer`가 마지막에 실행된다.
+  remediation:
+    lessonSection: go-basics.functions.closures#pitfalls
+
+- id: go.mc.defer-skipped-on-return
+  concept: go.func.defer-cleanup
+  title: return으로 일찍 빠져나가면 defer가 실행되지 않는다고 생각함
+  statement: >-
+    `defer`를 등록한 뒤 함수 중간에 `return`으로 먼저 빠져나가면 그 `defer`는 실행되지
+    않는다고 생각한다.
+  reality: >-
+    `defer`는 함수가 어떤 경로로 끝나든, 즉 마지막 줄에 도달하든 `return`으로 중간에
+    빠져나가든 함수가 반환되기 직전에 실행된다. 그래서 정리 코드를 `defer`에 두면 이른 반환
+    경로에서도 실행된다.
+  remediation:
+    lessonSection: go-basics.functions.closures#pitfalls

@@ -1,0 +1,78 @@
+id: go-basics.functions.closures.implement-closure-counter
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.func.closures, weight: 1 }
+tags: [func, closure, implement]
+estimatedSeconds: 180
+prompt: |
+  `makeAdder(base int) func(int) int` 함수와 `main`을 완성하세요. `makeAdder`는 `base`를 붙잡은 익명 함수를 반환하고, 그 함수는 받은 수에 `base`를 더한 값을 반환해요.
+
+  `main`에서는 `add10 := makeAdder(10)`으로 만든 함수를 `5`, `8`에 차례로 불러 출력하고, `add3 := makeAdder(3)`으로 만든 함수를 `4`에 불러 출력하세요. 출력은 세 줄 `15`, `18`, `7`이에요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func makeAdder(base int) func(int) int {
+    	return func(n int) int {
+    		return 0
+    	}
+    }
+
+    func main() {
+    	add10 := makeAdder(10)
+    	fmt.Println(add10(5))
+    	fmt.Println(add10(8))
+    	add3 := makeAdder(3)
+    	fmt.Println(add3(4))
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func makeAdder(base int) func(int) int {
+    	return func(n int) int {
+    		return base + n
+    	}
+    }
+
+    func main() {
+    	add10 := makeAdder(10)
+    	fmt.Println(add10(5))
+    	fmt.Println(add10(8))
+    	add3 := makeAdder(3)
+    	fmt.Println(add3(4))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "15\n18\n7"
+      description: '`15`, `18`, `7` 세 줄이 출력됨'
+    - id: closure
+      kind: source
+      description: '`makeAdder`가 익명 함수를 반환하고 `base`에 받은 값을 더함'
+      require: [{ funcDecl: makeAdder }, { binaryOp: '+' }, { call: fmt.Println }]
+hints:
+  - '`makeAdder`는 `func(int) int` 함수를 반환해야 해요.'
+  - 반환하는 익명 함수 안에서 바깥 매개변수 `base`를 쓸 수 있어요.
+  - '`return func(n int) int { return base + n }`처럼 `base`와 `n`을 더해 반환하세요.'
+explanation: |
+  반환하는 익명 함수 안에서 `base`를 붙잡아 `base + n`을 반환하면 돼요.
+
+  ```go
+  func makeAdder(base int) func(int) int {
+  	return func(n int) int {
+  		return base + n
+  	}
+  }
+  ```
+
+  `makeAdder(10)`은 `base`가 `10`인 익명 함수를 돌려줘요. 그 함수를 `5`와 `8`에 부르면 `10 + 5 = 15`, `10 + 8 = 18`이 돼요. `makeAdder(3)`으로 만든 함수는 `base`가 `3`이라 `3 + 4 = 7`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

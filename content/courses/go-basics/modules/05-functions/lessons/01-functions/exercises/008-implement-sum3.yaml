@@ -1,0 +1,46 @@
+id: go-basics.functions.functions.implement-sum3
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.func.call, weight: 1 }
+  - { id: go.func.declaration, weight: 0.5 }
+tags: [func, params, implement]
+estimatedSeconds: 180
+prompt: |
+  `Sum3(a, b, c int) int` 함수를 완성하세요. 세 정수의 합을 반환하고, 매개변수는 `a, b, c int`처럼 한 번에 묶어 선언하세요.
+spec:
+  entry: Sum3
+  starter: |
+    package main
+
+    func Sum3(a, b, c int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func Sum3(a, b, c int) int {
+    	return a + b + c
+    }
+  checks:
+    - { id: small, kind: call, args: ['1', '2', '3'], want: ['6'] }
+    - { id: zeros, kind: call, args: ['0', '0', '0'], want: ['0'] }
+    - { id: negatives, kind: call, args: ['-1', '2', '-3'], want: ['-2'] }
+    - { id: big, kind: call, args: ['10', '20', '30'], want: ['60'], hidden: true }
+    - id: adds
+      kind: source
+      description: '`+`로 세 값을 더해 반환함'
+      require: [{ binaryOp: '+' }]
+hints:
+  - '`Sum3`는 매개변수 `a`, `b`, `c`를 모두 받아요.'
+  - '`return` 뒤에서 세 값을 더하세요.'
+  - '`return a + b + c`를 반환해요.'
+explanation: |
+  `return a + b + c`를 반환하면 돼요.
+
+  `Sum3(a, b, c int)`는 같은 타입 매개변수 세 개를 묶어 선언한 함수예요. 호출할 때 넘긴 인수가 자리 순서대로 `a`, `b`, `c`에 들어가고, `a + b + c`를 계산해 반환해요. `Sum3(1, 2, 3)`은 `6`, 음수가 섞인 `Sum3(-1, 2, -3)`은 `-2`를 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

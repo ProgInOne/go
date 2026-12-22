@@ -1,0 +1,38 @@
+id: go-basics.functions.functions.mcq-void-return
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.func.declaration, weight: 1 }
+tags: [func, declaration, return]
+estimatedSeconds: 45
+prompt: |
+  반환값 없이 인사만 출력하는 `greet` 함수를 선언하려고 해요. 올바른 선언은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`func greet() { fmt.Println("안녕") }`'
+    - id: b
+      text: '`func greet() void { fmt.Println("안녕") }`'
+      misconception: go.mc.void-return-type
+      rationale: 'Go에는 `void` 타입이 없어요. 반환값이 없으면 반환 타입을 생략해요.'
+    - id: c
+      text: '`func greet() { return "안녕" }`'
+      rationale: 반환 타입 없이 `return`에 값을 쓰면 컴파일 오류가 나요.
+    - id: d
+      text: '`func greet { fmt.Println("안녕") }`'
+      rationale: 함수 이름 뒤에 매개변수 괄호 `()`가 필요해요.
+  correct: a
+misconceptions: [go.mc.void-return-type]
+hints:
+  - 반환값이 없는 함수에서는 반환 타입 자리를 어떻게 해야 할까요?
+  - Go에는 `void`라는 타입이 있는지 떠올려 보세요.
+  - 함수 이름 뒤에는 빈 괄호 `()`를 쓰고, 반환 타입은 생략해요.
+explanation: |
+  정답은 `func greet() { fmt.Println("안녕") }`이에요.
+
+  반환값이 없는 함수는 반환 타입을 생략해요. `void`는 Go에 없는 타입이라 `func greet() void`는 `undefined: void` 컴파일 오류가 나요. 반환 타입이 없는데 `return "안녕"`처럼 값을 반환하려 해도 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

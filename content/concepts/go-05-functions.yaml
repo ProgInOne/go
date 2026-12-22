@@ -1,2 +1,80 @@
-# 자리 표시자
-[]
+# Go 개념
+# 모듈 5. 함수: functions, results, closures
+
+# ── functions ──
+
+- id: go.func.declaration
+  title: 함수 선언·매개변수·반환값
+  importance: standard
+  summary: '`func 이름(매개변수) 반환타입 { 본문 }` 모양으로 함수를 선언하고, 함수 안에서 `return`으로 결과를 돌려줘요. 반환값이 없으면 반환 타입을 생략해요.'
+  prerequisites: [go.basics.program-structure, go.vars.short-declaration]
+  misconceptions: [go.mc.void-return-type, go.mc.missing-return]
+  doc: https://go.dev/ref/spec#Function_declarations
+
+- id: go.func.call
+  title: 여러 매개변수와 함수 호출
+  importance: standard
+  summary: 매개변수가 여러 개면 같은 타입끼리 `a, b int`처럼 묶어 쓰고, 함수는 `이름(인수)`처럼 괄호를 붙여 자리 순서대로 값을 넘겨 불러요.
+  prerequisites: [go.func.declaration]
+  misconceptions: [go.mc.func-name-without-call, go.mc.arg-order-flexible]
+  doc: https://go.dev/ref/spec#Calls
+
+- id: go.func.call-by-value
+  title: 값에 의한 전달(인수는 복사된다)
+  importance: standard
+  summary: Go는 함수를 부를 때 인수 값을 매개변수에 복사해서 넘겨요. 함수 안에서 매개변수를 바꿔도 호출한 쪽의 원래 변수는 바뀌지 않아요.
+  prerequisites: [go.func.call, go.vars.short-declaration]
+  misconceptions: [go.mc.func-arg-shares-variable, go.mc.param-persists-between-calls]
+  doc: https://go.dev/ref/spec#Assignments
+
+# ── results ──
+
+- id: go.func.multiple-returns
+  title: 여러 반환값
+  importance: standard
+  summary: '`func 이름(매개변수) (int, string)`처럼 반환 타입을 괄호 안에 쉼표로 나열하면 여러 값을 돌려줘요. 부를 때는 `a, b := f()`처럼 반환값 수만큼 변수로 받아요.'
+  prerequisites: [go.func.declaration]
+  misconceptions: [go.mc.single-return-only, go.mc.multi-return-returns-slice]
+  doc: https://go.dev/tour/basics/6
+
+- id: go.func.blank-identifier
+  title: '빈 식별자 `_`로 값 버리기'
+  importance: standard
+  summary: '돌려받은 값 중 쓰지 않는 값은 빈 식별자 `_`에 받아 버려요. `값, err := f()`처럼 error를 함께 돌려주는 함수는 error를 확인하고, 쓰지 않는 값만 `_`로 버려요.'
+  prerequisites: [go.func.multiple-returns]
+  misconceptions: [go.mc.blank-identifier-usable, go.mc.unused-return-auto-dropped]
+  doc: https://go.dev/ref/spec#Blank_identifier
+
+- id: go.func.named-variadic
+  title: 이름 있는 결과와 가변 인자
+  importance: standard
+  summary: '반환 타입에 이름을 붙인 `(sum int)`처럼 이름 있는 결과를 쓰면 함수 안에서 결과 변수로 쓸 수 있고, 값을 적지 않은 `return`으로 현재 값을 돌려줘요. 마지막 매개변수의 `...int`는 같은 타입 인수를 여러 개 받아요.'
+  prerequisites: [go.func.multiple-returns]
+  misconceptions: [go.mc.named-result-no-return, go.mc.variadic-needs-slice]
+  doc: https://go.dev/ref/spec#Function_declarations
+
+# ── closures ──
+
+- id: go.func.closures
+  title: 익명 함수와 클로저
+  importance: standard
+  summary: '이름 없이 `func(...) {...}`로 만드는 익명 함수는 변수에 담아 여러 번 부를 수 있어요. 함수 안에서 만든 익명 함수가 바깥 함수의 변수를 참조하면 그 변수를 붙잡은 클로저가 되어, 호출할 때마다 같은 변수를 읽고 바꿔요.'
+  prerequisites: [go.func.declaration]
+  misconceptions: [go.mc.closure-copies-value, go.mc.closure-separate-variables]
+  doc: https://go.dev/ref/spec#Function_literals
+
+- id: go.func.defer-order
+  title: defer 실행 순서와 인수 평가
+  importance: standard
+  summary: '`defer`를 붙인 호출은 그 함수가 반환되기 직전까지 미뤄지고, 여러 `defer`는 나중에 적은 것부터 역순(LIFO)으로 실행돼요. `defer`에 넘긴 인수는 `defer` 문을 만나는 순간의 값으로 계산돼요.'
+  prerequisites: [go.func.call, go.func.declaration]
+  misconceptions: [go.mc.defer-runs-immediately, go.mc.defer-args-evaluated-at-exit]
+  doc: https://go.dev/ref/spec#Defer_statements
+
+- id: go.func.defer-cleanup
+  title: defer 활용과 정리
+  importance: standard
+  summary: '`defer`는 열어 둔 자원을 닫거나 마무리 출력을 남기는 정리에 써요. `return`으로 일찍 빠져나가도 `defer`는 실행되고, `defer`는 그것을 감싼 함수가 끝날 때 실행돼요.'
+  prerequisites: [go.func.defer-order]
+  misconceptions: [go.mc.defer-fifo, go.mc.defer-skipped-on-return]
+  doc: https://go.dev/blog/defer-panic-and-recover
