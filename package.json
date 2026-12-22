@@ -27,7 +27,8 @@
     "check:deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
     "check:links": "node tools/check-links.mjs",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm content:check && pnpm check:links",
-    "check:bundle": "node tools/check-bundle.mjs"
+    "check:bundle": "node tools/check-bundle.mjs",
+    "content:report": "node tools/content-cli/src/cli.ts report --dir content"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

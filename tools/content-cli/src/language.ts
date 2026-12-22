@@ -3,6 +3,7 @@ import type { ContentLanguageKit, MdxLanguageKit } from '@proginone/content-kit'
 import { checkSpec, leakFingerprints, redactSpec } from '@proginone/exercise-kit';
 import type { GoRunner } from '@proginone/go-runner';
 import { z } from 'zod';
+import { GO_QUANTITY } from './quantity.ts';
 import { createGoRunCheck } from './run-check.ts';
 
 /**
@@ -99,6 +100,7 @@ export const GO_LANGUAGE: ContentLanguageKit = {
     choices: spec['choices'] ?? null,
   }),
   mdx: GO_MDX,
+  quantity: GO_QUANTITY,
   rules: {
     lesson: (context, lesson) => {
       for (const template of lesson.templates) {

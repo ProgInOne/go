@@ -26,6 +26,7 @@ ProgInOne Go 저장소의 모든 문서 목록과 읽는 순서입니다.
 | 문서 | 설명 |
 |---|---|
 | [Go 코드 실행과 채점](/docs/design/go-code-execution.md) | 도구 체인, wasip1 컴파일과 최소 WASI 실행, 서버 채점, 문제 유형 순서, 에디터, 콘텐츠 실행 검증 |
+| [Go 기초 커리큘럼](/docs/design/go-curriculum.md) | Go 기초 과정의 모듈·레슨·개념, 문제 수·유형·난이도 기준, 검토·승인 절차 (G-007) |
 
 ## 가이드
 

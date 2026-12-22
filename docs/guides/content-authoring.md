@@ -15,6 +15,7 @@ Go 과정의 콘텐츠를 쓰고 검사하고 `content.db`로 빌드하는 방�
 | `usage` | `practice`, `check`(본문의 이해도 확인), `assessment`, `worked_example` | `try`와 `project`는 코드 채점이 필요함 |
 | 단원 종류 | `lesson`, `assessment` | `project`는 코드 채점이 필요함 |
 | 문제 템플릿(`templates/`) | 쓸 수 없음 | Go 템플릿 형식은 Go 전용 설계에서 정함 |
+| 문제 수·유형 기준 | `content:check`가 Go 분량 규칙으로 검사, `content:report`가 표를 출력 | [G-007](/docs/decisions.md#g-007-go-기초-커리큘럼과-콘텐츠-기준--확정), [Go 기초 커리큘럼](/docs/design/go-curriculum.md) |
 
 MDX 컴포넌트는 `Section`, `RunnableExample`, `InlineExercise`, `Callout`, `CompareTable`/`Row`, `ConceptLink`, `Pitfall`/`Wrong`/`Actual`/`Right`, `Diagram`, `Figure`, `Reveal`, `Key`만 씁니다. JavaScript 저장소의 `TryIt`은 코드 채점이 필요하고, `ValueTrace`와 `MdnLink`는 JavaScript 전용이라 없습니다.
 
@@ -261,6 +262,7 @@ content/
 pnpm content:check       # 스키마, 참조 무결성, 문제 스펙, 섹션 규칙 검사
 pnpm content:check:run   # 위 검사 + 레슨 실행 예제, 출력 예측, 코드 작성 문제를 실제 Go로 실행(Go 1.22 이상 필요)
                          # 출력 예측의 기대값 파일을 갱신. --frozen이면 갱신 대신 실패(CI)
+pnpm content:report      # 단원별 문제 수·유형 구성비·난이도 분포와 기준 위반 (--markdown으로 표)
 pnpm content:build       # 승인된 문제만 content/dist/content.db로 빌드하고 공개 slug 목록 갱신
 pnpm content:build:dev   # 개발용: 검토 전(draft) 문제도 포함
 ```

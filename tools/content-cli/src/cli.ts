@@ -2,10 +2,17 @@
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createGoRunner, findGoToolchain } from '@proginone/go-runner';
-import { buildContent, checkContent, runCheck } from '@proginone/content-kit';
+import {
+  buildContent,
+  checkContent,
+  Diagnostics,
+  loadContent,
+  renderReport,
+  runCheck,
+} from '@proginone/content-kit';
 import { parseArgs } from 'node:util';
-import type { Diagnostics } from '@proginone/content-kit';
 import { createGoLanguage, GO_LANGUAGE } from './language.ts';
+import { GO_QUANTITY } from './quantity.ts';
 import { runCheckStats } from './run-check.ts';
 
 const USAGE = `사용법: content-cli <명령> [옵션]
@@ -15,6 +22,8 @@ const USAGE = `사용법: content-cli <명령> [옵션]
            실제 Go로 컴파일·실행하고 gofmt 형식인지도 검사합니다(Go 1.22 이상 필요)
   build    검사 후 content.db를 만듭니다. --include-drafts 없이 빌드하면 공개 slug 목록
            (<dir>/.published-slugs.txt)도 갱신합니다
+  report   단원별 문제 수·유형 구성비·난이도 분포 표와 분량 기준 위반 목록을 출력합니다
+           (G-007, 검토용, 항상 종료 코드 0)
 
 옵션
   --dir <경로>   콘텐츠 디렉터리 (기본: ./content)
@@ -24,6 +33,7 @@ const USAGE = `사용법: content-cli <명령> [옵션]
   --go <경로>    check --run: 쓸 go 실행 파일이나 그 폴더 (기본: PATH와 OS 표준 위치)
   --frozen       check --run: 실행 기대값 파일(.generated/predict-expected.json)이 최신이
                  아니면 쓰지 않고 실패합니다(CI용)
+  --markdown     report: 표를 Markdown으로 출력합니다
   --include-drafts
                  build에 검토되지 않은(draft) 문제도 넣습니다. 개발 전용이며
                  배포용 content.db에는 쓰지 않습니다`;
@@ -38,6 +48,7 @@ const { positionals, values } = parseArgs({
     frozen: { type: 'boolean', default: false },
     go: { type: 'string' },
     'include-drafts': { type: 'boolean', default: false },
+    markdown: { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
@@ -59,7 +70,7 @@ function report(diagnostics: Diagnostics): boolean {
 if (command === 'check') {
   const root = resolve(values.dir);
   if (!values.run) {
-    const result = checkContent(root, { language: GO_LANGUAGE });
+    const result = checkContent(root, { language: GO_LANGUAGE, quantity: true });
     process.exit(report(result.diagnostics) ? 1 : 0);
   }
 
@@ -81,6 +92,7 @@ if (command === 'check') {
   const result = await runCheck(root, {
     language: createGoLanguage(runner),
     frozen: values.frozen,
+    quantity: true,
     // The Go runner already limits concurrency; tasks run one at a time to keep the old order.
     concurrency: 1,
   });
@@ -113,6 +125,7 @@ if (command === 'build') {
   const result = buildContent(resolve(values.dir), out, {
     language: GO_LANGUAGE,
     includeDrafts,
+    quantity: true,
     updatePublishedSlugs: !includeDrafts,
   });
   const failed = report(result.diagnostics);
@@ -125,6 +138,18 @@ if (command === 'build') {
       console.warn(`경고  미검토(draft) 문제 ${s.includedDrafts}개가 포함된 개발용 빌드입니다.`);
   }
   process.exit(failed || !result.written ? 1 : 0);
+}
+
+if (command === 'report') {
+  const dir = resolve(values.dir);
+  const diagnostics = new Diagnostics(dir);
+  const source = loadContent(dir, diagnostics, { language: GO_LANGUAGE });
+  if (diagnostics.errorCount > 0) {
+    report(diagnostics);
+    process.exit(1);
+  }
+  console.log(renderReport(source, GO_QUANTITY, values.markdown ? 'markdown' : 'text'));
+  process.exit(0);
 }
 
 console.error(`알 수 없는 명령입니다: ${command}\n\n${USAGE}`);
