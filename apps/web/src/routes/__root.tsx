@@ -12,6 +12,7 @@ import {
   useActivityHeartbeat,
 } from '@proginone/web-kit/activity/useActivityHeartbeat';
 import { AiEventsSync } from '@proginone/web-kit/ai/api';
+import { AiUsageSync } from '../app/ai-usage-sync.tsx';
 import { ShortcutHelp } from '@proginone/web-kit/shortcuts/ShortcutHelp';
 import { WebKitProvider } from '@proginone/web-kit/shell/identity';
 import { WebLanguageProvider } from '@proginone/web-kit/language';
@@ -81,6 +82,7 @@ function RootLayout() {
       <ThemeSync />
       <ActivityHeartbeat />
       <AiEventsSync />
+      <AiUsageSync />
       <ShortcutHelp />
       <Outlet />
     </Shell>
