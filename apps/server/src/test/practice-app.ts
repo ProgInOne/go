@@ -12,6 +12,9 @@ import { SettingsService } from '@proginone/server-kit/settings';
 import { EvaluatorService } from '@proginone/server-kit/tutor/evaluator';
 import { MemoryService } from '@proginone/server-kit/tutor/memory';
 import { TutorService } from '@proginone/server-kit/tutor/tutor';
+import { MockExamService } from '@proginone/server-kit/mock-exam';
+import type { GoRunner } from '@proginone/go-runner';
+import { generatedExerciseRoutes } from '../http/routes/generated-exercises.ts';
 import type { CodeRunner } from '@proginone/server-kit/language';
 import type { GoRun, GoRunPlan } from '@proginone/exercise-kit';
 import { GO_APP } from '../config/app.ts';
@@ -37,6 +40,8 @@ export async function practiceApp(
     extraExercises?: readonly FixtureExercise[];
     /** Runs code exercises (G-003); without it they answer 409. */
     codeRunner?: CodeRunner<GoRunPlan, GoRun>;
+    /** Fake Go runner for mock exam candidate verification (D-104 routes). */
+    goRunner?: GoRunner;
   } = {},
 ) {
   const ctx = await setupDb();
@@ -95,6 +100,14 @@ export async function practiceApp(
     log: silentLog,
     memory,
   });
+  const mockExam = new MockExamService({
+    userDb: ctx.userDb,
+    content,
+    ai: aiService,
+    runner,
+    log: silentLog,
+    now,
+  });
   const app = createApp({
     identity: GO_APP,
     config: { port: 4311, mode: 'production' },
@@ -105,7 +118,21 @@ export async function practiceApp(
     content,
     practice,
     ai: { ai: aiService, tutor, memory, evaluator, keepAliveMs: 50 },
+    mockExam,
     maintenance: ctx.maintenance,
+    ...(options.goRunner
+      ? {
+          extensions: {
+            apiRoutes: (api) =>
+              api.route(
+                '/generated-exercises',
+                generatedExerciseRoutes(content, ctx.userDb, {
+                  verificationRunner: () => options.goRunner ?? null,
+                }),
+              ),
+          },
+        }
+      : {}),
   });
   ctx.userDb.sqlite
     .prepare(

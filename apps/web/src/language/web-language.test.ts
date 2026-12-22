@@ -17,7 +17,11 @@ describe('routes of the shared screens', () => {
     const paths = Object.keys(
       createRouter({ routeTree, context: { queryClient: new QueryClient() } }).routesByPath,
     );
-    const linked = [...WEB_KIT_ROUTES, ...(GO_WEB_EXTENSIONS.settingsMenu ?? []).map((s) => s.to)];
+    const linked = [
+      ...WEB_KIT_ROUTES,
+      ...(GO_WEB_EXTENSIONS.navItems ?? []).map((s) => s.to),
+      ...(GO_WEB_EXTENSIONS.settingsMenu ?? []).map((s) => s.to),
+    ];
     expect(linked.filter((p) => !paths.includes(p))).toEqual([]);
   });
 });

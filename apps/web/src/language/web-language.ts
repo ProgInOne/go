@@ -70,6 +70,7 @@ export const GO_WEB_LANGUAGE: WebLanguageKit = {
 
 /** Go-only additions to the shared screens. */
 export const GO_WEB_EXTENSIONS: WebKitExtensions = {
+  navItems: [{ to: '/mock-exams', label: '모의고사' }],
   settingsMenu: [{ to: '/settings/go', label: 'Go 실행 환경' }],
   shortcutItems: [
     {

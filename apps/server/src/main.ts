@@ -18,6 +18,7 @@ import { markInterruptedMessages } from '@proginone/learner-store/tutor';
 import { MigrationError, migrateUserDb } from '@proginone/learner-store/migrate';
 import { createApp } from '@proginone/server-kit/app';
 import { goRoutes } from './http/routes/go.ts';
+import { generatedExerciseRoutes } from './http/routes/generated-exercises.ts';
 import { MaintenanceState } from '@proginone/server-kit/http/security';
 import { writeDevSession } from '@proginone/server-kit/lifecycle/dev-session';
 import { acquireInstanceLock } from '@proginone/server-kit/lifecycle/instance-lock';
@@ -37,6 +38,7 @@ import { createEngine } from '@proginone/server-kit/practice/engine';
 import { createPracticeServices } from '@proginone/server-kit/practice';
 import { SettingsService } from '@proginone/server-kit/settings';
 import { EvaluatorService } from '@proginone/server-kit/tutor/evaluator';
+import { MockExamService } from '@proginone/server-kit/mock-exam';
 import { MemoryService } from '@proginone/server-kit/tutor/memory';
 import { TutorService } from '@proginone/server-kit/tutor/tutor';
 import { goLanguage } from './language.ts';
@@ -211,6 +213,16 @@ const memory = new MemoryService({
 });
 const tutor = new TutorService({ userDb, content, runner, ai, now: systemClock, log, memory });
 tutorRef = tutor;
+// AI-generated mock exams (D-104): availability gate, generation, verification handshake, exam.
+const mockExam = new MockExamService({
+  userDb,
+  content,
+  ai,
+  runner,
+  log,
+  now: learningClock,
+  maxStartUsedPercent: config.practice.mockExam.maxStartUsedPercent,
+});
 // Rolling summaries of idle tutor threads (docs/design/ai-system.md#sessionsummarize).
 memory.start();
 const token = randomBytes(32).toString('base64url');
@@ -240,12 +252,17 @@ const app = createApp({
     hintPolicy: () => settings.get()['hints.policy'],
   }),
   ai: { ai, tutor, memory, evaluator },
+  mockExam,
   maintenance,
   version: APP_VERSION,
   ...(config.mode === 'production' ? { webDistDir } : {}),
   extensions: {
-    // The learner's Go: toolchain status, free runs and gofmt (G-002).
-    apiRoutes: (api) => api.route('/go', goRoutes(go)),
+    apiRoutes: (api) => {
+      // The learner's Go: toolchain status, free runs and gofmt (G-002).
+      api.route('/go', goRoutes(go));
+      // Mock exam candidate verification with the learner's Go (D-104).
+      api.route('/generated-exercises', generatedExerciseRoutes(content, userDb, go));
+    },
   },
 });
 if (config.mode === 'production' && !existsSync(join(webDistDir, 'index.html'))) {

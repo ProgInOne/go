@@ -23,6 +23,13 @@ export function goLanguage(runner?: CodeRunner<GoRunPlan, GoRun>): LanguageKit<G
     },
     solutionView: goSolutionView,
     answerView: goAnswerView,
+    // Mock exam runtime generation (D-104): find_bug_line grades without a run, but its generated
+    // code must show the symptom and fixedCode must remove it, so those candidates go through the
+    // execution verification handshake. Every other type keeps its own requiresRun.
+    generatedVerificationNeedsRun: (typeId, spec) =>
+      typeId === 'find_bug_line'
+        ? true
+        : (registry.getExerciseType(typeId)?.requiresRun(spec) ?? false),
     drafts: {
       exerciseTypes: CODE_EXERCISE_TYPES,
       isEditableExample: (props) => props['lang'] === 'go' && props['editable'] !== false,
