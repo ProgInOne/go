@@ -1,0 +1,52 @@
+id: go-basics.control.logic.implement-eligible
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.logic.operators, weight: 1 }
+  - { id: go.logic.comparison, weight: 0.5 }
+tags: [logic, operators, implement]
+estimatedSeconds: 240
+prompt: |
+  `Eligible(age int, member bool, hasCoupon bool) bool` 함수를 완성하세요.
+
+  할인 대상은 **18세 이상이면서, 회원이거나 쿠폰을 가진 경우**예요. 18세 미만은 회원이든 쿠폰이 있든 할인 대상이 아니에요. `&&`와 `||`를 괄호로 조합해 조건을 작성하세요.
+spec:
+  entry: Eligible
+  starter: |
+    package main
+
+    func Eligible(age int, member bool, hasCoupon bool) bool {
+    	return false
+    }
+  solution: |
+    package main
+
+    func Eligible(age int, member bool, hasCoupon bool) bool {
+    	return age >= 18 && (member || hasCoupon)
+    }
+  checks:
+    - { id: adult-member, kind: call, args: ['20', 'true', 'false'], want: ['true'] }
+    - { id: adult-coupon, kind: call, args: ['20', 'false', 'true'], want: ['true'] }
+    - { id: adult-none, kind: call, args: ['20', 'false', 'false'], want: ['false'] }
+    - { id: minor-member, kind: call, args: ['17', 'true', 'false'], want: ['false'] }
+    - { id: minor-coupon, kind: call, args: ['17', 'false', 'true'], want: ['false'] }
+    - { id: boundary-member, kind: call, args: ['18', 'true', 'false'], want: ['true'], hidden: true }
+    - { id: boundary-none, kind: call, args: ['18', 'false', 'false'], want: ['false'], hidden: true }
+    - { id: adult-both, kind: call, args: ['30', 'true', 'true'], want: ['true'], hidden: true }
+    - id: uses-both
+      kind: source
+      description: '`&&`와 `||`를 함께 사용'
+      require: [{ binaryOp: '&&' }, { binaryOp: '||' }]
+hints:
+  - 18세 미만은 먼저 걸러야 해요.
+  - '"18세 이상"과 "회원 또는 쿠폰"을 각각 괄호로 묶어요.'
+  - '`age >= 18 && (member || hasCoupon)` 모양을 확인해 보세요.'
+explanation: |
+  `age >= 18 && (member || hasCoupon)`을 반환하면 돼요.
+
+  `age >= 18`이 거짓이면 나이 조건에서 이미 탈락이에요. 18세 이상일 때는 `member || hasCoupon`으로 회원이거나 쿠폰이 있는지 확인해요. 괄호를 빼면 `&&`가 먼저 계산되어 `(age >= 18 && member) || hasCoupon`이 되어, 17세도 쿠폰만 있으면 `true`가 되는 실수가 생겨요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

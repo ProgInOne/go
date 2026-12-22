@@ -1,0 +1,15 @@
+id: go-basics.control.switch
+title: switch 문
+summary: 표현식 switch와 태그 없는 switch로 여러 경우를 나누고, 여러 값 case·default·fallthrough의 동작을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 6 }
+concepts:
+  primary: [go.switch.expression, go.switch.tagless, go.switch.cases]
+objectives:
+  - 표현식 switch로 값에 따라 여러 경우를 나눌 수 있다.
+  - 태그 없는 switch로 조건식을 case에 쓸 수 있다.
+  - 여러 값 case, default, fallthrough의 동작을 설명할 수 있다.
+  - switch 문에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

@@ -1,0 +1,79 @@
+id: go-basics.control.switch.implement-size-tagless
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.switch.tagless, weight: 1 }
+  - { id: go.switch.cases, weight: 0.5 }
+tags: [switch, tagless, implement]
+estimatedSeconds: 180
+prompt: |
+  `Size(n int) string` 함수를 완성하세요. 태그 없는 `switch` 문을 사용해 다음 문자열을 반환해요.
+
+  - `0`보다 작으면 `"음수"`
+  - `0`이면 `"영"`
+  - `10`보다 작으면 `"한 자리"`
+  - 그 밖에는 `"큰 수"`
+
+  `if` 문 대신 태그 없는 `switch` 문으로 작성하세요.
+spec:
+  entry: Size
+  starter: |
+    package main
+
+    func Size(n int) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    func Size(n int) string {
+    	switch {
+    	case n < 0:
+    		return "음수"
+    	case n == 0:
+    		return "영"
+    	case n < 10:
+    		return "한 자리"
+    	default:
+    		return "큰 수"
+    	}
+    }
+  checks:
+    - { id: negative, kind: call, args: ['-3'], want: ['"음수"'] }
+    - { id: zero, kind: call, args: ['0'], want: ['"영"'] }
+    - { id: single, kind: call, args: ['7'], want: ['"한 자리"'] }
+    - { id: big, kind: call, args: ['15'], want: ['"큰 수"'] }
+    - { id: nine, kind: call, args: ['9'], want: ['"한 자리"'], hidden: true }
+    - { id: ten, kind: call, args: ['10'], want: ['"큰 수"'], hidden: true }
+    - id: uses-switch
+      kind: source
+      description: '태그 없는 `switch` 문 사용(`if` 대신)'
+      require: [{ switch: true }]
+      forbid: [{ if: true }]
+misconceptions: [go.mc.tagless-needs-tag]
+hints:
+  - '`switch {`처럼 `switch` 뒤에 값을 쓰지 않고 시작해요.'
+  - 각 조건을 `case`로 적고, 마지막은 `default`로 처리해요.
+  - 범위가 좁은 조건(`n == 0`)을 `n < 10`보다 먼저 두세요.
+explanation: |
+  `switch {`로 시작하고 각 조건을 `case`에 적으면 돼요.
+
+  ```go
+  switch {
+  case n < 0:
+  	return "음수"
+  case n == 0:
+  	return "영"
+  case n < 10:
+  	return "한 자리"
+  default:
+  	return "큰 수"
+  }
+  ```
+
+  조건은 위에서부터 검사해 처음 참이 된 `case`를 실행해요. `n == 0`을 `n < 10` 뒤에 두면 `0`이 `"한 자리"`로 처리되니 순서에 주의해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

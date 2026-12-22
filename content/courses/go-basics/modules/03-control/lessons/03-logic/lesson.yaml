@@ -1,0 +1,15 @@
+id: go-basics.control.logic
+title: 논리 연산과 조건 조합
+summary: '&&·||·!로 조건을 조합하고, 우선순위와 단락 평가, 문자열·불리언 비교에서 흔한 실수를 피하는 법을 배웁니다.'
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 6 }
+concepts:
+  primary: [go.logic.operators, go.logic.short-circuit, go.logic.comparison]
+objectives:
+  - '`&&`, `||`, `!`로 조건을 조합하고 결과를 예측할 수 있다.'
+  - '`&&`와 `||`의 우선순위를 알고 괄호와 중첩을 정리할 수 있다.'
+  - 단락 평가로 오른쪽 식이 계산되지 않는 경우를 설명할 수 있다.
+  - 문자열·불리언을 조건에 맞게 비교하고 중첩 조건의 실수를 고칠 수 있다.
+practice:
+  targetCount: 10

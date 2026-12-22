@@ -1,0 +1,39 @@
+id: go-basics.control.if.check-initializer-scope
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.if.initializer, weight: 1 }
+tags: [if, initializer, scope]
+estimatedSeconds: 40
+prompt: |
+  `if n := 4; n > 0 { fmt.Println(n) }` 다음 줄에 `fmt.Println(n)`을 쓰면 어떻게 되나요?
+spec:
+  options:
+    - id: a
+      text: '`4`가 한 번 더 출력된다'
+      misconception: go.mc.if-init-outside-scope
+      rationale: 초기화 문에서 만든 `n`은 `if` 문 안에서만 쓸 수 있어요.
+    - id: b
+      text: '`n`은 `if` 문 안에서만 쓸 수 있어서 `undefined: n` 컴파일 오류가 난다'
+    - id: c
+      text: '`n`이 `0`으로 출력된다'
+      rationale: '`n`은 `if` 문 밖에서 선언된 것이 아니라서 `0`으로 존재하지도 않아요.'
+    - id: d
+      text: '`true`가 출력된다'
+      rationale: '`n`에는 계산 결과 `4`가 들어 있고, `if` 문 밖에서는 `n`을 쓸 수 없어요.'
+  correct: b
+misconceptions: [go.mc.if-init-outside-scope]
+hints:
+  - '`n`은 어디에서 만들어졌나요?'
+  - '`if` 초기화 문의 변수 범위는 어디까지인가요?'
+  - '`if` 문이 끝난 뒤 `n`은 컴파일러가 아는 이름일까요?'
+explanation: |
+  정답은 `n`은 `if` 문 안에서만 쓸 수 있어서 `undefined: n` 컴파일 오류가 난다는 것이에요.
+
+  `if n := 4; n > 0 { ... }`에서 만든 `n`은 그 `if` 문 블록 안에서만 쓸 수 있어요. `if` 문이 끝난 뒤에 `n`을 쓰면 컴파일러가 `n`을 찾지 못해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

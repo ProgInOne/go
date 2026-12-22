@@ -1,0 +1,69 @@
+id: go-basics.control.if.find-bug-nested
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.if.early-return, weight: 1 }
+  - { id: go.if.branches, weight: 0.5 }
+tags: [if, nested, find-bug]
+estimatedSeconds: 90
+prompt: |
+  아래 프로그램은 `check(4)`가 `양수 짝수`를, `check(3)`이 `양수 홀수`를 출력하도록 만들려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`check(4)`가 `양수 짝수`를 출력해야 하는데 `양수 홀수`를 출력해요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func check(n int) string {
+    	if n > 0 {
+    		if n%2 == 1 {
+    			return "양수 짝수"
+    		} else {
+    			return "양수 홀수"
+    		}
+    	}
+    	return "0 이하"
+    }
+
+    func main() {
+    	fmt.Println(check(4))
+    	fmt.Println(check(3))
+    	fmt.Println(check(0))
+    }
+  bugLines: [7]
+  symptomCheck: { stdout: ['양수 홀수', '양수 짝수', '0 이하'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func check(n int) string {
+    	if n > 0 {
+    		if n%2 == 0 {
+    			return "양수 짝수"
+    		} else {
+    			return "양수 홀수"
+    		}
+    	}
+    	return "0 이하"
+    }
+
+    func main() {
+    	fmt.Println(check(4))
+    	fmt.Println(check(3))
+    	fmt.Println(check(0))
+    }
+hints:
+  - '`4`를 `2`로 나누면 나머지는 무엇인가요?'
+  - 짝수는 나머지가 `0`이고, 홀수는 나머지가 `1`이에요.
+  - 안쪽 `if`의 조건이 짝수와 홀수를 반대로 검사하고 있는지 확인해 보세요.
+explanation: |
+  원인은 7번째 줄 `if n%2 == 1 {`이에요.
+
+  `n`이 `4`이면 `4 % 2`는 `0`이라서 `n%2 == 1`은 거짓이 돼요. 그래서 `else` 블록으로 가서 `"양수 홀수"`를 반환해요. `n%2 == 0`으로 고치면 짝수일 때 `"양수 짝수"`를 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

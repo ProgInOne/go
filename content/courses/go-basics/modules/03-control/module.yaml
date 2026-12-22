@@ -1,4 +1,4 @@
 id: go-basics.control
 title: 조건과 분기
-summary: 자리 표시자
-lessons: [placeholder]
+summary: if 문으로 갈래를 나누고, switch 문으로 여러 경우를 정리하고, 논리 연산자로 조건을 조합합니다.
+lessons: [if, switch, logic]

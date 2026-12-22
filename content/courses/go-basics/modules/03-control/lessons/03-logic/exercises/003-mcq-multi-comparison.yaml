@@ -1,0 +1,43 @@
+id: go-basics.control.logic.mcq-multi-comparison
+type: mcq_multi
+difficulty: 2
+concepts:
+  - { id: go.logic.comparison, weight: 1 }
+tags: [logic, comparison, string, bool]
+estimatedSeconds: 75
+prompt: Go의 문자열·불리언 비교와 조건에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: 문자열은 `==`로 내용이 같은지 비교할 수 있다.
+    - id: b
+      text: 문자열은 `<`로 사전순 비교를 할 수 있다.
+    - id: c
+      text: '문자열 변수 `name`은 `if name {`처럼 조건으로 바로 쓸 수 있다.'
+      misconception: go.mc.if-string-truthy
+      rationale: 조건 자리에는 `bool`만 쓸 수 있어요. `name != ""`처럼 비교 결과를 써야 해요.
+    - id: d
+      text: '`bool` 변수 `ok`는 `if ok {`처럼 조건으로 바로 쓸 수 있다.'
+    - id: e
+      text: 빈 문자열은 조건 자리에서 자동으로 `false`로 취급된다.
+      misconception: go.mc.if-string-truthy
+      rationale: Go는 문자열을 조건에서 참/거짓으로 바꿔 주지 않아요. `if name {`는 컴파일 오류가 나요.
+  correct: [a, b, d]
+misconceptions: [go.mc.if-string-truthy, go.mc.string-order-not-allowed]
+hints:
+  - 문자열끼리 같은지 비교하는 연산자는 무엇인가요?
+  - 문자열도 사전순으로 크기를 비교할 수 있을까요?
+  - 조건 자리에는 어떤 자료형만 올 수 있나요?
+explanation: |
+  맞는 설명은 `a`, `b`, `d`예요.
+
+  - 문자열은 `==`로 같은지 비교할 수 있어요.
+  - 문자열은 `<`로 사전순을 비교할 수 있어요. `"apple" < "banana"`는 `true`예요.
+  - `bool` 변수는 `if ok {`처럼 조건으로 바로 쓸 수 있어요.
+
+  문자열은 조건으로 바로 쓸 수 없고, 빈 문자열을 `false`로 바꿔 주지도 않아요. `if name {`는 `non-boolean condition` 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

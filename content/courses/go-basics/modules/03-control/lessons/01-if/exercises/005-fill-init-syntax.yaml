@@ -1,0 +1,38 @@
+id: go-basics.control.if.fill-init-syntax
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.if.initializer, weight: 1 }
+tags: [if, initializer, scope]
+estimatedSeconds: 60
+prompt: 빈칸을 채워 `count`가 양수인지 `if` 초기화 문으로 검사하고, `else` 블록에서도 초기화 문의 변수를 쓰는 코드를 완성하세요.
+spec:
+  mode: text
+  template: |
+    count := 3
+    if positive {{blank:op}} count > 0; positive {
+    	fmt.Println("양수")
+    } else {
+    	fmt.Println("양수인가요?", {{blank:elseuse}})
+    }
+  blanks:
+    - id: op
+      accept: [':=']
+      width: 3
+    - id: elseuse
+      accept: [positive]
+      width: 8
+misconceptions: [go.mc.if-init-outside-scope, go.mc.if-init-not-in-else]
+hints:
+  - 초기화 문은 조건 앞에 오고 세미콜론(`;`)으로 조건과 나눠요.
+  - 초기화 문에서 새 변수를 만들 때 쓰는 기호는 `:=`예요.
+  - 머리에서 만든 `positive` 변수는 `else` 블록에서도 쓸 수 있어요.
+explanation: |
+  첫째 빈칸은 `:=`, 둘째 빈칸은 `positive`예요.
+
+  `if positive := count > 0; positive {`는 `count > 0`의 결과를 `positive`에 담고, 그 값을 조건으로 검사해요. 초기화 문에서 만든 `positive`는 `if`뿐 아니라 `else` 블록에서도 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

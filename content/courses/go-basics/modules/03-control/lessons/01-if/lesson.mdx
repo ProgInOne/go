@@ -1,0 +1,223 @@
+<Section kind="objectives">
+- `if`·`else if`·`else`로 조건에 따라 실행할 블록을 고를 수 있어요.
+- `if` 초기화 문(`if x := ...; 조건`)과 그 변수의 범위를 설명할 수 있어요.
+- 실패하는 경우를 먼저 `return`으로 빼서 중첩을 줄일 수 있어요.
+- 조건문에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.vars.short-declaration">`:=`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.basics.println">fmt.Println으로 출력하기</ConceptLink>
+</Section>
+
+<Section kind="intro">
+프로그램은 늘 같은 일만 하지 않아요. 점수가 60점 이상이면 합격, 아니면 불합격처럼 **조건에 따라 다른 일**을 해야 할 때가 많아요.
+
+이 단원에서는 조건에 따라 실행할 블록을 고르는 <ConceptLink to="go.if.branches">`if` 문</ConceptLink>을 배우고, 조건과 함께 변수를 만드는 <ConceptLink to="go.if.initializer">`if` 초기화 문</ConceptLink>, 중첩을 줄이는 <ConceptLink to="go.if.early-return">이른 반환</ConceptLink>을 익혀요.
+</Section>
+
+<Section kind="principle">
+### if로 조건 검사하기
+
+```go
+score := 80
+if score >= 60 {
+	fmt.Println("합격")
+}
+```
+
+`if` 뒤에 조건을 쓰고, 조건이 참(`true`)일 때만 중괄호 `{ }` 안의 블록을 실행해요. Go에서는 조건을 괄호로 감싸지 않아요. 대신 중괄호는 **반드시** 써야 해요.
+
+### else if와 else
+
+```go
+score := 80
+if score >= 90 {
+	fmt.Println("우수")
+} else if score >= 60 {
+	fmt.Println("합격")
+} else {
+	fmt.Println("불합격")
+}
+```
+
+- `if` 조건이 거짓이면 다음 `else if` 조건을 검사해요.
+- 조건은 위에서부터 차례로 검사하고, **처음 참이 된 블록 하나만** 실행한 뒤 나머지는 건너뛰어요.
+- 모든 조건이 거짓이면 `else` 블록을 실행해요. `else`는 필요 없으면 생략해도 돼요.
+
+### if 초기화 문과 범위
+
+```go
+if n := 4; n%2 == 0 {
+	fmt.Println("짝수:", n)
+} else {
+	fmt.Println("홀수:", n)
+}
+```
+
+`if`와 조건 사이에 `초기화 문;`을 둘 수 있어요. 여기서 만든 `n`은 이 `if` 문 전체의 블록, 즉 `if`·`else if`·`else` 안에서만 쓸 수 있어요. `if` 문이 끝난 뒤에 `n`을 쓰면 `undefined: n` 컴파일 오류가 나요.
+
+### 이른 반환으로 중첩 줄이기
+
+```go
+func grade(score int) string {
+	if score < 0 {
+		return "잘못된 점수"
+	}
+	if score >= 90 {
+		return "A"
+	}
+	return "B"
+}
+```
+
+`return`을 만나면 함수는 그 자리에서 바로 끝나고, 아래 문장은 실행하지 않아요. 그래서 잘못된 경우를 먼저 `return`으로 빼면 정상 흐름이 `if` 안에 깊게 들어가지 않아 읽기 쉬워요. 함수 선언은 뒤 단원에서 자세히 배우지만, 여기서는 `return`의 흐름만 봐요.
+</Section>
+
+<Section kind="examples">
+실행하기 전에 무엇이 출력될지 먼저 생각해 보세요.
+
+<RunnableExample id="if-else-chain" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	score := 75
+	if score >= 90 {
+		fmt.Println("우수")
+	} else if score >= 60 {
+		fmt.Println("합격")
+	} else {
+		fmt.Println("불합격")
+	}
+}
+```
+
+</RunnableExample>
+
+아래 예제는 `if` 초기화 문에서 만든 변수를 `else` 블록에서도 쓰는 모습을 보여 줘요.
+
+<RunnableExample id="if-initializer" lang="go">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	temp := 20
+	if hot := temp >= 30; hot {
+		fmt.Println("더워요:", temp)
+	} else {
+		fmt.Println("선선해요:", hot)
+	}
+}
+```
+
+</RunnableExample>
+
+마지막으로 이른 반환을 써 본 예제예요.
+
+<RunnableExample id="early-return" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func label(score int) string {
+	if score < 0 {
+		return "잘못된 점수"
+	}
+	if score >= 60 {
+		return "합격"
+	}
+	return "불합격"
+}
+
+func main() {
+	fmt.Println(label(85))
+	fmt.Println(label(40))
+	fmt.Println(label(-1))
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`if-else-chain` 예제를 순서대로 따라가 봐요.
+
+1. `score`는 `75`예요.
+1. 첫 조건 `score >= 90`은 거짓이라서 `우수` 블록은 건너뛰어요.
+1. 다음 조건 `score >= 60`은 참이라서 `합격`을 출력해요.
+1. 처음 참인 블록을 실행했으므로 `else` 블록은 실행하지 않아요.
+
+`if-initializer` 예제에서는 `temp`가 `20`이라 `hot`이 `false`예요. 그래서 `else` 블록이 실행되고, 초기화 문에서 만든 `hot`을 `else` 안에서 읽어 `선선해요: false`를 출력해요.
+
+`early-return` 예제에서는 `label(85)`가 `score >= 60`에서 바로 `"합격"`을 반환해 마지막 줄까지 가지 않아요. `label(40)`은 두 `if`를 지나 마지막 `return`으로 `"불합격"`을, `label(-1)`은 첫 조건에서 `"잘못된 점수"`를 반환해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.if-braces-required">
+<Wrong>`if score >= 60` 다음 줄에 출력을 적고 중괄호를 빼도 된다.</Wrong>
+<Actual>Go의 `if` 문은 조건 뒤에 `{ }` 블록이 반드시 있어야 해요. 중괄호가 없으면 문법 오류가 나요.</Actual>
+<Right>조건 뒤에는 항상 `{`로 블록을 열고 `}`로 닫아요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.else-if-all-run">
+<Wrong>`if`와 `else if` 중 조건이 참인 블록은 모두 실행된다.</Wrong>
+<Actual>위에서부터 검사하다 처음 참이 된 블록 하나만 실행하고 나머지는 건너뛰어요.</Actual>
+<Right>조건이 겹치지 않게 순서를 정하고, 처음 참인 블록만 실행된다는 점을 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.if-init-outside-scope">
+<Wrong>`if n := 4; n > 0 { ... }`에서 만든 `n`은 `if` 문이 끝난 뒤에도 쓸 수 있다.</Wrong>
+<Actual>초기화 문에서 만든 변수는 그 `if` 문 블록 안에서만 쓸 수 있어요. 밖에서 쓰면 `undefined: n` 컴파일 오류가 나요.</Actual>
+<Right>조건 확인에만 쓰는 변수는 `if` 초기화 문에 두고, 뒤에서도 필요하면 `if` 문 앞에서 따로 만들어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.if-init-not-in-else">
+<Wrong>`if n := 4; n > 0 { ... } else { ... }`에서 `n`은 `if` 블록에서만 쓸 수 있다.</Wrong>
+<Actual>초기화 문의 변수 범위에는 `if`, `else if`, `else` 블록이 모두 들어가요. `else`에서도 `n`을 쓸 수 있어요.</Actual>
+<Right>`if` 초기화 문의 변수는 `if`–`else` 전체에서 쓸 수 있다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.deep-nesting-readable">
+<Wrong>조건을 `if` 안에 깊게 중첩할수록 읽기 쉽다.</Wrong>
+<Actual>실패하는 경우를 먼저 `return`으로 빼면 중첩이 줄고, 정상 흐름만 왼쪽으로 정렬돼 읽기 쉬워져요.</Actual>
+<Right>예외적인 경우를 먼저 `return`으로 처리하고, 함수의 본 흐름은 중첩 없이 이어 가요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.return-only-at-end">
+<Wrong>함수 중간의 `return`은 아래 문장까지 실행한 뒤에 함수를 끝낸다.</Wrong>
+<Actual>`return`을 만나면 그 아래 문장은 실행하지 않고 함수가 바로 끝나요.</Actual>
+<Right>이른 `return` 뒤에 적은 코드는 그 조건에서는 실행되지 않는다고 생각하며 읽어요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+Go 코드는 함수 시작 부분에서 잘못된 입력이나 실패할 조건을 먼저 `if`로 걸러 내고 `return`하는 모습이 흔해요. 나중에 배우는 오류 처리도 `if err != nil`로 먼저 빠져나오는 이른 반환을 바탕으로 해요. 조건을 확인할 때만 쓰는 값은 `if` 초기화 문에 담아 범위를 좁히면 실수도 줄어요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.control.if.check-initializer-scope" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `if`·`else if`·`else`, 초기화 문의 범위, 이른 반환을 확인해요.
+</Section>
+
+<Section kind="summary">
+- `if` 조건이 참일 때 블록을 실행하고, `else if`는 다음 조건을 검사하며, 처음 참인 블록 하나만 실행해요.
+- Go의 `if` 문은 중괄호가 필수예요.
+- `if x := 값; 조건`에서 만든 `x`는 `if`·`else if`·`else` 블록 안에서만 쓸 수 있어요.
+- 실패하는 경우를 먼저 `return`으로 빼면 중첩이 줄어요. `return`을 만나면 함수가 바로 끝나요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 하나의 값에 따라 여러 경우를 나눌 때 `if`를 길게 늘어놓지 않고 깔끔하게 정리하는 **switch 문**을 배워요.
+</Section>

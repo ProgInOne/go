@@ -1,0 +1,65 @@
+id: go-basics.control.switch.fix-days-cases
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.switch.cases, weight: 1 }
+  - { id: go.switch.expression, weight: 0.5 }
+tags: [switch, cases, fix-bug]
+estimatedSeconds: 240
+prompt: 아래 함수는 월의 일수를 반환해야 하는데, `11`월을 넣으면 `0`이 나와요. 버그를 고치세요.
+spec:
+  entry: Days
+  bugDescription: '`Days(11)`이 `30`이어야 하는데 `0`이 나와요.'
+  buggy: |
+    package main
+
+    func Days(month int) int {
+    	switch month {
+    	case 2:
+    		return 28
+    	case 4, 6, 9:
+    		return 30
+    	case 1, 3, 5, 7, 8, 10, 12:
+    		return 31
+    	default:
+    		return 0
+    	}
+    }
+  solution: |
+    package main
+
+    func Days(month int) int {
+    	switch month {
+    	case 2:
+    		return 28
+    	case 4, 6, 9, 11:
+    		return 30
+    	case 1, 3, 5, 7, 8, 10, 12:
+    		return 31
+    	default:
+    		return 0
+    	}
+    }
+  checks:
+    - { id: feb, kind: call, args: ['2'], want: ['28'] }
+    - { id: apr, kind: call, args: ['4'], want: ['30'] }
+    - { id: nov, kind: call, args: ['11'], want: ['30'] }
+    - { id: dec, kind: call, args: ['12'], want: ['31'] }
+    - { id: invalid, kind: call, args: ['0'], want: ['0'] }
+    - { id: sep, kind: call, args: ['9'], want: ['30'], hidden: true }
+    - { id: jan, kind: call, args: ['1'], want: ['31'], hidden: true }
+    - { id: invalid-high, kind: call, args: ['13'], want: ['0'], hidden: true }
+  maxEditDistance: 4
+hints:
+  - 30일까지 있는 달은 4, 6, 9, 11월이에요.
+  - '`case 4, 6, 9:` 목록에서 빠진 달을 찾아보세요.'
+  - 빠진 달을 같은 `case`에 쉼표로 이어 붙이세요.
+explanation: |
+  `case 4, 6, 9:`에 `11`을 더해 `case 4, 6, 9, 11:`로 고치면 돼요.
+
+  30일까지 있는 달은 4, 6, 9, 11월인데 `11`이 `case` 목록에 빠져 있었어요. 그래서 `Days(11)`은 어느 `case`에도 맞지 않아 `default`로 가서 `0`을 반환했어요. `11`을 같은 `case`에 쉼표로 이어 붙이면 `30`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
