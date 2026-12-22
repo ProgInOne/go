@@ -1,0 +1,223 @@
+<Section kind="objectives">
+- `s[low:high]`로 슬라이스를 자르고 `high`가 포함되지 않는다는 것을 설명할 수 있어요.
+- 자른 슬라이스가 기반 배열을 공유하는 것과 `copy`로 독립 사본을 만드는 방법을 구분할 수 있어요.
+- 2차원 슬라이스 `[][]int`를 만들고 행마다 독립적인지 확인할 수 있어요.
+- 슬라이스 자르기·복사·2차원 코드의 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.slice.literal-make">슬라이스 리터럴과 make·len·cap</ConceptLink>
+- <ConceptLink to="go.slice.append">append와 재할당</ConceptLink>
+</Section>
+
+<Section kind="intro">
+슬라이스의 큰 장점은 기존 슬라이스의 일부를 잘라 새 슬라이스처럼 쓸 수 있다는 점이에요. 그런데 잘라 낸 슬라이스는 원본과 같은 배열을 보고 있어서, 한쪽을 바꾸면 다른 쪽도 바뀌는 일이 생겨요.
+
+이 단원에서는 <ConceptLink to="go.slice.slicing">슬라이스 자르기와 기반 배열 공유</ConceptLink>, <ConceptLink to="go.slice.copy">copy와 독립 사본</ConceptLink>, <ConceptLink to="go.slice.two-dim">2차원 슬라이스와 행 공유</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 슬라이스 자르기와 기반 배열 공유
+
+`s[low:high]`는 `low` 인덱스부터 `high` **바로 앞까지** 잘라 새 슬라이스를 만들어요.
+
+```go
+s := []int{10, 20, 30, 40, 50}
+t := s[1:4]
+fmt.Println(t, len(t)) // [20 30 40] 3
+t[0] = 99
+fmt.Println(s)         // [10 99 30 40 50]
+```
+
+- `high`는 포함하지 않아요. `s[1:4]`는 인덱스 1, 2, 3 세 원소를 담고 길이는 `4 - 1 = 3`이에요.
+- 잘라 낸 슬라이스는 새 배열을 만들지 않고 원본과 **같은 기반 배열**을 공유해요. 그래서 `t[0]`은 `s[1]`과 같은 자리이고, `t[0] = 99`를 하면 `s[1]`도 `99`가 돼요.
+- `low`나 `high`를 생략할 수도 있어요. `s[:2]`는 앞에서 두 원소, `s[2:]`는 인덱스 2부터 끝까지예요.
+
+### copy와 독립 사본
+
+슬라이스를 다른 변수에 그냥 대입하면 같은 기반 배열을 공유해요. 독립적인 사본을 만들려면 새 슬라이스를 만들고 `copy`로 원소를 복사해요.
+
+```go
+s := []int{1, 2, 3}
+t := s
+t[0] = 9
+fmt.Println(s) // [9 2 3]
+
+u := make([]int, len(s))
+n := copy(u, s)
+u[1] = 8
+fmt.Println(n, s, u) // 3 [9 2 3] [9 8 3]
+```
+
+- `copy(dst, src)`는 `src`의 원소를 `dst`의 앞쪽으로 복사해요.
+- 복사하는 개수는 `dst`와 `src` 중 짧은 쪽의 길이예요. `dst`의 길이는 바뀌지 않아요.
+- 반환값은 실제로 복사한 원소 개수예요. 그래서 `copy`를 쓸 때는 보통 `dst`를 `make([]int, len(src))`처럼 `src`와 같은 길이로 먼저 만들어요.
+
+```go
+dst := make([]int, 2)
+n := copy(dst, s) // n은 2, dst는 [9 2]
+```
+
+### 2차원 슬라이스와 행 공유
+
+`[][]int`는 슬라이스의 슬라이스예요. 바깥 슬라이스의 각 원소가 한 행을 나타내는 슬라이스예요.
+
+```go
+grid := [][]int{{1, 2}, {3, 4}}
+grid[0][1] = 20
+fmt.Println(grid) // [[1 20] [3 4]]
+
+row := []int{0, 0}
+shared := [][]int{row, row}
+shared[0][0] = 1
+fmt.Println(shared) // [[1 0] [1 0]]
+```
+
+`shared`처럼 같은 행 슬라이스 `row`를 두 번 넣으면 두 행이 같은 기반 배열을 공유해요. 그래서 `shared[0][0] = 1`이 `shared[1][0]`도 바꿔요. 행마다 독립이려면 각 행을 따로 만들어야 해요.
+
+```go
+grid := make([][]int, 2)
+for r := range grid {
+	grid[r] = make([]int, 2)
+}
+grid[0][0] = 1
+fmt.Println(grid) // [[1 0] [0 0]]
+```
+
+행마다 길이가 달라도 돼요. 예를 들어 첫 행은 길이 2, 둘째 행은 길이 3으로 각각 `make`하면 삼각형 모양의 2차원 슬라이스도 만들 수 있어요.
+</Section>
+
+<Section kind="examples">
+실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="slice-slicing" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	s := []int{10, 20, 30, 40, 50}
+	t := s[1:4]
+	fmt.Println(t, len(t))
+	t[0] = 99
+	fmt.Println(s)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="slice-copy" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	s := []int{1, 2, 3}
+	dst := make([]int, 2)
+	n := copy(dst, s)
+	dst[0] = 9
+	fmt.Println(n, dst)
+	fmt.Println(s)
+}
+```
+
+</RunnableExample>
+
+아래 예제는 같은 행 슬라이스를 두 번 넣었을 때 생기는 공유를 보여 줘요.
+
+<RunnableExample id="slice-2d" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	row := []int{0, 0}
+	grid := [][]int{row, row}
+	grid[0][0] = 1
+	grid[1][1] = 2
+	fmt.Println(grid)
+	fmt.Println(row)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`slice-slicing` 예제부터 따라가 봐요.
+
+1. `s`는 길이 5인 슬라이스예요. `t := s[1:4]`는 인덱스 1, 2, 3을 잘라 `[20 30 40]`을 만들어요.
+1. `len(t)`는 `4 - 1 = 3`이라서 `fmt.Println(t, len(t))`는 `[20 30 40] 3`을 출력해요.
+1. `t[0]`은 `s[1]`과 같은 기반 배열 자리예요. 그래서 `t[0] = 99`를 하면 `s[1]`도 `99`가 돼요.
+1. `fmt.Println(s)`는 `[10 99 30 40 50]`을 출력해요.
+
+`slice-copy` 예제에서 `s`는 길이 3, `dst`는 길이 2예요. `copy(dst, s)`는 짧은 쪽 길이인 2개만 복사하고 `2`를 반환해요. `dst[0] = 9`는 `dst`만 바꾸므로 `s`는 `[1 2 3]` 그대로예요. 출력은 차례로 `2 [9 2]`, `[1 2 3]`이에요.
+
+`slice-2d` 예제에서 `grid`의 두 행은 같은 `row` 슬라이스를 가리켜요. `grid[0][0] = 1`과 `grid[1][1] = 2`를 하면 `row`가 `[1 2]`가 되고, 두 행 모두 같은 배열을 보고 있으므로 `grid`는 `[[1 2] [1 2]]`, `row`는 `[1 2]`를 출력해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.slice-high-exclusive">
+<Wrong>`s[1:3]`은 인덱스 1, 2, 3 세 원소를 담는다.</Wrong>
+<Actual>`s[low:high]`의 `high`는 포함하지 않아요. `s[1:3]`은 인덱스 1, 2 두 원소만 담고 길이는 2예요.</Actual>
+<Right>자르는 범위는 `low` 이상 `high` 미만이라고 기억해요. 길이는 `high - low`예요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.slice-shares-backing">
+<Wrong>`t := s[1:3]`으로 자른 슬라이스는 원본과 별개라서 `t[0]`을 바꿔도 `s`는 그대로다.</Wrong>
+<Actual>자른 슬라이스는 원본과 같은 기반 배열을 공유해요. 그래서 `t[0]`을 바꾸면 `s[1]`도 바뀌어요.</Actual>
+<Right>원본과 독립적으로 쓰고 싶으면 `make`로 새 슬라이스를 만들고 `copy`로 복사해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.slice-assign-shares">
+<Wrong>`t := s`로 슬라이스를 대입하면 원소가 복사되어 `t`를 바꿔도 `s`는 그대로다.</Wrong>
+<Actual>슬라이스 대입은 같은 기반 배열을 가리키는 헤더를 복사해요. 그래서 `t[0]`을 바꾸면 `s[0]`도 바뀌어요.</Actual>
+<Right>독립 사본이 필요하면 `make`로 새 슬라이스를 만들고 `copy`로 복사해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.copy-grows-destination">
+<Wrong>`copy(dst, src)`는 `dst`가 짧아도 `src` 길이만큼 늘려서 모두 복사한다.</Wrong>
+<Actual>`copy`는 `dst`의 기존 길이까지만 복사하고 `dst`의 길이를 바꾸지 않아요. 반환값은 실제로 복사한 개수예요.</Actual>
+<Right>모든 원소를 복사하려면 먼저 `make([]int, len(src))`처럼 `dst`를 같은 길이로 만들어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.two-dim-inner-aliasing">
+<Wrong>`row := []int{0, 0}`을 `[][]int{row, row}`처럼 두 번 넣으면 행마다 복사본이 생긴다.</Wrong>
+<Actual>두 행이 같은 `row` 슬라이스를 공유해요. 그래서 한 행을 바꾸면 다른 행도 같이 바뀌어요.</Actual>
+<Right>행마다 독립이려면 반복문 안에서 각 행을 `make`로 따로 만들어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.two-dim-jagged">
+<Wrong>`[][]int`는 모든 행의 길이가 같아야만 만들 수 있다.</Wrong>
+<Actual>`[][]int`는 슬라이스의 슬라이스라서 행마다 길이가 달라도 돼요. 각 행을 필요한 길이로 따로 `make`하면 돼요.</Actual>
+<Right>바깥 슬라이스의 길이와 각 행의 길이는 따로 정해진다고 생각해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+슬라이스를 함수에 넘기면 같은 기반 배열을 공유해요. 그래서 함수가 받은 슬라이스의 원소를 바꾸면 호출한 쪽 슬라이스에도 보여요. 원본을 보호해야 하는 함수는 시작할 때 `make`와 `copy`로 사본을 만들어요. 2차원 슬라이스를 만들 때는 바깥만 `make([][]int, rows)`로 만들고 각 행을 따로 `make`해야 행끼리 섞이는 실수를 피할 수 있어요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.slices.slice-ops.check-slicing" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 슬라이스 자르기와 기반 배열 공유, copy와 독립 사본, 2차원 슬라이스의 행 공유를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `s[low:high]`는 `low`부터 `high` 바로 앞까지 자르고, 원본과 같은 기반 배열을 공유해요.
+- `t := s`는 같은 배열을 공유하므로 독립 사본은 `make`로 만든 뒤 `copy(dst, src)`로 만들어요. `copy`는 목적지 길이까지만 복사하고 개수를 돌려줘요.
+- `[][]int`는 슬라이스의 슬라이스이고, 같은 행 슬라이스를 여러 번 넣으면 행이 배열을 공유해요. 행마다 독립이려면 각 행을 따로 만들어요.
+</Section>
+
+<Section kind="next">
+다음 모듈에서는 키와 값을 묶어 저장하는 맵과, 문자열을 바이트·룬으로 다루는 방법을 배워요.
+</Section>

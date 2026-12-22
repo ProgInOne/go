@@ -1,0 +1,63 @@
+id: go-basics.slices.slice-ops.implement-clone
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.slice.copy, weight: 1 }
+tags: [slice, copy, implement]
+estimatedSeconds: 150
+prompt: |
+  `s`와 같은 길이와 원소를 가진 독립적인 새 슬라이스를 돌려주는 `Clone` 함수를 완성하세요.
+
+  `make`로 새 슬라이스를 만들고 `copy`로 복사하세요.
+spec:
+  entry: Clone
+  starter: |
+    package main
+
+    func Clone(s []int) []int {
+    	return nil
+    }
+  solution: |
+    package main
+
+    func Clone(s []int) []int {
+    	out := make([]int, len(s))
+    	copy(out, s)
+    	return out
+    }
+  checks:
+    - id: basic
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['[]int{1, 2, 3}']
+      description: '`Clone([1 2 3])`은 `[1 2 3]`'
+    - id: uses-make-copy
+      kind: source
+      description: '`make`로 새 슬라이스를 만들고 `copy`로 복사함'
+      require:
+        - { call: make }
+        - { call: copy }
+        - { call: len }
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['[]int{}']
+    - id: single
+      kind: call
+      args: ['[]int{7}']
+      want: ['[]int{7}']
+      hidden: true
+misconceptions: [go.mc.slice-assign-shares]
+hints:
+  - '`make([]int, len(s))`로 `s`와 같은 길이의 새 슬라이스를 만들어요.'
+  - '`copy(out, s)`는 `s`의 원소를 `out`에 복사해요.'
+  - '복사한 뒤 `return out`으로 새 슬라이스를 돌려줘요.'
+explanation: |
+  `make`로 새 슬라이스를 만든 뒤 `copy`로 원소를 복사하면 돼요.
+
+  `out := make([]int, len(s))`는 `s`와 같은 길이의 새 기반 배열을 가진 슬라이스를 만들어요. `copy(out, s)`로 원소를 모두 복사하고 `return out`으로 반환해요. `t := s`처럼 대입만 하면 같은 배열을 공유하지만, 이렇게 하면 독립 사본이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

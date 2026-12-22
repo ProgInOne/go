@@ -1,0 +1,23 @@
+id: go-basics.slices.slices-review
+title: 배열과 슬라이스 복습
+summary: 배열의 타입과 값 복사, 슬라이스 리터럴·make·append·len/cap, nil과 빈 슬라이스, 자르기와 공유, copy, 2차원 슬라이스를 확인하는 모듈 평가입니다.
+kind: assessment
+importance: standard
+estimatedMinutes: { read: 3, practice: 25 }
+concepts:
+  reviewed:
+    - go.array.type-length
+    - go.array.literal-index
+    - go.array.value-copy
+    - go.slice.literal-make
+    - go.slice.append
+    - go.slice.nil-empty
+    - go.slice.slicing
+    - go.slice.copy
+    - go.slice.two-dim
+assessment:
+  passRatio: 0.7
+objectives:
+  - 배열 길이와 값 복사, 슬라이스의 len·cap과 append를 구분해 설명할 수 있다.
+  - nil 슬라이스와 빈 슬라이스, 자르기와 기반 배열 공유, copy의 동작을 예측할 수 있다.
+  - 2차원 슬라이스의 행 공유를 이해하고 코드의 실수를 찾아 고칠 수 있다.

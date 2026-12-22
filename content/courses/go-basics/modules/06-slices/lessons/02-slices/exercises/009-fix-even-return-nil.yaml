@@ -1,0 +1,81 @@
+id: go-basics.slices.slices.fix-even-return-nil
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.slice.nil-empty, weight: 1 }
+tags: [slice, nil, empty, apply]
+estimatedSeconds: 240
+prompt: 아래 프로그램은 `even([]int{1, 3, 5})`가 `nil`이 아닌 빈 슬라이스를 돌려주길 원해요. 그래서 `out == nil`이 `false`로 출력되어야 하는데 지금은 `true`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`out == nil`이 `false`여야 하는데 `true`가 출력돼요. `out`은 빈 슬라이스로 `[]`가 출력돼야 해요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func even(nums []int) []int {
+    	var out []int
+    	for _, n := range nums {
+    		if n%2 == 0 {
+    			out = append(out, n)
+    		}
+    	}
+    	return out
+    }
+
+    func main() {
+    	out := even([]int{1, 3, 5})
+    	fmt.Println(out == nil)
+    	fmt.Println(out)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func even(nums []int) []int {
+    	out := []int{}
+    	for _, n := range nums {
+    		if n%2 == 0 {
+    			out = append(out, n)
+    		}
+    	}
+    	return out
+    }
+
+    func main() {
+    	out := even([]int{1, 3, 5})
+    	fmt.Println(out == nil)
+    	fmt.Println(out)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        false
+        []
+      description: '`false` 다음 줄에 `[]`가 출력됨'
+    - id: non-nil-empty
+      kind: source
+      description: '`out`을 `var`가 아니라 빈 슬라이스 리터럴 `[]int{}`로 만듦'
+      require:
+        - { shortVarDecl: out }
+        - { call: append }
+      forbid:
+        - { varDecl: out }
+  maxEditDistance: 4
+  bugMisconception: go.mc.empty-literal-is-nil
+misconceptions: [go.mc.empty-literal-is-nil]
+hints:
+  - '`var out []int`로 만든 슬라이스는 `nil` 슬라이스예요.'
+  - '`nil`이 아닌 빈 슬라이스는 `out := []int{}`로 만들어요.'
+  - '`out := []int{}`로 바꿔도 `append`로 원소를 추가할 수 있어요.'
+explanation: |
+  `var out []int`를 `out := []int{}`로 바꾸면 돼요.
+
+  `var out []int`는 `nil` 슬라이스라서 아무 원소도 추가하지 않으면 `nil` 그대로 반환돼요. `out := []int{}`는 `nil`이 아닌 빈 슬라이스라서 `out == nil`이 `false`가 돼요. `append`도 그대로 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

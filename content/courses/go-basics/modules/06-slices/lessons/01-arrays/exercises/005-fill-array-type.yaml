@@ -1,0 +1,36 @@
+id: go-basics.slices.arrays.fill-array-type
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.array.type-length, weight: 1 }
+tags: [array, type]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 배열 타입을 채워 `a`를 길이 2인 정수 배열, `b`를 길이 3인 정수 배열로 만드세요.
+spec:
+  mode: text
+  template: |
+    var a {{blank:a-type}} = [2]int{1, 2}
+    var b {{blank:b-type}} = [3]int{1, 2, 3}
+    fmt.Println(len(a), len(b))
+  blanks:
+    - id: a-type
+      accept: ['[2]int']
+      width: 8
+      misconceptionMap: { 'int': go.mc.array-length-not-type }
+    - id: b-type
+      accept: ['[3]int']
+      width: 8
+misconceptions: [go.mc.array-length-not-type]
+hints:
+  - 배열 타입은 대괄호 안에 길이를 적고 뒤에 원소 타입을 이어 써요.
+  - '`a`의 길이는 `2`이고 원소 타입은 `int`예요.'
+  - '`[2]int`와 `[3]int`처럼 길이를 대괄호 안에 적어요.'
+explanation: |
+  빈칸은 차례대로 `[2]int`, `[3]int`예요.
+
+  Go 배열 타입은 `[길이]원소타입` 모양이에요. `a`는 길이 2인 정수 배열이라서 `[2]int`, `b`는 길이 3인 정수 배열이라서 `[3]int`예요. 길이는 타입의 일부라서 두 타입은 서로 다르고, 그래서 `len(a)`는 `2`, `len(b)`는 `3`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

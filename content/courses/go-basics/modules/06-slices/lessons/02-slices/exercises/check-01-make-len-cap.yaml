@@ -1,0 +1,27 @@
+id: go-basics.slices.slices.check-make-len-cap
+type: true_false
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.slice.literal-make, weight: 1 }
+tags: [slice, make, len, cap]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`s := make([]int, 2, 4)`의 `len(s)`는 `2`, `cap(s)`는 `4`이고, `s = append(s, 1)`을 하면 `len(s)`는 `3`이 된다.'
+  answer: true
+  misconceptionIfWrong: go.mc.slice-make-len-cap
+misconceptions: [go.mc.slice-make-len-cap]
+hints:
+  - '`make([]int, 길이, 용량)`에서 각 인자가 무엇인지 떠올려 보세요.'
+  - '길이 2, 용량 4인 슬라이스에 원소를 하나 추가하면 길이는 어떻게 될까요?'
+  - '두 번째 인자가 길이, 세 번째 인자가 용량이고 `append` 후 길이는 3이 돼요.'
+explanation: |
+  맞는 설명이에요.
+
+  `make([]int, 2, 4)`는 길이 2, 용량 4인 슬라이스를 만들어요. `s = append(s, 1)`은 남은 용량이 있어 원소를 하나 더 담고 길이가 3이 돼요. 용량은 4 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

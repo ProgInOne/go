@@ -1,0 +1,66 @@
+id: go-basics.slices.slices-review.implement-merge
+type: implement_function
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.slice.copy, weight: 1 }
+tags: [slice, copy, apply, implement, assessment]
+estimatedSeconds: 220
+prompt: |
+  정수 슬라이스 `a`와 `b`를 차례로 이어 붙인 **새 슬라이스**를 돌려주는 `Merge` 함수를 완성하세요. 결과는 `a`, `b`와 기반 배열을 공유하지 않아야 해요.
+
+  `make`로 `len(a)+len(b)` 길이의 슬라이스를 만들고 `copy`로 복사하세요.
+spec:
+  entry: Merge
+  starter: |
+    package main
+
+    func Merge(a, b []int) []int {
+    	return a
+    }
+  solution: |
+    package main
+
+    func Merge(a, b []int) []int {
+    	out := make([]int, len(a)+len(b))
+    	n := copy(out, a)
+    	copy(out[n:], b)
+    	return out
+    }
+  checks:
+    - id: two-slices
+      kind: call
+      args: ['[]int{1, 2}', '[]int{3, 4}']
+      want: ['[]int{1, 2, 3, 4}']
+      description: '`Merge([1 2], [3 4])`는 `[1 2 3 4]`'
+    - id: uses-make-copy
+      kind: source
+      description: '`make`로 새 슬라이스를 만들고 `copy`로 복사함'
+      require:
+        - { call: make }
+        - { call: copy }
+        - { call: len }
+    - id: empty-first
+      kind: call
+      args: ['[]int{}', '[]int{5}']
+      want: ['[]int{5}']
+      hidden: true
+    - id: both-empty
+      kind: call
+      args: ['[]int{}', '[]int{}']
+      want: ['[]int{}']
+      hidden: true
+misconceptions: [go.mc.slice-assign-shares]
+hints:
+  - '`out := make([]int, len(a)+len(b))`로 결과를 담을 새 슬라이스를 만들어요.'
+  - '`n := copy(out, a)`로 `a`를 앞에 복사하고, `copy(out[n:], b)`로 `b`를 이어서 복사해요.'
+  - '복사가 끝나면 `return out`으로 새 슬라이스를 돌려줘요.'
+explanation: |
+  `a`와 `b`의 길이를 합친 새 슬라이스를 만든 뒤 `copy`로 차례대로 복사하면 돼요.
+
+  `out := make([]int, len(a)+len(b))`로 `a`와 `b`를 합친 길이의 새 슬라이스를 만들어요. `n := copy(out, a)`는 `out`의 앞에 `a`를 복사하고 복사한 개수를 `n`에 담아요. `copy(out[n:], b)`는 `out`의 `n`번째 자리부터 `b`를 복사해요. `out`은 새 배열을 쓰므로 `a`, `b`와 독립적이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

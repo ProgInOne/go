@@ -1,0 +1,37 @@
+id: go-basics.slices.slices-review.fill-slicing
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.slice.slicing, weight: 1 }
+tags: [slice, slicing, assessment]
+estimatedSeconds: 60
+prompt: '`s`에서 인덱스 1, 2, 3 원소를 잘라 `t`에 담으려고 해요. `3 [20 30 40]`이 출력되도록 빈칸을 채우세요.'
+spec:
+  mode: text
+  template: |
+    s := []int{10, 20, 30, 40, 50}
+    t := s[{{blank:low}}:{{blank:high}}]
+    fmt.Println(len(t), t)
+  blanks:
+    - id: low
+      accept: ['1']
+      width: 2
+    - id: high
+      accept: ['4']
+      width: 2
+      misconceptionMap: { '3': go.mc.slice-high-exclusive }
+misconceptions: [go.mc.slice-high-exclusive]
+hints:
+  - '`s[low:high]`는 `low`부터 `high` 바로 앞까지 잘라요.'
+  - '인덱스 1, 2, 3을 담으려면 `low`는 `1`, `high`는 `4`예요.'
+  - '`s[1:4]`는 `[20 30 40]`을 잘라요.'
+explanation: |
+  빈칸은 차례대로 `1`, `4`예요.
+
+  `s[1:4]`는 인덱스 `1`, `2`, `3` 세 원소 `[20 30 40]`을 잘라요. `len(t)`는 `3`이라서 `3 [20 30 40]`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

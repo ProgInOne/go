@@ -1,0 +1,60 @@
+id: go-basics.slices.arrays.fix-array-copy-arg
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.array.value-copy, weight: 1 }
+tags: [array, copy, function, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `update(a)`로 배열의 첫 원소를 `99`로 바꿔 `[99 2 3]`을 출력하려고 해요. 그런데 `[1 2 3]`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`[99 2 3]`이 출력되어야 하는데 `[1 2 3]`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func update(arr [3]int) {
+    	arr[0] = 99
+    }
+
+    func main() {
+    	a := [3]int{1, 2, 3}
+    	update(a)
+    	fmt.Println(a)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func update(arr [3]int) [3]int {
+    	arr[0] = 99
+    	return arr
+    }
+
+    func main() {
+    	a := [3]int{1, 2, 3}
+    	updated := update(a)
+    	fmt.Println(updated)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "[99 2 3]"
+      description: '`[99 2 3]`이 출력됨'
+  maxEditDistance: 10
+  bugMisconception: go.mc.array-assign-shares
+misconceptions: [go.mc.array-assign-shares]
+hints:
+  - 함수에 배열을 넘기면 복사본이 전달돼서 함수 안에서 바꾼 값이 `main`의 `a`에 보이지 않아요.
+  - 함수가 바뀐 배열을 돌려주게 하고, `main`에서 그 반환값을 받아 출력해 보세요.
+  - '`func update(arr [3]int) [3]int`로 바꾸고 `return arr`을 추가한 뒤, `updated := update(a)`를 출력해요.'
+explanation: |
+  `update`가 바뀐 배열을 반환하게 고치면 돼요.
+
+  Go에서 배열은 값 타입이라서 함수에 인자로 넘기면 배열 전체가 복사돼요. 그래서 `update(a)` 안에서 `arr[0]`을 바꿔도 `main`의 `a`는 그대로예요. `update`의 반환 타입을 `[3]int`로 바꾸고 `return arr`로 바뀐 배열을 돌려주게 한 뒤, `main`에서 반환값을 받아 출력하면 `[99 2 3]`이 나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

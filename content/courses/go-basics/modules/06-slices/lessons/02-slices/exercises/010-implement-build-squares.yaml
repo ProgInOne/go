@@ -1,0 +1,65 @@
+id: go-basics.slices.slices.implement-build-squares
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.slice.literal-make, weight: 1 }
+tags: [slice, make, append, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  `1`부터 `n`까지의 제곱을 차례대로 담은 슬라이스를 돌려주는 `BuildSquares` 함수를 완성하세요.
+
+  `make([]int, 0, n)`으로 길이 0, 용량 `n`인 슬라이스를 만든 뒤 `append`로 값을 채우세요.
+spec:
+  entry: BuildSquares
+  starter: |
+    package main
+
+    func BuildSquares(n int) []int {
+    	return []int{}
+    }
+  solution: |
+    package main
+
+    func BuildSquares(n int) []int {
+    	out := make([]int, 0, n)
+    	for i := 1; i <= n; i++ {
+    		out = append(out, i*i)
+    	}
+    	return out
+    }
+  checks:
+    - id: three
+      kind: call
+      args: ['3']
+      want: ['[]int{1, 4, 9}']
+      description: '`BuildSquares(3)`은 `[1 4 9]`'
+    - id: zero
+      kind: call
+      args: ['0']
+      want: ['[]int{}']
+      description: '`BuildSquares(0)`은 빈 슬라이스'
+    - id: uses-make-append
+      kind: source
+      description: '`make`로 슬라이스를 만들고 `append`로 값을 채움'
+      require:
+        - { call: make }
+        - { call: append }
+    - id: five
+      kind: call
+      args: ['5']
+      want: ['[]int{1, 4, 9, 16, 25}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`out := make([]int, 0, n)`은 길이 0, 용량 `n`인 슬라이스를 만들어요.'
+  - '`for i := 1; i <= n; i++`로 `1`부터 `n`까지 반복해요.'
+  - '`out = append(out, i*i)`로 각 수의 제곱을 붙여요.'
+explanation: |
+  길이 0, 용량 `n`인 슬라이스를 만든 뒤 `1`부터 `n`까지의 제곱을 `append`로 채우면 돼요.
+
+  `out := make([]int, 0, n)`은 들어 있는 원소는 없지만 `n`개를 담을 용량을 확보해요. `for i := 1; i <= n; i++`에서 `out = append(out, i*i)`로 `1`, `4`, `9`, ...를 차례로 붙여요. `n`이 `0`이면 반복이 실행되지 않아 빈 슬라이스 `[]int{}`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,26 @@
+id: go-basics.slices.slice-ops.tf-copy-return
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.slice.copy, weight: 1 }
+tags: [slice, copy]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`copy(dst, src)`는 `dst`의 길이를 늘리지 않고, 실제로 복사한 원소 개수를 돌려준다.'
+  answer: true
+  misconceptionIfWrong: go.mc.copy-grows-destination
+misconceptions: [go.mc.copy-grows-destination]
+hints:
+  - '`copy(dst, src)`에서 `dst`와 `src` 중 어느 길이만큼 복사하는지 떠올려 보세요.'
+  - '`cnt := copy(dst, src)`처럼 반환값을 받을 수 있어요. 이 값은 무엇일까요?'
+  - '`copy`는 `dst`의 길이를 바꾸지 않고 복사한 개수만 돌려줘요.'
+explanation: |
+  맞는 설명이에요.
+
+  `copy(dst, src)`는 `src`의 원소를 `dst`의 앞쪽으로 복사해요. 복사하는 개수는 `dst`와 `src` 중 짧은 쪽 길이이고, `dst`의 길이는 바뀌지 않아요. 반환값은 실제로 복사한 원소 개수예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

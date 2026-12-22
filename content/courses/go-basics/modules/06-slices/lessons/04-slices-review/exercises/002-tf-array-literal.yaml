@@ -1,0 +1,27 @@
+id: go-basics.slices.slices-review.tf-array-literal
+type: true_false
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.array.literal-index, weight: 1 }
+tags: [array, literal, assessment]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`nums := [3]int{1, 2}`에서 `nums`의 길이는 `2`이고 나머지 자리는 비어 있다.'
+  answer: false
+  misconceptionIfWrong: go.mc.array-literal-fills-zero
+misconceptions: [go.mc.array-literal-fills-zero]
+hints:
+  - 배열의 길이는 리터럴에 적은 값이 아니라 타입의 길이를 따라요.
+  - 리터럴에 적지 않은 자리는 제로 값으로 채워져요.
+  - '`nums`의 길이는 `3`이고 세 번째 원소는 `0`이에요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  `nums`의 타입은 `[3]int`라서 길이는 `3`이에요. 리터럴에 적지 않은 자리는 제로 값 `0`으로 채워져 `nums`는 `[1 2 0]`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

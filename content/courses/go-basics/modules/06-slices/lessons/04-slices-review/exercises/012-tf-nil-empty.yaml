@@ -1,0 +1,37 @@
+id: go-basics.slices.slices-review.tf-nil-empty
+type: true_false
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.slice.nil-empty, weight: 1 }
+tags: [slice, nil, assessment]
+estimatedSeconds: 70
+prompt: 다음 설명이 맞는지 판단하고, 그 이유로 알맞은 것을 고르세요.
+spec:
+  statement: '`var s []int`와 `t := []int{}`는 둘 다 길이가 `0`이지만 `s == nil`은 `true`, `t == nil`은 `false`이다.'
+  answer: true
+  misconceptionIfWrong: go.mc.empty-literal-is-nil
+  requireReason: true
+  reasons:
+    - id: var-nil
+      text: '`var s []int`는 `nil` 슬라이스이고 `[]int{}`는 `nil`이 아닌 빈 슬라이스예요.'
+      correct: true
+    - id: both-nil
+      text: 둘 다 원소가 없어서 모두 `nil` 슬라이스예요.
+      misconception: go.mc.empty-literal-is-nil
+    - id: compile-error
+      text: '`var s []int`는 아직 값이 없어서 `== nil`을 평가하면 컴파일 오류가 나요.'
+misconceptions: [go.mc.empty-literal-is-nil]
+hints:
+  - '`var s []int`와 `[]int{}`가 `nil`인지 각각 떠올려 보세요.'
+  - '`[]int{}`는 원소가 없지만 `nil`은 아니에요.'
+  - '`var s []int`는 `s == nil`이 참이고 `[]int{}`는 거짓이에요.'
+explanation: |
+  맞는 설명이에요.
+
+  `var s []int`는 초기값 없이 선언한 슬라이스라서 `nil` 슬라이스예요. 반면 `t := []int{}`는 `nil`이 아닌 빈 슬라이스예요. 둘 다 `len`은 `0`이지만 `s == nil`은 `true`, `t == nil`은 `false`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

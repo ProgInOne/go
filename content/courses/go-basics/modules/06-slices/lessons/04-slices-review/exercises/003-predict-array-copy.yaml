@@ -1,0 +1,42 @@
+id: go-basics.slices.slices-review.predict-array-copy
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.array.value-copy, weight: 1 }
+tags: [array, copy, predict-output, assessment]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	a := [3]int{1, 2, 3}
+    	b := a
+    	b[1] = 20
+    	fmt.Println(a)
+    	fmt.Println(b)
+    }
+  answerKind: output
+misconceptions: [go.mc.array-assign-shares]
+hints:
+  - 배열은 값 타입이라서 대입할 때 원소 전체가 복사돼요.
+  - '`b := a` 뒤에 `b[1] = 20`을 해도 `a`는 바뀌지 않아요.'
+  - '`a`는 `[1 2 3]`, `b`는 `[1 20 3]`이에요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  [1 2 3]
+  [1 20 3]
+  ```
+
+  배열은 값 타입이라서 `b := a`는 `a`의 원소를 모두 복사해 `b`에 담아요. 그래서 `b[1] = 20`은 `b`만 바꾸고 `a`는 `[1 2 3]` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

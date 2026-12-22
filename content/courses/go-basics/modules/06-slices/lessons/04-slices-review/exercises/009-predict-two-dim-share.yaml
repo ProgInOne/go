@@ -1,0 +1,43 @@
+id: go-basics.slices.slices-review.predict-two-dim-share
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.slice.two-dim, weight: 1 }
+tags: [slice, two-dim, predict-output, assessment]
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	row := []int{0, 0}
+    	grid := [][]int{row, row}
+    	grid[0][0] = 1
+    	grid[1][1] = 2
+    	fmt.Println(grid)
+    	fmt.Println(row)
+    }
+  answerKind: output
+misconceptions: [go.mc.two-dim-inner-aliasing]
+hints:
+  - '`[][]int{row, row}`는 같은 `row` 슬라이스를 두 행에 넣어요.'
+  - 두 행이 같은 기반 배열을 공유해요.
+  - '`grid[0][0] = 1`과 `grid[1][1] = 2`는 결국 같은 배열 `row`를 바꿔요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  [[1 2] [1 2]]
+  [1 2]
+  ```
+
+  `grid`의 두 행은 모두 같은 `row` 슬라이스를 가리켜요. `grid[0][0] = 1`은 `row[0]`을, `grid[1][1] = 2`는 `row[1]`을 바꿔서 `row`가 `[1 2]`가 돼요. 그래서 두 행 모두 `[1 2]`로 보여요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

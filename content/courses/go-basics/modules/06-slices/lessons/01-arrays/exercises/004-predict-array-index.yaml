@@ -1,0 +1,42 @@
+id: go-basics.slices.arrays.predict-array-index
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.array.literal-index, weight: 1 }
+tags: [array, index, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	nums := [4]int{5, 10, 15}
+    	nums[3] = 20
+    	fmt.Println(nums)
+    	fmt.Println(nums[1] + nums[len(nums)-1])
+    	fmt.Println(len(nums))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`nums`의 타입은 `[4]int`라서 길이는 `4`이고, 적지 않은 자리는 `0`이에요.'
+  - '`nums[3] = 20`으로 마지막 원소를 바꿨어요.'
+  - '`nums[1]`은 `10`, `nums[len(nums)-1]`은 `nums[3]`인 `20`이에요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  [5 10 15 20]
+  30
+  4
+  ```
+
+  `[4]int{5, 10, 15}`는 길이 4이고 네 번째 자리가 `0`으로 채워진 뒤, `nums[3] = 20`으로 바뀌어 `[5 10 15 20]`이 돼요. `nums[1]`은 `10`, `nums[len(nums)-1]`은 `nums[3]`인 `20`이라서 합은 `30`이에요. `len(nums)`는 `4`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

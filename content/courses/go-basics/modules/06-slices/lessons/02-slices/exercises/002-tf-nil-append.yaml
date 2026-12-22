@@ -1,0 +1,26 @@
+id: go-basics.slices.slices.tf-nil-append
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.slice.nil-empty, weight: 1 }
+tags: [slice, nil, append]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`var s []int`로 만든 `nil` 슬라이스에 `append(s, 1)`을 하면 panic이 나요.'
+  answer: false
+  misconceptionIfWrong: go.mc.nil-slice-not-appendable
+misconceptions: [go.mc.nil-slice-not-appendable]
+hints:
+  - '`nil` 슬라이스의 `len`과 `cap`은 얼마인지 떠올려 보세요.'
+  - '`append`는 슬라이스가 nil인지와 상관없이 새 슬라이스를 돌려줘요.'
+  - '`s = append(s, 1)`을 하면 `s`는 `[1]`이 돼요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  `nil` 슬라이스에도 `append`를 쓸 수 있어요. `s = append(s, 1)`은 새 슬라이스 `[1]`을 돌려주고 panic이 나지 않아요. `nil` 슬라이스의 `len`과 `cap`은 `0`이고 `range`로 순회해도 안전해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

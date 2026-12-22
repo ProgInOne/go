@@ -1,0 +1,15 @@
+id: go-basics.slices.arrays
+title: 배열
+summary: 배열 타입과 길이, 배열 리터럴·인덱스·len, 배열을 대입할 때의 값 복사를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.array.type-length, go.array.literal-index, go.array.value-copy]
+objectives:
+  - 배열 타입과 길이가 타입의 일부라는 것을 설명할 수 있다.
+  - 배열 리터럴과 인덱스, len으로 배열의 원소를 다룰 수 있다.
+  - 배열을 대입하거나 함수에 넘기면 값 전체가 복사된다는 것을 예측할 수 있다.
+  - 배열 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10
