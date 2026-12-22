@@ -19,6 +19,7 @@ ProgInOne Go 저장소의 모든 문서 목록과 읽는 순서입니다.
 | [문서 작성 규칙](/docs/documentation-style.md) | Google 문서화 가이드 기반 작성 규칙 |
 | [기여 가이드](/CONTRIBUTING.md) | 브랜치, 커밋, 리뷰, 완료 정의 |
 | [변경 이력](/CHANGELOG.md) | 릴리스별 변경 사항 |
+| [플랫폼 변경·기능 현황](https://github.com/ProgInOne/core/blob/develop/docs/platform-changes.md) | 공통 패키지 변화와 앱별 적용 현황. 작업 시작 전에 Go 열의 미적용 항목과 core 릴리스별 할 일을 확인합니다 |
 
 ## 설계
 
