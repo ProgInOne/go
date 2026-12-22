@@ -1,0 +1,30 @@
+id: go-basics.loops.loops-review.predict-if-initializer
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+- id: go.if.initializer
+  weight: 1
+tags:
+- if
+- initializer
+- assessment
+estimatedSeconds: 75
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tif n := 7; n%2 == 1 {\n\t\tfmt.Println(\"홀수\", n)\n\t} else {\n\t\tfmt.Println(\"짝수\", n)\n\t}\n}\n"
+  answerKind: output
+misconceptions: []
+hints:
+- '`if` 초기화 문에서 `n := 7`이 먼저 실행돼요.'
+- '`7 % 2`는 `1`이라서 조건 `n%2 == 1`이 참이에요.'
+- 참이면 `if` 블록이 실행되고 `else`는 건너뛰어요.
+explanation: |
+  출력은 `홀수 7`이에요.
+
+  `if n := 7; n%2 == 1`에서 `n`에 `7`을 담고 `7 % 2 == 1`이 참이라 `if` 블록을 실행해요. `fmt.Println`은 값 사이에 공백을 하나 넣으므로 `홀수 7`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

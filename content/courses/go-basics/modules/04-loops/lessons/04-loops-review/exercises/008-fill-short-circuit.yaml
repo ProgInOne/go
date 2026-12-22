@@ -1,0 +1,39 @@
+id: go-basics.loops.loops-review.fill-short-circuit
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+- id: go.logic.short-circuit
+  weight: 1
+tags:
+- logic
+- short-circuit
+- assessment
+estimatedSeconds: 60
+prompt: 빈칸을 채워 `n`이 `0`일 때도 나눗셈을 하지 않도록 단락 평가를 이용하세요. 출력은 `false`여야 해요.
+spec:
+  mode: text
+  template: |
+    n := 0
+    ok := n != 0 {{blank:op}} 10/n > 1
+    fmt.Println(ok)
+  blanks:
+  - id: op
+    accept:
+    - '&&'
+    width: 2
+misconceptions:
+- go.mc.short-circuit-evaluates-both
+hints:
+- '`n != 0`은 `0 != 0`이라 거짓이에요.'
+- 왼쪽이 거짓일 때 오른쪽을 계산하지 않는 논리 연산자는 무엇인가요?
+- '`&&`는 왼쪽이 거짓이면 오른쪽 `10/n > 1`을 계산하지 않아요.'
+explanation: |
+  빈칸은 `&&`예요.
+
+  `&&`는 왼쪽 피연산자가 거짓이면 오른쪽을 계산하지 않는 단락 평가를 해요. `n != 0`이 거짓이므로 `10/n`을 계산하지 않아 panic 없이 `ok`가 `false`가 돼요. `||`를 쓰면 왼쪽이 거짓이라 오른쪽을 계산해 `10 / 0`에서 panic이 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,37 @@
+id: go-basics.slices.slice-ops.mcq-slicing-length
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.slice.slicing, weight: 1 }
+tags: [slice, slicing]
+estimatedSeconds: 40
+prompt: '`s := []int{10, 20, 30, 40, 50}`일 때 `s[1:4]`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '길이는 `3`이고 원소는 `[20 30 40]`이에요.'
+    - id: b
+      text: '길이는 `4`이고 원소는 `[20 30 40 50]`이에요.'
+      misconception: go.mc.slice-high-exclusive
+      rationale: '`high`인 `4`는 포함하지 않아요. 인덱스 1, 2, 3 세 원소만 담겨요.'
+    - id: c
+      text: '길이는 `2`이고 원소는 `[20 30]`이에요.'
+      rationale: '`low`인 `1`부터 `high`인 `4` 바로 앞까지라서 세 원소예요.'
+    - id: d
+      text: '길이는 `3`이고 원소는 `[10 20 30]`이에요.'
+      rationale: '`low`인 `1`부터 시작하므로 `s[0]`인 `10`은 포함되지 않아요.'
+  correct: a
+misconceptions: [go.mc.slice-high-exclusive]
+hints:
+  - '`s[low:high]`는 `low`부터 시작해서 `high` 바로 앞까지 잘라요.'
+  - '`s[1:4]`에서 시작 인덱스는 `1`, 끝 인덱스는 `4`예요.'
+  - '인덱스 `1`, `2`, `3` 세 원소가 `[20 30 40]`으로 담겨요.'
+explanation: |
+  정답은 "길이는 `3`이고 원소는 `[20 30 40]`이에요"예요.
+
+  `s[1:4]`는 인덱스 `1`부터 `4` 바로 앞까지 잘라요. 그래서 `s[1]`, `s[2]`, `s[3]`인 `20`, `30`, `40` 세 원소를 담고, 길이는 `4 - 1 = 3`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

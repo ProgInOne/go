@@ -1,0 +1,44 @@
+id: go-basics.loops.flow.check-labeled-break
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+- id: go.flow.labels
+  weight: 1
+tags:
+- flow
+- labels
+estimatedSeconds: 45
+prompt: 바깥 반복문에 `outer:` 레이블이 붙어 있을 때, 안쪽 반복문에서 바깥 반복문까지 한 번에 빠져나오는 문장은 무엇인가요?
+spec:
+  options:
+  - id: a
+    text: '`break outer`'
+  - id: b
+    text: '`break`'
+    misconception: go.mc.label-unneeded-nested
+    rationale: 레이블 없는 `break`는 가장 가까운 안쪽 반복문만 빠져나와요.
+  - id: c
+    text: '`outer: break`'
+    misconception: go.mc.label-on-break
+    rationale: 레이블은 `break` 문 앞이 아니라 제어할 바깥 반복문 앞에 붙여요.
+  - id: d
+    text: '`continue outer`'
+    rationale: '`continue outer`는 반복을 완전히 끝내지 않고 바깥 반복의 다음 차례로 넘어가요.'
+  correct: a
+misconceptions:
+- go.mc.label-unneeded-nested
+- go.mc.label-on-break
+hints:
+- 바깥 반복문에 붙인 레이블 이름은 `outer`예요.
+- 레이블을 가리키려면 `break` 뒤에 레이블 이름을 적어요.
+- 바깥 반복을 완전히 끝내려면 `break outer`를 써요.
+explanation: |
+  정답은 `break outer`예요.
+
+  바깥 `for` 문 앞에 `outer:` 레이블을 붙였으므로 `break outer`를 만나면 안쪽 반복뿐 아니라 바깥 반복까지 한 번에 빠져나와요. `break`만 쓰면 안쪽 반복만 끝나고, `continue outer`는 바깥 반복의 다음 차례로 넘어갈 뿐 반복 전체를 끝내지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

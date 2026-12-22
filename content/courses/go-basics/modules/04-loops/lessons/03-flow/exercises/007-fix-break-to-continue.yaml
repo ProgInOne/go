@@ -1,0 +1,48 @@
+id: go-basics.loops.flow.fix-break-to-continue
+type: fix_bug
+difficulty: 3
+concepts:
+- id: go.flow.break-continue
+  weight: 1
+tags:
+- flow
+- break
+- continue
+- fix-bug
+estimatedSeconds: 180
+prompt: 아래 프로그램은 `3`의 배수만 건너뛰고 `1`, `2`, `4`, `5`를 한 줄씩 출력해야 하는데, 지금은 `1`, `2`만 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`1`, `2`, `4`, `5`가 한 줄씩 출력되어야 하는데 `1`, `2`만 출력되고 반복문이 끝나요.'
+  buggy: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 1; i <= 6; i++ {\n\t\tif i%3 == 0 {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(i)\n\t}\n}\n"
+  solution: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 1; i <= 6; i++ {\n\t\tif i%3 == 0 {\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Println(i)\n\t}\n}\n"
+  checks:
+  - id: output
+    kind: stdout
+    text: |
+      1
+      2
+      4
+      5
+    description: '`1`, `2`, `4`, `5`가 차례로 출력됨'
+  - id: loop
+    kind: source
+    description: '`for` 반복문을 사용함'
+    require:
+    - for: true
+  maxEditDistance: 1
+  bugMisconception: go.mc.continue-stops-loop
+misconceptions:
+- go.mc.continue-stops-loop
+hints:
+- '`i`가 `3`일 때 출력을 건너뛰되 반복문 전체를 끝내면 안 돼요.'
+- 반복문 전체를 끝내는 문장은 `break`예요.
+- 그번 반복만 건너뛰려면 `continue`를 써요.
+explanation: |
+  `break`를 `continue`로 고치면 돼요.
+
+  `i`가 `3`이 될 때 `break`를 만나면 반복문 전체를 빠져나와 `1`, `2`만 출력돼요. 그번 반복만 건너뛰고 다음 반복으로 가려면 `continue`를 써야 해서 `1`, `2`, `4`, `5`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

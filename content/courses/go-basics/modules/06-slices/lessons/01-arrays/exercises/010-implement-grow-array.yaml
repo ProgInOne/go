@@ -1,0 +1,61 @@
+id: go-basics.slices.arrays.implement-grow-array
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.array.type-length, weight: 1 }
+tags: [array, length, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  `[3]int` 배열을 받아 앞의 세 원소를 그대로 옮기고 나머지 두 자리를 `0`으로 채운 `[5]int` 배열을 돌려주는 `Grow` 함수를 완성하세요.
+
+  `range`로 입력 배열 `a`를 순회하며 `out`에 값을 복사하세요.
+spec:
+  entry: Grow
+  starter: |
+    package main
+
+    func Grow(a [3]int) [5]int {
+    	var out [5]int
+    	return out
+    }
+  solution: |
+    package main
+
+    func Grow(a [3]int) [5]int {
+    	var out [5]int
+    	for i := range a {
+    		out[i] = a[i]
+    	}
+    	return out
+    }
+  checks:
+    - id: first
+      kind: call
+      args: ['[3]int{1, 2, 3}']
+      want: ['[5]int{1, 2, 3, 0, 0}']
+      description: '`Grow([1 2 3])`은 `[1 2 3 0 0]`'
+    - id: copies
+      kind: source
+      description: '`range`로 `a`를 순회하며 `out`의 원소에 값을 대입함'
+      require:
+        - { range: true }
+        - { assign: out }
+    - id: second
+      kind: call
+      args: ['[3]int{7, 8, 9}']
+      want: ['[5]int{7, 8, 9, 0, 0}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`[3]int`와 `[5]int`는 길이가 달라서 서로 다른 타입이에요. `out`은 새 `[5]int` 배열이에요.'
+  - '`for i := range a`로 인덱스 `i`를 꺼내 `out[i] = a[i]`로 값을 옮겨요.'
+  - '`out`의 나머지 두 자리는 선언할 때의 제로 값 `0` 그대로 둬요.'
+explanation: |
+  `var out [5]int`를 만든 뒤 `range a`로 앞의 세 원소를 옮기면 돼요.
+
+  `for i := range a`는 `a`의 인덱스 `0`, `1`, `2`를 차례로 줘요. `out[i] = a[i]`로 값을 옮기면 `out`의 앞 세 자리가 채워지고, 뒤 두 자리는 `var out [5]int`의 제로 값 `0` 그대로 남아요. `[3]int{1, 2, 3}`을 넣으면 `[1 2 3 0 0]`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

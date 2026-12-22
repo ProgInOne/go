@@ -1,0 +1,49 @@
+id: go-basics.loops.loops-review.fix-for-loop-variable
+type: fix_bug
+difficulty: 3
+usage: assessment
+concepts:
+- id: go.for.loop-variable
+  weight: 1
+tags:
+- for
+- loop-variable
+- assessment
+estimatedSeconds: 150
+prompt: 아래 프로그램은 `0`부터 `4`까지 한 줄씩 출력해야 하는데 `2`와 `3`이 빠지고 `0`, `1`, `4`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`0`, `1`, `2`, `3`, `4`가 출력되어야 하는데 `2`와 `3`이 빠지고 `0`, `1`, `4`가 출력돼요.'
+  buggy: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < 5; i++ {\n\t\tfmt.Println(i)\n\t\tif i == 1 {\n\t\t\ti = 3\n\t\t}\n\t}\n}\n"
+  solution: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < 5; i++ {\n\t\tfmt.Println(i)\n\t}\n}\n"
+  checks:
+  - id: output
+    kind: stdout
+    text: |
+      0
+      1
+      2
+      3
+      4
+    description: '`0`, `1`, `2`, `3`, `4`가 차례로 출력됨'
+  - id: loop
+    kind: source
+    description: '`for` 반복문을 사용함'
+    require:
+    - for: true
+  maxEditDistance: 12
+  bugMisconception: go.mc.for-var-modification-ignored
+misconceptions:
+- go.mc.for-var-modification-ignored
+hints:
+- '`i`가 `1`일 때 `if` 블록이 실행돼요.'
+- '`i = 3`으로 반복 변수를 바꾸면 다음 증가식 `i++`가 실행되어 `i`가 `4`가 돼요.'
+- 본문에서 반복 변수를 바꾸는 `if` 블록을 지우면 `0`부터 `4`까지 출력돼요.
+explanation: |
+  본문의 `if i == 1 { i = 3 }` 블록을 지우면 돼요.
+
+  `i`가 `1`일 때 `1`을 출력하고 `i = 3`으로 바꿔요. 그다음 증가식 `i++`가 실행되어 `i`는 `4`가 되므로 `2`와 `3`을 건너뛰고 `4`를 출력해요. 본문에서 바꾼 반복 변수의 값이 다음 반복에 그대로 반영되기 때문이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

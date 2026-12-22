@@ -1,0 +1,70 @@
+id: go-basics.loops.flow.parsons-labeled-break
+type: parsons
+difficulty: 3
+concepts:
+- id: go.flow.labels
+  weight: 1
+tags:
+- flow
+- labels
+- parsons
+estimatedSeconds: 120
+prompt: '`i + j > 4`가 되는 순간 바깥 반복까지 모두 끝내고 `1 1`, `1 2`, `1 3`, `2 1`, `2 2`를 출력하도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.'
+spec:
+  lines:
+  - id: pkg
+    code: package main
+  - id: imp
+    code: import "fmt"
+  - id: fn
+    code: func main() {
+  - id: label
+    code: 'outer:'
+  - id: outer
+    code: for i := 1; i <= 3; i++ {
+  - id: inner
+    code: for j := 1; j <= 3; j++ {
+  - id: cond
+    code: if i+j > 4 {
+  - id: brk
+    code: break outer
+  - id: end-if
+    code: '}'
+  - id: out
+    code: fmt.Println(i, j)
+  - id: end-inner
+    code: '}'
+  - id: end-outer
+    code: '}'
+  - id: end-fn
+    code: '}'
+  distractors:
+  - id: brk-only
+    code: break
+    replaces: brk
+    misconception: go.mc.label-unneeded-nested
+  checks:
+  - id: output
+    kind: stdout
+    text: |
+      1 1
+      1 2
+      1 3
+      2 1
+      2 2
+    description: '`1 1`, `1 2`, `1 3`, `2 1`, `2 2`가 출력됨'
+misconceptions:
+- go.mc.label-unneeded-nested
+hints:
+- 레이블 `outer:`는 바깥 `for` 문 앞에 놓아요.
+- '`i + j > 4`일 때 바깥 반복까지 끝내려면 `break outer`를 써요.'
+- '`break`만 쓰면 안쪽 반복만 끝나서 `3 1`이 더 출력돼요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `outer:` → `for i := 1; i <= 3; i++ {` → `for j := 1; j <= 3; j++ {` → `if i+j > 4 {` → `break outer` → `}` → `fmt.Println(i, j)` → `}` → `}` → `}` 순서예요.
+
+  `i`가 `2`, `j`가 `3`일 때 `2 + 3 = 5 > 4`라서 `break outer`를 만나 바깥 반복까지 끝나요. `break`만 쓰면 안쪽 반복만 끝나고 바깥 반복이 계속되어 `3 1`까지 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,76 @@
+id: go-basics.loops.loops-review.implement-sum-not-divisible
+type: implement_function
+difficulty: 4
+usage: assessment
+concepts:
+- id: go.flow.break-continue
+  weight: 1
+tags:
+- flow
+- continue
+- assessment
+estimatedSeconds: 210
+prompt: '`SumNotDivisible(n, k int) int` 함수를 완성하세요. `1`부터 `n`까지의 정수 중 `k`로 나누어떨어지지 않는 수의 합을 반환하세요. `k`의 배수는 `continue`로 건너뛰고, `n`이 `0` 이하이면 `0`을 반환하세요. `k`는 `1` 이상이라고 가정해요.'
+spec:
+  entry: SumNotDivisible
+  starter: "package main\n\nfunc SumNotDivisible(n, k int) int {\n\treturn 0\n}\n"
+  solution: "package main\n\nfunc SumNotDivisible(n, k int) int {\n\ttotal := 0\n\tfor i := 1; i <= n; i++ {\n\t\tif i%k == 0 {\n\t\t\tcontinue\n\t\t}\n\t\ttotal += i\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: five-two
+    kind: call
+    args:
+    - '5'
+    - '2'
+    want:
+    - '9'
+  - id: six-three
+    kind: call
+    args:
+    - '6'
+    - '3'
+    want:
+    - '12'
+  - id: zero
+    kind: call
+    args:
+    - '0'
+    - '2'
+    want:
+    - '0'
+  - id: ten-four
+    kind: call
+    args:
+    - '10'
+    - '4'
+    want:
+    - '43'
+    hidden: true
+  - id: all
+    kind: call
+    args:
+    - '7'
+    - '1'
+    want:
+    - '0'
+    hidden: true
+  - id: ops
+    kind: source
+    description: '`for` 반복문과 `%` 연산을 사용함'
+    require:
+    - for: true
+    - binaryOp: '%'
+misconceptions:
+- go.mc.continue-stops-loop
+hints:
+- '`i % k == 0`이면 `i`는 `k`의 배수예요.'
+- '`k`의 배수일 때 `total += i`를 실행하지 않고 다음 반복으로 넘어가려면 `continue`를 써요.'
+- '`k`가 `1`이면 모든 수가 배수라서 반복을 거쳐도 `total`은 `0`이에요.'
+explanation: |
+  `for i := 1; i <= n; i++` 안에서 `if i%k == 0 { continue }`로 배수를 건너뛰고 `total += i`를 실행하면 돼요.
+
+  `n=5`, `k=2`이면 `1`, `3`, `5`만 더해 `9`, `n=6`, `k=3`이면 `1`, `2`, `4`, `5`를 더해 `12`예요. `continue`는 그번 반복만 건너뛰고 `i++`와 다음 조건 검사로 이어져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

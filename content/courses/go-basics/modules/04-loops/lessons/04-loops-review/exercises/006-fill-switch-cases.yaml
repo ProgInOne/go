@@ -1,0 +1,43 @@
+id: go-basics.loops.loops-review.fill-switch-cases
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+- id: go.switch.cases
+  weight: 1
+tags:
+- switch
+- cases
+- assessment
+estimatedSeconds: 75
+prompt: '`score`가 `55`일 때 `통과`, 이어서 `기본`이 출력되도록 빈칸을 채우세요.'
+spec:
+  mode: text
+  template: "score := 55\nswitch {\ncase score >= 90:\n\tfmt.Println(\"우수\")\ncase score >= 60, {{blank:extra}}:\n\tfmt.Println(\"통과\")\n\t{{blank:fw}}\ndefault:\n\tfmt.Println(\"기본\")\n}\n"
+  blanks:
+  - id: extra
+    accept:
+    - score == 55
+    width: 12
+  - id: fw
+    accept:
+    - fallthrough
+    width: 11
+    misconceptionMap:
+      break: go.mc.switch-fallthrough-by-default
+misconceptions:
+- go.mc.switch-fallthrough-by-default
+- go.mc.fallthrough-checks-next-condition
+hints:
+- 한 `case`에 쉼표로 두 조건을 나열할 수 있어요.
+- '`score`는 `55`라서 `score >= 60`은 거짓이고 `score == 55`가 참이면 이 `case`가 실행돼요.'
+- 다음 `default`의 본문으로 조건 검사 없이 이어 가는 키워드는 `fallthrough`예요.
+explanation: |
+  첫째 빈칸은 `score == 55`, 둘째 빈칸은 `fallthrough`예요.
+
+  `case score >= 60, score == 55:`는 두 조건 중 하나만 참이어도 실행돼요. `55`는 `score == 55` 덕분에 이 `case`에 들어가 `통과`를 출력하고, `fallthrough`를 만나 다음 `default`의 조건에 상관없이 본문으로 이어 가 `기본`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

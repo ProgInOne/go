@@ -1,0 +1,67 @@
+id: go-basics.loops.for.implement-sum-to
+type: implement_function
+difficulty: 3
+concepts:
+- id: go.for.forms
+  weight: 1
+tags:
+- for
+- implement
+estimatedSeconds: 180
+prompt: '`SumTo(n int) int` 함수를 완성하세요. `1`부터 `n`까지의 정수를 모두 더한 합을 반환하고, `n`이 `0` 이하이면 `0`을 반환하세요. `for` 반복문을 사용하세요.'
+spec:
+  entry: SumTo
+  starter: "package main\n\nfunc SumTo(n int) int {\n\treturn 0\n}\n"
+  solution: "package main\n\nfunc SumTo(n int) int {\n\ttotal := 0\n\tfor i := 1; i <= n; i++ {\n\t\ttotal += i\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: one
+    kind: call
+    args:
+    - '1'
+    want:
+    - '1'
+  - id: four
+    kind: call
+    args:
+    - '4'
+    want:
+    - '10'
+  - id: zero
+    kind: call
+    args:
+    - '0'
+    want:
+    - '0'
+  - id: negative
+    kind: call
+    args:
+    - '-3'
+    want:
+    - '0'
+    hidden: true
+  - id: ten
+    kind: call
+    args:
+    - '10'
+    want:
+    - '55'
+    hidden: true
+  - id: loop
+    kind: source
+    description: '`for` 반복문으로 합계를 계산함'
+    require:
+    - for: true
+misconceptions: []
+hints:
+- '`total`을 `0`으로 시작하고 `i`를 `1`부터 `n`까지 증가시켜요.'
+- '`i <= n`으로 조건을 쓰면 `n`도 합계에 포함돼요.'
+- '`n`이 `0` 이하이면 `for`의 조건이 처음부터 거짓이라 `total`이 `0`인 채로 반환돼요.'
+explanation: |
+  `total`을 `0`으로 두고 `for i := 1; i <= n; i++`로 `total += i`를 반복하면 돼요.
+
+  `n`이 `4`이면 `1 + 2 + 3 + 4 = 10`을 반환해요. `n`이 `0` 이하이면 `i <= n`이 처음부터 거짓이라 반복문을 실행하지 않고 `0`을 반환해요. 경계값 `n`을 포함하려면 `<=`를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

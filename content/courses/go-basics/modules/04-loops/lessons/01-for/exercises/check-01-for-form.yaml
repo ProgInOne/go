@@ -1,0 +1,42 @@
+id: go-basics.loops.for.check-for-form
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+- id: go.for.forms
+  weight: 1
+tags:
+- for
+- forms
+estimatedSeconds: 40
+prompt: Go에서 `3`부터 `1`까지 하나씩 줄어드는 반복을 하려고 해요. 올바른 `for` 문은 무엇인가요?
+spec:
+  options:
+  - id: a
+    text: '`for i := 3; i > 0; i-- { ... }`'
+  - id: b
+    text: '`for i := 3; i > 0; i++ { ... }`'
+    rationale: '`i++`는 `i`를 늘려서 조건 `i > 0`이 계속 참이 돼요. `3`부터 줄어드는 반복에는 `i--`를 써요.'
+  - id: c
+    text: '`while i := 3; i > 0; i-- { ... }`'
+    misconception: go.mc.for-while-keyword
+    rationale: Go에는 `while` 키워드가 없어요. 반복문은 `for`로 써요.
+  - id: d
+    text: '`for i := 3, i > 0, i-- { ... }`'
+    rationale: 초기화·조건·증가는 쉼표가 아니라 세미콜론(`;`)으로 나눠요.
+  correct: a
+misconceptions:
+- go.mc.for-while-keyword
+hints:
+- '`i`를 `3`에서 시작해 `1`까지 줄이려고 해요.'
+- 조건은 `i > 0`이고, 증가식 자리에는 `i`를 줄이는 식이 들어가요.
+- 초기화·조건·증가는 세미콜론으로 나누고 `while` 대신 `for`를 써요.
+explanation: |
+  정답은 `for i := 3; i > 0; i-- { ... }`예요.
+
+  초기화 `i := 3`으로 시작하고, `i > 0`이 참인 동안 본문을 실행한 뒤 `i--`로 `i`를 1씩 줄여요. `i`가 `3, 2, 1`일 때 실행되고 `0`이 되면 조건이 거짓이라 끝나요. Go에는 `while` 키워드가 없고 세 부분은 세미콜론으로 나눠요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

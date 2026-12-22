@@ -1,0 +1,71 @@
+id: go-basics.slices.slices-review.fix-append-capacity
+type: fix_bug
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.slice.append, weight: 1 }
+tags: [slice, append, cap, apply, assessment]
+estimatedSeconds: 200
+prompt: 아래 프로그램은 `base`를 그대로 둔 채 `extra`를 `[9 2 3]`으로 만들려고 해요. 그런데 `base`도 `[9 2]`로 바뀌어요. `copy`로 `base`를 복사한 새 슬라이스에 `append`하는 방식으로 버그를 고치세요.
+spec:
+  bugDescription: '`base`는 `[1 2]` 그대로, `extra`는 `[9 2 3]`이어야 하는데 `base`도 `[9 2]`로 바뀌어요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	base := make([]int, 2, 4)
+    	base[0] = 1
+    	base[1] = 2
+    	extra := append(base, 3)
+    	extra[0] = 9
+    	fmt.Println(base)
+    	fmt.Println(extra)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	base := make([]int, 2, 4)
+    	base[0] = 1
+    	base[1] = 2
+    	extra := make([]int, len(base), len(base)+1)
+    	copy(extra, base)
+    	extra = append(extra, 3)
+    	extra[0] = 9
+    	fmt.Println(base)
+    	fmt.Println(extra)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        [1 2]
+        [9 2 3]
+      description: '`base`가 `[1 2]`, `extra`가 `[9 2 3]`으로 출력됨'
+    - id: independent
+      kind: source
+      description: '`copy`로 `base`를 복사한 새 슬라이스에 `append`함'
+      require:
+        - { call: copy }
+        - { call: append }
+        - { call: make }
+  maxEditDistance: 28
+  bugMisconception: go.mc.append-always-new-array
+misconceptions: [go.mc.append-always-new-array]
+hints:
+  - '`base`는 용량이 4라서 `append(base, 3)`이 같은 배열을 이어 써요.'
+  - '`base`와 분리하려면 `copy`로 새 슬라이스에 복사한 뒤 `append`해요.'
+  - '`extra := make([]int, len(base), len(base)+1)`로 만든 뒤 `copy(extra, base)`하고 `append`해요.'
+explanation: |
+  `base`의 용량이 남아 있어서 `append(base, 3)`이 같은 기반 배열을 이어 써요. 그래서 `extra[0] = 9`가 `base[0]`도 바꿔요.
+
+  `extra := make([]int, len(base), len(base)+1)`로 새 슬라이스를 만들고 `copy(extra, base)`로 원소를 복사한 뒤 `extra = append(extra, 3)`을 하면 `extra`가 `base`와 다른 배열을 써요. 그 다음 `extra[0] = 9`를 하면 `base`는 `[1 2]` 그대로, `extra`는 `[9 2 3]`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

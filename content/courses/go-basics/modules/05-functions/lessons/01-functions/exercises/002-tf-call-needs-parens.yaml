@@ -1,0 +1,26 @@
+id: go-basics.functions.functions.tf-call-needs-parens
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.func.call, weight: 1 }
+tags: [func, call]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`main` 함수 안에 `greet`처럼 함수 이름만 한 줄로 적으면 `greet` 함수가 실행된다.'
+  answer: false
+  misconceptionIfWrong: go.mc.func-name-without-call
+misconceptions: [go.mc.func-name-without-call]
+hints:
+  - 함수를 실행할 때 이름 뒤에 무엇을 붙였나요?
+  - '`main`에서 이전에 함수를 부른 코드를 떠올려 보세요.'
+  - 함수를 부르려면 이름 뒤에 괄호 `()`를 붙여야 해요.
+explanation: |
+  틀린 설명이에요.
+
+  함수를 실행하려면 `greet()`처럼 괄호를 붙여 불러야 해요. `greet`처럼 함수 이름만 문장으로 쓰면 그 값이 쓰이지 않았다는 컴파일 오류가 나고 함수는 실행되지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

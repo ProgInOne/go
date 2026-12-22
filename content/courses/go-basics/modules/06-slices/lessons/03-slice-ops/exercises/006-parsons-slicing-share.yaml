@@ -1,0 +1,50 @@
+id: go-basics.slices.slice-ops.parsons-slicing-share
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.slice.slicing, weight: 1 }
+tags: [slice, slicing, share, parsons]
+estimatedSeconds: 120
+prompt: |
+  슬라이스를 잘라 첫 원소를 바꾼 뒤 원본과 잘라 낸 슬라이스를 차례로 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  [10 99 30 40]
+  [99 30]
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: s, code: 's := []int{10, 20, 30, 40}' }
+    - { id: t, code: 't := s[1:3]' }
+    - { id: mut, code: 't[0] = 99' }
+    - { id: out1, code: 'fmt.Println(s)' }
+    - { id: out2, code: 'fmt.Println(t)' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: wrong-slice
+      code: 't := s[1:4]'
+      replaces: t
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        [10 99 30 40]
+        [99 30]
+      description: '두 줄이 위와 같이 출력됨'
+misconceptions: [go.mc.slice-shares-backing, go.mc.slice-high-exclusive]
+hints:
+  - Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓아요.
+  - '`t := s[1:3]`은 인덱스 1, 2 두 원소만 잘라요.'
+  - '`t[0]`은 `s[1]`과 같은 자리라서 `t[0] = 99`를 하면 `s`가 `[10 99 30 40]`이 돼요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `s` 선언 → `t := s[1:3]` → `t[0] = 99` → 두 `fmt.Println` → `}` 순서예요.
+
+  `t := s[1:3]`은 `s`와 같은 기반 배열을 공유하는 `[20 30]`을 만들어요. `t[0] = 99`는 `s[1]`을 바꿔 `s`를 `[10 99 30 40]`으로 만들고 `t`는 `[99 30]`이 돼요. `s[1:4]`를 쓰면 `t`의 길이가 3이 되어 `[99 30 40]`이 출력되므로 맞지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

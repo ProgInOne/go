@@ -1,0 +1,64 @@
+id: go-basics.functions.results.implement-divide
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.func.blank-identifier, weight: 1 }
+  - { id: go.func.multiple-returns, weight: 0.5 }
+tags: [func, multiple-returns, error, implement, apply]
+estimatedSeconds: 240
+prompt: |
+  `Divide(a, b int) (int, int, error)` 함수를 완성하세요.
+
+  - `b`가 `0`이면 `0`, `0`, `errors.New("0으로 나눌 수 없어요")`를 반환해요.
+  - 아니면 몫, 나머지, `nil`을 반환해요.
+spec:
+  entry: Divide
+  starter: |
+    package main
+
+    func Divide(a, b int) (int, int, error) {
+    	return 0, 0, nil
+    }
+  solution: |
+    package main
+
+    import "errors"
+
+    func Divide(a, b int) (int, int, error) {
+    	if b == 0 {
+    		return 0, 0, errors.New("0으로 나눌 수 없어요")
+    	}
+    	return a / b, a % b, nil
+    }
+  checks:
+    - { id: sample, kind: call, args: ['17', '5'], want: ['3', '2', 'nil'] }
+    - { id: exact, kind: call, args: ['12', '4'], want: ['3', '0', 'nil'] }
+    - { id: zero-b, kind: call, args: ['7', '0'], want: ['0', '0', 'errors.New("0으로 나눌 수 없어요")'] }
+    - { id: negative-a, kind: call, args: ['-7', '2'], want: ['-3', '-1', 'nil'] }
+    - { id: one, kind: call, args: ['5', '1'], want: ['5', '0', 'nil'], hidden: true }
+    - { id: zero-a, kind: call, args: ['0', '3'], want: ['0', '0', 'nil'], hidden: true }
+    - { id: zero-zero, kind: call, args: ['0', '0'], want: ['0', '0', 'errors.New("0으로 나눌 수 없어요")'], hidden: true }
+    - id: structure
+      kind: source
+      description: '`if`로 0을 먼저 확인하고 `/`와 `%`를 함께 반환함'
+      require: [{ if: true }, { binaryOp: '/' }, { binaryOp: '%' }]
+hints:
+  - '`b`가 `0`이면 나눗셈을 하면 안 돼요.'
+  - '`if b == 0`을 먼저 확인하고 error를 반환해요.'
+  - '아니면 `return a / b, a % b, nil`로 몫, 나머지, `nil`을 반환해요.'
+explanation: |
+  나누기 전에 `b`가 `0`인지 먼저 확인하면 돼요.
+
+  ```go
+  if b == 0 {
+  	return 0, 0, errors.New("0으로 나눌 수 없어요")
+  }
+  return a / b, a % b, nil
+  ```
+
+  `b`가 `0`일 때 `a / b`를 계산하면 panic이 나요. 그래서 먼저 `b == 0`을 확인해 `0`, `0`, error를 반환해요. 그 밖에는 `return` 뒤에 적은 순서대로 몫, 나머지, `nil` 세 값을 반환해요. 마지막 `nil`은 오류가 없다는 뜻이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

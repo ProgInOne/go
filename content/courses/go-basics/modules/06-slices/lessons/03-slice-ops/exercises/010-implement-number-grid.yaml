@@ -1,0 +1,72 @@
+id: go-basics.slices.slice-ops.implement-number-grid
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.slice.two-dim, weight: 1 }
+tags: [slice, two-dim, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  `rows`행 `cols`열짜리 2차원 슬라이스를 만들어 `(r, c)` 자리에 `r*cols + c`를 채워 돌려주는 `NumberGrid` 함수를 완성하세요.
+
+  각 행이 서로 독립적인 슬라이스가 되도록 행마다 `make`로 만드세요.
+spec:
+  entry: NumberGrid
+  starter: |
+    package main
+
+    func NumberGrid(rows, cols int) [][]int {
+    	row := make([]int, cols)
+    	grid := make([][]int, rows)
+    	for r := range grid {
+    		grid[r] = row
+    	}
+    	return grid
+    }
+  solution: |
+    package main
+
+    func NumberGrid(rows, cols int) [][]int {
+    	grid := make([][]int, rows)
+    	for r := 0; r < rows; r++ {
+    		grid[r] = make([]int, cols)
+    		for c := 0; c < cols; c++ {
+    			grid[r][c] = r*cols + c
+    		}
+    	}
+    	return grid
+    }
+  checks:
+    - id: two-by-three
+      kind: call
+      args: ['2', '3']
+      want: ['[][]int{{0, 1, 2}, {3, 4, 5}}']
+      description: '`NumberGrid(2, 3)`은 `[[0 1 2] [3 4 5]]`'
+    - id: uses-make
+      kind: source
+      description: '`make`로 바깥 슬라이스와 각 행을 만듦'
+      require:
+        - { call: make }
+    - id: one-by-two
+      kind: call
+      args: ['1', '2']
+      want: ['[][]int{{0, 1}}']
+      hidden: true
+    - id: three-by-one
+      kind: call
+      args: ['3', '1']
+      want: ['[][]int{{0}, {1}, {2}}']
+      hidden: true
+misconceptions: [go.mc.two-dim-inner-aliasing]
+hints:
+  - '`grid := make([][]int, rows)`로 바깥 슬라이스를 만들어요.'
+  - '바깥 반복문에서 `grid[r] = make([]int, cols)`로 행마다 새 슬라이스를 만들어요.'
+  - '안쪽 반복문에서 `grid[r][c] = r*cols + c`로 값을 채워요.'
+explanation: |
+  바깥 슬라이스를 만든 뒤 행마다 새 슬라이스를 만들고 값을 채우면 돼요.
+
+  `grid := make([][]int, rows)`로 행 자리를 만들고, 바깥 반복문에서 `grid[r] = make([]int, cols)`로 각 행을 따로 만들어요. 안쪽 반복문에서 `grid[r][c] = r*cols + c`를 넣으면 `(r, c)` 자리에 차례대로 `0, 1, 2, ...`가 들어가요. 행마다 `make`해야 한 행을 바꿔도 다른 행이 변하지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

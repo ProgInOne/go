@@ -1,0 +1,204 @@
+<Section kind="objectives">
+- 함수 선언의 모양과 매개변수·반환값의 역할을 설명할 수 있어요.
+- 매개변수가 여러 개인 함수를 선언하고 자리 순서대로 인수를 넘겨 호출할 수 있어요.
+- 인수가 매개변수에 복사되어 함수 안의 변경이 호출한 쪽 변수에 영향을 주지 않음을 예측할 수 있어요.
+- 반환값이 없는 함수와 `return`이 빠진 경로의 컴파일 오류를 설명할 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.basics.program-structure">Go 프로그램의 모양</ConceptLink>
+- <ConceptLink to="go.vars.short-declaration">:= 로 변수 선언하기</ConceptLink>
+</Section>
+
+<Section kind="intro">
+프로그램이 커지면 한 함수에 모든 일을 적어 넣기 어려워요. 자주 하는 일을 **함수**로 이름 붙여 따로 적어 두면, 필요할 때마다 그 이름으로 불러 쓸 수 있어요.
+
+이 단원에서는 함수를 선언하는 모양과 값을 돌려주는 방법, 여러 매개변수에 인수를 넘기는 <ConceptLink to="go.func.call">함수 호출</ConceptLink>, 그리고 인수가 복사되어 전달되는 <ConceptLink to="go.func.call-by-value">값에 의한 전달</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 함수 선언 모양
+
+```go
+func add(a int, b int) int {
+	return a + b
+}
+```
+
+<ConceptLink to="go.func.declaration">함수 선언·매개변수·반환값</ConceptLink>은 `func`로 시작해요. `func` 다음에 함수 이름, 괄호 안에 매개변수 이름과 타입, 그다음에 반환 타입을 적고 `{ }` 안에 함수 본문을 써요.
+
+- 매개변수는 함수 안에서만 쓰는 지역 변수예요. 함수를 부를 때 넘긴 인수 값이 여기에 들어가요.
+- `return`은 함수를 그 자리에서 끝내고 뒤에 적은 값을 호출한 쪽에 돌려줘요.
+- 반환값이 없으면 `func greet() { ... }`처럼 반환 타입을 생략해요. Go에는 `void` 같은 반환 타입이 없어요.
+
+반환 타입이 있는 함수는 모든 실행 경로에서 값을 돌려줘야 해요. `if` 안에서만 `return`하고 함수 끝에 `return`을 빠뜨리면 `missing return` 컴파일 오류가 나요.
+
+### 여러 매개변수와 호출
+
+```go
+func intro(name string, age int) string {
+	return fmt.Sprintf("%s님은 %d살이에요", name, age)
+}
+
+fmt.Println(intro("고퍼", 12))
+```
+
+<ConceptLink to="go.func.call">여러 매개변수와 함수 호출</ConceptLink>에서 매개변수가 여러 개면 쉼표로 나열해요. 같은 타입끼리는 `func add(a, b int) int`처럼 타입을 한 번만 적어 묶을 수도 있고, `a int, b int`처럼 따로 적어도 돼요.
+
+함수는 `intro("고퍼", 12)`처럼 이름 뒤에 괄호를 붙여 불러요. 인수는 매개변수 자리 순서대로 들어가고, 인수의 개수와 타입은 매개변수와 맞아야 해요. `intro`라고 이름만 한 줄에 쓰면 함수가 실행되지 않고 컴파일 오류가 나요.
+
+### 값에 의한 전달
+
+```go
+func change(score int) int {
+	score = score + 10
+	return score
+}
+
+score := 50
+result := change(score)
+fmt.Println(score, result) // 50 60
+```
+
+Go는 함수를 부를 때 인수 값을 매개변수에 **복사**해서 넘겨요. 그래서 `change` 안의 `score`는 호출한 쪽 `score`와 별개인 복사본이에요. 함수 안에서 매개변수를 바꿔도 호출한 쪽 변수는 그대로예요. 바뀐 값을 쓰려면 함수가 값을 반환하게 하고, 호출한 쪽에서 그 결과를 변수에 담아요.
+
+매개변수는 함수를 부를 때마다 새로 만들어져요. 한 번의 호출 안에서 바꾼 매개변수 값은 다음 호출에 남지 않아요.
+</Section>
+
+<Section kind="examples">
+먼저 반환값이 없는 함수를 선언하고 불러 봐요. 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="declare-greet" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func greet() {
+	fmt.Println("안녕, 고퍼")
+}
+
+func main() {
+	greet()
+}
+```
+
+</RunnableExample>
+
+다음은 반환값이 있는 함수와 매개변수가 여러 개인 함수예요.
+
+<RunnableExample id="return-add" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func add(a, b int) int {
+	return a + b
+}
+
+func intro(name string, age int) string {
+	return fmt.Sprintf("%s님은 %d살이에요", name, age)
+}
+
+func main() {
+	fmt.Println(add(3, 4))
+	fmt.Println(intro("고퍼", 12))
+}
+```
+
+</RunnableExample>
+
+마지막으로 인수가 복사되어 전달되는 모습을 확인해 봐요.
+
+<RunnableExample id="pass-by-value" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func change(score int) int {
+	score = score + 10
+	return score
+}
+
+func main() {
+	score := 50
+	result := change(score)
+	fmt.Println(score, result)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+1. `declare-greet`에서 `greet`는 `()`만 있고 반환 타입이 없어요. `main`이 `greet()`로 부르면 `안녕, 고퍼`를 출력하고 끝나요.
+1. `return-add`에서 `add(3, 4)`는 `a`에 `3`, `b`에 `4`가 들어가 `3 + 4`인 `7`을 반환해요. `intro("고퍼", 12)`는 `name`에 `"고퍼"`, `age`에 `12`가 들어가 `fmt.Sprintf`가 만든 `"고퍼님은 12살이에요"`를 반환해요. 그래서 두 줄 `7`, `고퍼님은 12살이에요`가 출력돼요.
+1. `pass-by-value`에서 `main`의 `score`는 `50`이에요. `change(score)`를 부르면 `50`이 매개변수 `score`에 복사돼요. 함수 안에서 `score`를 `60`으로 바꾸고 `60`을 반환하지만, `main`의 `score`는 복사본과 별개라서 그대로 `50`이에요. 그래서 `fmt.Println(score, result)`는 `50 60`을 출력해요.
+1. `change`를 다시 불러도 매개변수는 새로 `50`으로 시작해요. 앞 호출에서 `60`으로 바꾼 값은 남아 있지 않아요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.void-return-type">
+<Wrong>반환값이 없는 함수는 `func greet() void { ... }`처럼 `void`를 반환 타입으로 적어야 한다.</Wrong>
+<Actual>Go에는 `void` 타입이 없어요. 반환값이 없는 함수는 `func greet() { ... }`처럼 반환 타입을 생략하고, `return`도 값을 쓰지 않아요.</Actual>
+<Right>반환 타입 자리가 비어 있으면 값을 돌려주지 않는 함수예요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.missing-return">
+<Wrong>반환 타입이 있는 함수에서 `if` 안에만 `return`을 쓰고 함수 끝에 `return`을 빠뜨려도, 남은 경로에서는 제로 값이 반환된다.</Wrong>
+<Actual>모든 경로가 값을 돌려주지 않으면 `missing return` 컴파일 오류가 나고 실행되지 않아요.</Actual>
+<Right>조건에 따라 반환하는 함수도 함수 끝에 `return`을 꼭 두거나, 마지막 줄에서 값을 반환해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.func-name-without-call">
+<Wrong>`main` 안에 `greet`라고 한 줄만 쓰면 `greet` 함수가 호출되어 실행된다.</Wrong>
+<Actual>함수를 실행하려면 `greet()`처럼 괄호를 붙여 불러야 해요. 이름만 문장으로 쓰면 값이 쓰이지 않았다는 컴파일 오류가 나요.</Actual>
+<Right>함수는 이름 뒤에 `()`를 붙여 호출하고, 인수가 있으면 괄호 안에 자리 순서대로 넘겨요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.arg-order-flexible">
+<Wrong>`intro(3, "고퍼")`처럼 인수 순서를 바꿔 넘겨도 매개변수 이름을 보고 알아서 맞춰진다.</Wrong>
+<Actual>인수는 매개변수 자리 순서대로 들어가요. 타입이 다른 자리에 순서를 바꿔 넘기면 컴파일 오류가 나고, 같은 타입이면 값이 뒤바뀐 채 들어가요.</Actual>
+<Right>함수를 부를 때는 선언에 적은 매개변수 순서대로 인수를 넘겨요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.func-arg-shares-variable">
+<Wrong>함수 안에서 매개변수에 새 값을 넣으면 호출한 쪽의 변수도 함께 바뀐다.</Wrong>
+<Actual>인수 값은 매개변수에 복사되어 넘어가요. 함수 안에서 바꾼 값은 복사본에만 들어가고 호출한 쪽 변수는 그대로예요.</Actual>
+<Right>함수가 바꾼 값을 쓰려면 값을 반환하게 하고, 호출한 쪽에서 `result := change(score)`처럼 결과를 받아요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.param-persists-between-calls">
+<Wrong>한 번 호출한 함수 안에서 매개변수에 넣은 값이 다음 호출에도 남는다.</Wrong>
+<Actual>매개변수는 함수를 부를 때마다 새로 만들어지고 넘긴 인수 값으로 초기화돼요. 함수 안에서 바꾼 값은 호출이 끝나면 사라져요.</Actual>
+<Right>함수 안 결과가 다음 호출에도 유지되어야 하면 함수 밖 변수나 클로저처럼 상태를 붙잡는 방법을 써야 해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+Go 프로그램은 작은 함수 여러 개를 조합해 만들어요. 하나의 함수가 한 가지 일만 하게 나누고, 필요한 값을 매개변수로 받아 결과를 반환하게 하면 읽기도 고치기도 쉬워요. 함수 안에서 인수를 바꿔 호출한 쪽 변수가 바뀌기를 기대하면 버그가 생기니, 바뀐 값을 돌려받으려면 항상 반환값으로 받아요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.functions.functions.check-01-call-by-value" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 함수 선언, 매개변수와 호출, 값에 의한 전달을 확인해요.
+</Section>
+
+<Section kind="summary">
+- `func 이름(매개변수) 반환타입 { ... }`로 함수를 선언하고, 반환값이 없으면 반환 타입을 생략해요.
+- 함수는 `이름(인수)`로 괄호를 붙여 부르고, 인수는 매개변수 자리 순서대로 넘겨요.
+- 인수는 매개변수에 복사되어, 함수 안에서 매개변수를 바꿔도 호출한 쪽 변수는 그대로예요.
+- 반환 타입이 있는 함수에 `return`이 없는 경로가 있으면 `missing return` 컴파일 오류가 나요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 함수가 결과를 두 개 이상 한 번에 돌려주는 **여러 반환값**과, 쓰지 않는 값을 버리는 빈 식별자 `_`, 이름 있는 결과와 가변 인자를 배워요.
+</Section>

@@ -1,0 +1,15 @@
+id: go-basics.loops.for
+title: for 문
+summary: for의 세 형태와 초기화·조건·증가의 실행 순서, 반복 변수의 범위와 수정을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 13, practice: 7 }
+concepts:
+  primary: [go.for.forms, go.for.execution-order, go.for.loop-variable]
+objectives:
+  - for의 세 형태(초기화;조건;증가, 조건만, 무한 반복)를 구분해 쓸 수 있다.
+  - 초기화·조건·증가가 실행되는 순서와 반복 횟수를 예측할 수 있다.
+  - 반복 변수의 범위를 알고 본문에서 값을 바꿀 때의 결과를 설명할 수 있다.
+  - for 문에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

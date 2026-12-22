@@ -1,0 +1,78 @@
+id: go-basics.functions.functions.implement-grade
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.func.declaration, weight: 1 }
+  - { id: go.func.call, weight: 0.5 }
+tags: [func, params, return, implement, apply]
+estimatedSeconds: 240
+prompt: |
+  `Grade(score, bonus int) string` 함수를 완성하세요.
+
+  - `score`나 `bonus`가 `0`보다 작으면 `"잘못된 입력"`을 반환해요.
+  - 합계 `score + bonus`가 `90` 이상이면 `"A"`, `60` 이상이면 `"B"`, 그 밖에는 `"C"`를 반환해요.
+spec:
+  entry: Grade
+  starter: |
+    package main
+
+    func Grade(score, bonus int) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    func Grade(score, bonus int) string {
+    	if score < 0 || bonus < 0 {
+    		return "잘못된 입력"
+    	}
+    	total := score + bonus
+    	if total >= 90 {
+    		return "A"
+    	}
+    	if total >= 60 {
+    		return "B"
+    	}
+    	return "C"
+    }
+  checks:
+    - { id: invalid-score, kind: call, args: ['-1', '100'], want: ['"잘못된 입력"'] }
+    - { id: invalid-bonus, kind: call, args: ['50', '-5'], want: ['"잘못된 입력"'] }
+    - { id: grade-a, kind: call, args: ['85', '10'], want: ['"A"'] }
+    - { id: grade-b, kind: call, args: ['50', '15'], want: ['"B"'] }
+    - { id: grade-c, kind: call, args: ['40', '10'], want: ['"C"'] }
+    - { id: boundary-a, kind: call, args: ['90', '0'], want: ['"A"'], hidden: true }
+    - { id: boundary-b, kind: call, args: ['60', '0'], want: ['"B"'], hidden: true }
+    - { id: boundary-c, kind: call, args: ['59', '0'], want: ['"C"'], hidden: true }
+    - { id: zero, kind: call, args: ['0', '0'], want: ['"C"'], hidden: true }
+    - id: structure
+      kind: source
+      description: '`Grade` 함수를 선언하고 `+`로 합계를 계산함'
+      require: [{ funcDecl: Grade }, { binaryOp: '+' }]
+hints:
+  - 먼저 `score`나 `bonus`가 음수인지 확인해요.
+  - 합계를 변수에 담고, 큰 기준인 `90`부터 차례로 검사해요.
+  - '`if score < 0 || bonus < 0 { return "잘못된 입력" }`으로 시작하고, `total := score + bonus`를 만든 뒤 `if`로 등급을 나눠요.'
+explanation: |
+  입력 확인을 먼저 하고, 합계를 구해 등급을 나누면 돼요.
+
+  ```go
+  if score < 0 || bonus < 0 {
+  	return "잘못된 입력"
+  }
+  total := score + bonus
+  if total >= 90 {
+  	return "A"
+  }
+  if total >= 60 {
+  	return "B"
+  }
+  return "C"
+  ```
+
+  `score`와 `bonus` 중 하나라도 음수면 바로 `"잘못된 입력"`을 반환해요. 기준은 큰 값부터 차례로 검사해서, `total`이 `90` 이상이면 `"A"`, `60` 이상이면 `"B"`, 나머지는 `"C"`를 반환해요. `return`을 만나면 함수가 바로 끝나므로 아래 조건은 확인하지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

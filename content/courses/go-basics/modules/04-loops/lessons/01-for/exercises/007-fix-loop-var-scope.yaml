@@ -1,0 +1,47 @@
+id: go-basics.loops.for.fix-loop-var-scope
+type: fix_bug
+difficulty: 3
+concepts:
+- id: go.for.loop-variable
+  weight: 1
+tags:
+- for
+- scope
+- fix-bug
+estimatedSeconds: 180
+prompt: '아래 프로그램은 `0`, `1`, `2`를 출력한 뒤 마지막에 반복이 끝난 `i`의 값 `3`을 출력하려고 해요. 그런데 `undefined: i` 컴파일 오류가 나요. 버그를 고치세요.'
+spec:
+  bugDescription: '`for` 문이 끝난 뒤 `fmt.Println(i)`에서 `undefined: i` 컴파일 오류가 나요. `0`부터 `3`까지 출력되어야 해요.'
+  buggy: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Println(i)\n\t}\n\tfmt.Println(i)\n}\n"
+  solution: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ti := 0\n\tfor i < 3 {\n\t\tfmt.Println(i)\n\t\ti++\n\t}\n\tfmt.Println(i)\n}\n"
+  checks:
+  - id: output
+    kind: stdout
+    text: |
+      0
+      1
+      2
+      3
+    description: '`0`, `1`, `2`, `3`이 차례로 출력됨'
+  - id: loop
+    kind: source
+    description: '`for` 반복문을 사용함'
+    require:
+    - for: true
+  maxEditDistance: 12
+  bugMisconception: go.mc.for-var-outside-scope
+misconceptions:
+- go.mc.for-var-outside-scope
+hints:
+- '`for i := 0; ...`에서 만든 `i`는 어디까지 쓸 수 있나요?'
+- 반복문 밖에서도 `i`를 쓰려면 `for` 문 앞에서 `i`를 만들어야 해요.
+- '`i := 0`을 `for` 문 앞에 두고, `for i < 3 { ... }` 안에서 `i++`로 늘려 보세요.'
+explanation: |
+  `for` 문 앞에서 `i := 0`으로 변수를 만들고, 조건만 있는 `for i < 3`으로 반복하면 돼요.
+
+  `for i := 0; ...`의 초기화 문에서 만든 `i`는 `for` 문 안에서만 쓸 수 있어요. 반복문 뒤에서도 `i`가 필요하면 `for` 문 앞에서 `i := 0`을 선언하고, 본문에서 `i++`로 값을 늘려요. 그러면 반복이 끝난 뒤 `i`는 `3`이고 `0, 1, 2, 3`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

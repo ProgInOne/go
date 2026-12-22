@@ -1,0 +1,58 @@
+id: go-basics.slices.slices-review.find-copy-reversed
+type: find_bug_line
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.slice.copy, weight: 1 }
+tags: [slice, copy, find-bug, assessment]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `src`를 복사한 `dst`의 첫 원소를 `9`로 바꿔 `src`는 `[1 2 3]`, `dst`는 `[9 2 3]`을 출력하려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`src`가 `[1 2 3]` 그대로, `dst`가 `[9 2 3]`이어야 하는데 `src`가 `[0 0 0]`, `dst`가 `[9 0 0]`으로 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	src := []int{1, 2, 3}
+    	dst := make([]int, len(src))
+    	copy(src, dst)
+    	dst[0] = 9
+    	fmt.Println(src)
+    	fmt.Println(dst)
+    }
+  bugLines: [8]
+  symptomCheck: { stdout: ['[0 0 0]', '[9 0 0]'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	src := []int{1, 2, 3}
+    	dst := make([]int, len(src))
+    	copy(dst, src)
+    	dst[0] = 9
+    	fmt.Println(src)
+    	fmt.Println(dst)
+    }
+  causeOptions:
+    - { id: reversed, text: '`copy`의 첫 번째 인자(목적지)와 두 번째 인자(원본)가 바뀌었어요.', correct: true }
+    - { id: grow, text: '`copy`가 목적지 길이를 넘어서 복사하지 못해요.', misconception: go.mc.copy-grows-destination }
+    - { id: shared, text: '`dst[0] = 9`가 `src`도 함께 바꿔서요.', misconception: go.mc.slice-shares-backing }
+misconceptions: [go.mc.copy-grows-destination, go.mc.slice-shares-backing]
+hints:
+  - '`dst`가 `make`로 만들어진 뒤에는 모든 원소가 `0`이에요.'
+  - '`copy(목적지, 원본)` 순서인지 확인해 보세요.'
+  - '`copy(src, dst)`는 `dst`의 `0`을 `src`에 복사해서 `src`를 모두 `0`으로 만들어요.'
+explanation: |
+  원인은 8번째 줄 `copy(src, dst)`예요.
+
+  `copy(dst, src)`는 첫 번째 인자가 목적지, 두 번째 인자가 원본이에요. `copy(src, dst)`는 아직 `0`으로 채워진 `dst`를 `src`에 복사해서 `src`를 `[0 0 0]`으로 만들어요. `copy(dst, src)`로 바꾸면 `dst`가 `[1 2 3]`이 되고, `dst[0] = 9`를 하면 `src`는 `[1 2 3]` 그대로, `dst`는 `[9 2 3]`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

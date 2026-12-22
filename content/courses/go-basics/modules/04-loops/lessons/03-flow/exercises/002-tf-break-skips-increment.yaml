@@ -1,0 +1,30 @@
+id: go-basics.loops.flow.tf-break-skips-increment
+type: true_false
+difficulty: 1
+concepts:
+- id: go.flow.break-continue
+  weight: 1
+tags:
+- flow
+- break
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`for` 문 안에서 `break`를 만나면 증가식(`i++`)과 조건 검사를 거치지 않고 반복문을 바로 빠져나온다.'
+  answer: true
+  misconceptionIfWrong: go.mc.break-skips-increment
+misconceptions:
+- go.mc.break-skips-increment
+hints:
+- '`break`는 반복문을 그 자리에서 멈춰요.'
+- 빠져나간 뒤에도 증가식이나 조건 검사를 다시 하나요?
+- '`break`를 만나면 반복문의 다음 부분을 실행하지 않고 바로 밖으로 나가요.'
+explanation: |
+  맞는 설명이에요.
+
+  `break`를 만나면 그 시점에서 반복문을 바로 빠져나와요. 증가식 `i++`와 다음 조건 검사는 실행되지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

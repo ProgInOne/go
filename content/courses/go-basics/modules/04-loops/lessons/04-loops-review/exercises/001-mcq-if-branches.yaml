@@ -1,0 +1,42 @@
+id: go-basics.loops.loops-review.mcq-if-branches
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+- id: go.if.branches
+  weight: 1
+tags:
+- if
+- assessment
+estimatedSeconds: 45
+prompt: "아래 코드를 실행하면 무엇이 출력되나요?\n\n```go\npoints := 42\nif points >= 80 {\n\tfmt.Println(\"높음\")\n} else if points >= 50 {\n\tfmt.Println(\"중간\")\n} else {\n\tfmt.Println(\"낮음\")\n}\n```\n"
+spec:
+  options:
+  - id: a
+    text: '`높음`'
+    rationale: '`42 >= 80`은 거짓이라서 첫 블록은 실행되지 않아요.'
+  - id: b
+    text: '`중간`'
+    rationale: '`42 >= 50`도 거짓이라서 `else if` 블록은 실행되지 않아요.'
+  - id: c
+    text: '`낮음`'
+  - id: d
+    text: '`중간`과 `낮음`이 차례로 출력된다'
+    misconception: go.mc.else-if-all-run
+    rationale: 조건은 위에서부터 검사하고 처음 참이 된 블록 하나만 실행해요.
+  correct: c
+misconceptions:
+- go.mc.else-if-all-run
+hints:
+- 조건을 위에서부터 차례로 검사해요.
+- '`42 >= 80`과 `42 >= 50`은 각각 참인가요, 거짓인가요?'
+- 모든 조건이 거짓이면 `else` 블록을 실행해요.
+explanation: |
+  정답은 `낮음`이에요.
+
+  `points`는 `42`예요. `42 >= 80`은 거짓, `42 >= 50`도 거짓이라서 앞의 두 블록은 건너뛰고 `else` 블록의 `낮음`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

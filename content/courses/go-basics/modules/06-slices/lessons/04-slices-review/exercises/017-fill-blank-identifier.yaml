@@ -1,0 +1,30 @@
+id: go-basics.slices.slices-review.fill-blank-identifier
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.func.blank-identifier, weight: 1 }
+tags: [function, blank-identifier, assessment]
+estimatedSeconds: 50
+prompt: 다음 코드에서 사용하지 않는 두 번째 반환값을 버리려고 합니다. 빈칸에 들어갈 기호를 쓰세요.
+spec:
+  mode: text
+  template: 'n, {{blank:b}} := two()'
+  blanks:
+    - id: b
+      accept: ['_']
+      width: 2
+misconceptions: [go.mc.blank-identifier-usable, go.mc.unused-return-auto-dropped]
+hints:
+  - 쓰지 않는 반환값을 받아 버리는 식별자는 하나예요.
+  - 밑줄 한 글자로 된 빈 식별자를 써요.
+  - '`n, _ := two()`처럼 쓰지 않는 값을 `_`에 받아요.'
+explanation: |
+  빈칸에는 `_`가 들어가요.
+
+  돌려받은 값 중 쓰지 않는 값은 빈 식별자 `_`에 받아 버려요. `_`에 받은 값은 읽을 수 없고, error를 돌려주는 함수라면 error처럼 확인해야 하는 값을 버리지 않도록 주의해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

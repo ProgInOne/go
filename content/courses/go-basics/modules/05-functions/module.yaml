@@ -1,0 +1,4 @@
+id: go-basics.functions
+title: 함수
+summary: 함수 선언과 호출, 여러 반환값과 빈 식별자, 이름 있는 결과와 가변 인자, 클로저와 defer를 배웁니다.
+lessons: [functions, results, closures]

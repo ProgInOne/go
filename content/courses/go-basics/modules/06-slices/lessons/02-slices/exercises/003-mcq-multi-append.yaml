@@ -1,0 +1,43 @@
+id: go-basics.slices.slices.mcq-multi-append
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.slice.append, weight: 1 }
+tags: [slice, append, cap]
+estimatedSeconds: 90
+prompt: '`append`에 대한 설명으로 맞는 것을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`s = append(s, 4)`처럼 반환값을 받아야 늘어난 슬라이스를 쓸 수 있다.'
+    - id: b
+      text: 슬라이스에 남은 용량이 있으면 `append`는 같은 기반 배열을 이어 쓴다.
+    - id: c
+      text: '`append(s, 4)`처럼 호출만 해도 `s`의 길이가 1 늘어난다.'
+      misconception: go.mc.append-mutates-no-assign
+      rationale: '`append`는 새 슬라이스를 돌려줘요. 반환값을 받지 않으면 `s`의 길이는 그대로예요.'
+    - id: d
+      text: 용량이 넘치면 `append`는 새 배열을 만들어 기존 원소를 옮긴다.
+    - id: e
+      text: '`append`는 언제나 새 배열을 만들어 기존 슬라이스와 완전히 분리된다.'
+      misconception: go.mc.append-always-new-array
+      rationale: '남은 용량이 있으면 같은 기반 배열을 이어 써요. 용량이 넘칠 때만 새 배열을 만들어요.'
+  correct: [a, b, d]
+misconceptions: [go.mc.append-mutates-no-assign, go.mc.append-always-new-array]
+hints:
+  - '`append`는 어떤 값을 돌려줄까요? 그 값을 받지 않으면 어떻게 될까요?'
+  - 슬라이스의 용량이 남아 있을 때와 꽉 찼을 때를 나눠서 생각해 보세요.
+  - '`append`는 용량이 남으면 같은 배열을 쓰고, 넘치면 새 배열을 만들어요.'
+explanation: |
+  맞는 설명은 세 가지예요.
+
+  - '`s = append(s, 4)`처럼 반환값을 받아야 `s`가 늘어난 슬라이스를 가리켜요.'
+  - 남은 용량이 있으면 같은 기반 배열을 이어 써요.
+  - 용량이 넘치면 새 배열을 만들어 기존 원소를 옮겨요.
+
+  `append(s, 4)`만 호출하면 반환값을 버리므로 `s`의 길이는 그대로예요. 그리고 `append`가 항상 새 배열을 만드는 것은 아니에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

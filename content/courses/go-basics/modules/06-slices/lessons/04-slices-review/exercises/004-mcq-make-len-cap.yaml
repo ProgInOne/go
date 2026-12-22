@@ -1,0 +1,39 @@
+id: go-basics.slices.slices-review.mcq-make-len-cap
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.slice.literal-make, weight: 1 }
+tags: [slice, make, assessment]
+estimatedSeconds: 60
+prompt: '`s := make([]int, 2, 5)`로 만든 슬라이스에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`len(s)`는 `2`, `cap(s)`는 `5`이고, 원소는 모두 `0`이에요.'
+    - id: b
+      text: '`len(s)`는 `5`, `cap(s)`는 `2`예요.'
+      misconception: go.mc.slice-make-len-cap
+      rationale: '`make([]int, 길이, 용량)` 순서라서 길이는 2, 용량은 5예요.'
+    - id: c
+      text: '`len(s)`는 `2`, `cap(s)`는 `2`예요.'
+      rationale: '세 번째 인자 `5`가 용량이에요.'
+    - id: d
+      text: '`s`는 길이가 2인 배열 타입이에요.'
+      misconception: go.mc.slice-type-no-length
+      rationale: '`[]int`는 슬라이스 타입이고, 배열 타입은 `[2]int`처럼 길이를 적어요.'
+  correct: a
+misconceptions: [go.mc.slice-make-len-cap, go.mc.slice-type-no-length]
+hints:
+  - '`make([]int, 길이, 용량)`에서 각 인자가 무엇을 뜻하는지 떠올려 보세요.'
+  - '`[]int`는 배열이 아니라 슬라이스 타입이에요.'
+  - '길이 2, 용량 5인 슬라이스이고 원소는 제로 값 `0`으로 채워져요.'
+explanation: |
+  정답은 "`len(s)`는 `2`, `cap(s)`는 `5`이고, 원소는 모두 `0`이에요"예요.
+
+  `make([]int, 2, 5)`는 길이 2, 용량 5인 슬라이스를 만들어요. 원소는 제로 값 `0`으로 채워지고, `[]int`는 슬라이스 타입이지 배열 타입이 아니에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

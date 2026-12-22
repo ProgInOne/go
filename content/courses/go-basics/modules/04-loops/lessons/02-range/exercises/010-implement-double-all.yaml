@@ -1,0 +1,67 @@
+id: go-basics.loops.range.implement-double-all
+type: implement_function
+difficulty: 4
+concepts:
+- id: go.range.index-only-copy
+  weight: 1
+- id: go.range.slice
+  weight: 0.5
+tags:
+- range
+- copy
+- implement
+- apply
+estimatedSeconds: 240
+prompt: '`DoubleAll(nums []int) int` 함수를 완성하세요. `range`로 `nums`를 순회하면서 각 원소를 제자리에서 두 배로 바꾸고(`nums[i] = nums[i] * 2`), 바뀐 원소들의 합계를 반환하세요. 값 변수에 값이 복사된다는 점에 주의하세요.'
+spec:
+  entry: DoubleAll
+  starter: "package main\n\nfunc DoubleAll(nums []int) int {\n\treturn 0\n}\n"
+  solution: "package main\n\nfunc DoubleAll(nums []int) int {\n\ttotal := 0\n\tfor i := range nums {\n\t\tnums[i] = nums[i] * 2\n\t\ttotal += nums[i]\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: three
+    kind: call
+    args:
+    - '[]int{1, 2, 3}'
+    want:
+    - '12'
+  - id: empty
+    kind: call
+    args:
+    - '[]int{}'
+    want:
+    - '0'
+  - id: mixed
+    kind: call
+    args:
+    - '[]int{-1, 2}'
+    want:
+    - '2'
+  - id: four
+    kind: call
+    args:
+    - '[]int{5, 0, 10, 2}'
+    want:
+    - '34'
+    hidden: true
+  - id: index-assign
+    kind: source
+    description: '`nums[i]`에 두 배 값을 대입함'
+    require:
+    - range: true
+    - assign: nums
+    - binaryOp: '*'
+misconceptions:
+- go.mc.range-value-modifies-slice
+hints:
+- 값 변수 `v = v * 2`는 복사본만 바꾸므로 `nums[i]`에 대입해야 해요.
+- '`for i := range nums`로 인덱스만 받아 `nums[i] = nums[i] * 2`를 해 보세요.'
+- 두 배로 바꾼 `nums[i]`를 바로 `total`에 더하면 합계를 구할 수 있어요.
+explanation: |
+  `for i := range nums { nums[i] = nums[i] * 2; total += nums[i] }`로 계산하면 돼요.
+
+  `range`의 값 변수는 복사본이라서 `nums[i]`에 직접 대입해야 원소가 바뀌어요. `[]int{1, 2, 3}`은 `[2, 4, 6]`이 되어 합계가 `12`, `[]int{-1, 2}`는 `[-2, 4]`가 되어 합계가 `2`예요. 빈 슬라이스는 반복을 하지 않아 `0`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

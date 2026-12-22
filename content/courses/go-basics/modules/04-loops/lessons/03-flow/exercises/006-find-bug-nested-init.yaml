@@ -1,0 +1,47 @@
+id: go-basics.loops.flow.find-bug-nested-init
+type: find_bug_line
+difficulty: 3
+concepts:
+- id: go.flow.nested-order
+  weight: 1
+tags:
+- flow
+- nested
+- find-bug
+estimatedSeconds: 90
+prompt: 아래 프로그램은 `count`가 `6`이 되길 기대해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`count`가 `6`이어야 하는데 `3`이 출력돼요.'
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 0\n\tfor i := 0; i < 3; i++ {\n\t\tfor j := i; j < 2; j++ {\n\t\t\tcount++\n\t\t}\n\t}\n\tfmt.Println(count)\n}\n"
+  bugLines:
+  - 8
+  symptomCheck:
+    stdout:
+    - '3'
+  fixedCode: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 0\n\tfor i := 0; i < 3; i++ {\n\t\tfor j := 0; j < 2; j++ {\n\t\t\tcount++\n\t\t}\n\t}\n\tfmt.Println(count)\n}\n"
+  causeOptions:
+  - id: start
+    text: 안쪽 반복이 `j := i`로 시작해서 바깥 차례마다 안쪽 반복 횟수가 줄어요.
+    correct: true
+  - id: inner-first
+    text: 바깥 반복이 모두 끝난 뒤에 안쪽 반복이 한 번만 돈다고 생각했어요.
+    misconception: go.mc.nested-inner-first
+  - id: sum
+    text: 중첩 반복의 전체 실행 횟수를 바깥 횟수와 안쪽 횟수의 합이라고 생각했어요.
+    misconception: go.mc.nested-count-sum
+misconceptions:
+- go.mc.nested-inner-first
+- go.mc.nested-count-sum
+hints:
+- 바깥 반복은 `i`가 `0, 1, 2`일 때 세 번 돌아요.
+- 안쪽 반복이 `j := 0`에서 시작하면 바깥 반복마다 두 번씩 돌아요.
+- 지금은 `j := i`라서 `i`가 `0`일 때 2번, `1`일 때 1번, `2`일 때 0번만 돌아요.
+explanation: |
+  원인은 8번째 줄 `for j := i; j < 2; j++ {`예요.
+
+  안쪽 반복이 `j := 0`에서 시작하면 바깥 반복 `i`가 `0, 1, 2`일 때마다 `j`가 `0, 1`로 두 번씩 돌아 `3 × 2 = 6`번 실행돼요. 그런데 `j := i`로 시작하면 `i`가 `0`일 때 2번, `1`일 때 1번, `2`일 때 0번만 돌아서 `3`이 돼요. `j := 0`으로 고치면 `6`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

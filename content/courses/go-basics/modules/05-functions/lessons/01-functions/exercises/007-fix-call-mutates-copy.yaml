@@ -1,0 +1,73 @@
+id: go-basics.functions.functions.fix-call-mutates-copy
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.func.call-by-value, weight: 1 }
+tags: [func, call-by-value, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 `score`가 `70`이고 `boost`가 `30`을 더하니 `100`이 되어 `합격`이 출력되어야 하는데, 지금은 `불합격`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`score`가 `70`인데 `boost(score)`를 부른 뒤에도 `70` 그대로여서 `불합격`이 출력돼요. `합격`이 출력돼야 해요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func boost(score int) {
+    	score = score + 30
+    }
+
+    func main() {
+    	score := 70
+    	boost(score)
+    	if score >= 100 {
+    		fmt.Println("합격")
+    	} else {
+    		fmt.Println("불합격")
+    	}
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func boost(score int) int {
+    	return score + 30
+    }
+
+    func main() {
+    	score := 70
+    	score = boost(score)
+    	if score >= 100 {
+    		fmt.Println("합격")
+    	} else {
+    		fmt.Println("불합격")
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: 합격
+      description: '`합격`이 출력됨'
+  bugMisconception: go.mc.func-arg-shares-variable
+misconceptions: [go.mc.func-arg-shares-variable]
+hints:
+  - '`boost` 안의 `score`와 `main`의 `score`가 같은 변수인지 생각해 보세요.'
+  - Go는 인수 값을 복사해서 넘겨요. `boost`가 바꾼 `score`는 `main`에 전달되지 않아요.
+  - '`boost`가 30을 더한 값을 반환하게 하고, `main`에서 `score = boost(score)`처럼 결과를 받으세요.'
+explanation: |
+  `boost`가 값을 반환하게 하고 호출한 쪽에서 그 결과를 받으면 돼요.
+
+  ```go
+  func boost(score int) int {
+  	return score + 30
+  }
+  ```
+
+  그리고 `main`에서 `score = boost(score)`로 반환값을 `score`에 다시 담아요. Go는 인수 값을 복사해서 넘기므로 `boost` 안에서 매개변수 `score`를 바꿔도 `main`의 `score`는 바뀌지 않아요. 바뀐 값을 쓰려면 반환값으로 돌려받아야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

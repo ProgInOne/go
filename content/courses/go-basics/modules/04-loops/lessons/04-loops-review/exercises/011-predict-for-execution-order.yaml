@@ -1,0 +1,44 @@
+id: go-basics.loops.loops-review.predict-for-execution-order
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+- id: go.for.execution-order
+  weight: 1
+tags:
+- for
+- execution-order
+- assessment
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 네 줄을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 0\n\tfor i := 1; i <= 4; i++ {\n\t\ttotal += i\n\t\tfmt.Println(i, total)\n\t}\n}\n"
+  answerKind: output
+  misconceptionByAnswer:
+    ? |
+      1 1
+      2 3
+      3 6
+    : go.mc.for-off-by-one-inclusive
+misconceptions:
+- go.mc.for-off-by-one-inclusive
+hints:
+- '`i`는 `1`부터 시작해 `i <= 4`가 참인 동안 본문을 실행해요.'
+- 본문에서 `total`에 `i`를 더한 뒤 `i`와 `total`을 출력해요.
+- '`i`가 `4`일 때까지 실행하고, `5`가 되면 조건이 거짓이라 끝나요.'
+explanation: |
+  출력은 네 줄이에요.
+
+  ```text
+  1 1
+  2 3
+  3 6
+  4 10
+  ```
+
+  `i`가 `1`일 때 `total`은 `1`, `2`일 때 `3`, `3`일 때 `6`, `4`일 때 `10`이 돼요. `i`가 `5`가 되면 `i <= 4`가 거짓이라 반복이 끝나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

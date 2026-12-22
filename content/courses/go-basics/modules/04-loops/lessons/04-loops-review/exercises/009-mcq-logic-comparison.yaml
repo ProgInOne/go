@@ -1,0 +1,45 @@
+id: go-basics.loops.loops-review.mcq-logic-comparison
+type: mcq_single
+difficulty: 3
+usage: assessment
+concepts:
+- id: go.logic.comparison
+  weight: 1
+tags:
+- logic
+- comparison
+- assessment
+estimatedSeconds: 90
+prompt: 다음 중 문자열 비교와 조건 조합에 대한 설명으로 맞는 것은 무엇인가요?
+spec:
+  options:
+  - id: a
+    text: '`"apple" < "banana"`는 `true`이다.'
+  - id: b
+    text: '`if "Go" { ... }`처럼 문자열을 조건 자리에 바로 쓸 수 있다.'
+    misconception: go.mc.if-string-truthy
+    rationale: 조건 자리에는 `bool`만 쓸 수 있어요. `name != ""`처럼 비교 결과를 써야 해요.
+  - id: c
+    text: '`"apple" > "banana"`는 `true`이다.'
+    rationale: 사전순으로 `apple`이 `banana`보다 앞서므로 `>`의 결과는 `false`예요.
+  - id: d
+    text: 문자열은 `==`로만 비교할 수 있고 `<`로 순서를 비교하면 컴파일 오류가 난다.
+    misconception: go.mc.string-order-not-allowed
+    rationale: 문자열은 `==`뿐 아니라 `<`, `<=`, `>`, `>=`로 사전순 비교를 할 수 있어요.
+  correct: a
+misconceptions:
+- go.mc.if-string-truthy
+- go.mc.string-order-not-allowed
+hints:
+- 문자열도 `<`나 `>`로 사전순 비교를 할 수 있어요.
+- '`"apple"`과 `"banana"` 중 사전에서 먼저 나오는 것은 무엇인가요?'
+- 조건 자리에는 `bool`만 쓸 수 있어요.
+explanation: |
+  정답은 `"apple" < "banana"`는 `true`라는 설명이에요.
+
+  Go 문자열은 사전순으로 비교할 수 있어서 `"apple"`이 `"banana"`보다 앞에 있으므로 `"apple" < "banana"`는 `true`, `"apple" > "banana"`는 `false`예요. 문자열을 `if "Go"`처럼 조건에 바로 쓸 수는 없고 `name != ""`처럼 `bool` 결과를 써야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,41 @@
+id: go-basics.slices.slices.predict-append-result
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.slice.append, weight: 1 }
+tags: [slice, append, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	base := []int{1, 2}
+    	grown := append(base, 3)
+    	grown = append(grown, 4)
+    	fmt.Println(base, len(base))
+    	fmt.Println(grown, len(grown))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`append`는 원소를 추가한 새 슬라이스를 돌려줘요.'
+  - '`grown := append(base, 3)`을 해도 `base`의 길이는 그대로 `2`예요.'
+  - '`grown`에는 `3`과 `4`가 차례로 붙어서 `[1 2 3 4]`가 돼요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  [1 2] 2
+  [1 2 3 4] 4
+  ```
+
+  `base := []int{1, 2}`는 길이 2예요. `grown := append(base, 3)`은 원소 `3`을 붙인 새 슬라이스를 돌려주지만 `base`의 길이는 바뀌지 않아요. 이어서 `grown = append(grown, 4)`로 `4`를 붙여 `grown`은 길이 4인 `[1 2 3 4]`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

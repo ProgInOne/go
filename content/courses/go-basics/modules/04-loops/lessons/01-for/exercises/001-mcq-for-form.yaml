@@ -1,0 +1,41 @@
+id: go-basics.loops.for.mcq-for-form
+type: mcq_single
+difficulty: 1
+concepts:
+- id: go.for.forms
+  weight: 1
+tags:
+- for
+- forms
+estimatedSeconds: 45
+prompt: 다음 중 Go에서 조건만으로 반복문을 쓰는 올바른 형태는 무엇인가요?
+spec:
+  options:
+  - id: a
+    text: '`for count < 5 { ... }`'
+  - id: b
+    text: '`while count < 5 { ... }`'
+    misconception: go.mc.for-while-keyword
+    rationale: '`while` 키워드는 Go에 없어요. 조건만 있는 반복도 `for`로 써요.'
+  - id: c
+    text: '`for count < 5, count++ { ... }`'
+    rationale: '`for`의 초기화·조건·증가는 쉼표가 아니라 세미콜론(`;`)으로 나눠요.'
+  - id: d
+    text: '`repeat count < 5 { ... }`'
+    rationale: '`repeat` 키워드는 Go에 없어요.'
+  correct: a
+misconceptions:
+- go.mc.for-while-keyword
+hints:
+- Go에서 반복문에 쓰는 키워드는 무엇인가요?
+- '`while`이나 `repeat` 같은 키워드가 Go에 있나요?'
+- 조건만 남기려면 `for` 뒤에 조건을 쓰고 바로 중괄호를 열어요.
+explanation: |
+  정답은 `for count < 5 { ... }`예요.
+
+  Go에는 `while` 키워드가 없고, 조건만 있는 반복도 `for 조건 { ... }`처럼 `for`로 써요. 초기화·조건·증가를 모두 쓰려면 세미콜론으로 나눠 `for i := 0; i < 5; i++ { ... }`처럼 쓰고, 모두 생략하면 `for { ... }`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

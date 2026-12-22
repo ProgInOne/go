@@ -1,0 +1,48 @@
+id: go-basics.loops.loops-review.find-bug-range-copy
+type: find_bug_line
+difficulty: 3
+usage: assessment
+concepts:
+- id: go.range.index-only-copy
+  weight: 1
+tags:
+- range
+- copy
+- assessment
+estimatedSeconds: 100
+prompt: 아래 프로그램은 `prices`의 모든 값을 `10`씩 늘리려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`prices`의 값이 모두 `10`씩 늘어 `[110 210 310]`이 되어야 하는데 마지막 줄에 `[100 200 300]`이 그대로 출력돼요.'
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprices := []int{100, 200, 300}\n\tfor i, price := range prices {\n\t\tprice = price + 10\n\t\tfmt.Println(i, price)\n\t}\n\tfmt.Println(prices)\n}\n"
+  bugLines:
+  - 8
+  symptomCheck:
+    stdout:
+    - 0 110
+    - 1 210
+    - 2 310
+    - '[100 200 300]'
+  fixedCode: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprices := []int{100, 200, 300}\n\tfor i := range prices {\n\t\tprices[i] = prices[i] + 10\n\t}\n\tfmt.Println(prices)\n}\n"
+  causeOptions:
+  - id: copy
+    text: '`price`에는 값이 복사되어 들어와서 `price`를 바꿔도 `prices`의 원소는 그대로예요.'
+    correct: true
+  - id: order
+    text: '`range`는 첫 번째 변수에 값이, 두 번째 변수에 인덱스가 들어와서요.'
+    misconception: go.mc.range-value-is-index
+misconceptions:
+- go.mc.range-value-modifies-slice
+- go.mc.range-value-is-index
+hints:
+- '`for i, price := range prices`에서 `price`는 `prices`의 원소를 복사한 값이에요.'
+- '`price = price + 10`은 복사된 `price`만 바꿔요.'
+- 원소를 바꾸려면 `prices[i] = prices[i] + 10`처럼 인덱스로 대입해야 해요.
+explanation: |
+  원인은 8번째 줄 `price = price + 10`이에요.
+
+  `range`의 두 번째 변수 `price`에는 원소 값이 복사되어 들어와요. 그래서 `price = price + 10`으로 바꿔도 `prices`의 원소는 그대로예요. `for i := range prices`로 인덱스만 받아 `prices[i] = prices[i] + 10`으로 대입하면 `prices`가 `[110 210 310]`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,51 @@
+id: go-basics.functions.functions.check-01-call-by-value
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.func.call-by-value, weight: 1 }
+tags: [func, call-by-value]
+estimatedSeconds: 45
+prompt: |
+  아래 프로그램이 출력하는 내용은 무엇인가요?
+
+  ```go
+  func bump(n int) int {
+  	n = n + 10
+  	return n
+  }
+
+  func main() {
+  	x := 5
+  	fmt.Println(bump(x), x)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`15 5`'
+    - id: b
+      text: '`15 15`'
+      misconception: go.mc.func-arg-shares-variable
+      rationale: 함수 안에서 바꾼 `n`은 복사본이라서 `main`의 `x`는 그대로 `5`예요.
+    - id: c
+      text: '`5 5`'
+      rationale: '`bump(x)`는 계산한 `15`를 반환해요.'
+    - id: d
+      text: '`5 15`'
+      rationale: '`fmt.Println`에는 `bump(x)`의 결과가 먼저, `x`가 다음에 넘어가요.'
+  correct: a
+misconceptions: [go.mc.func-arg-shares-variable]
+hints:
+  - '`x`의 값 `5`가 `bump`의 매개변수 `n`에 어떻게 전달되나요?'
+  - '`bump` 안에서 `n`을 바꾸면 `main`의 `x`도 바뀌나요?'
+  - '`bump(x)`는 `15`를 반환하고, `main`의 `x`는 `5` 그대로예요.'
+explanation: |
+  정답은 `15 5`예요.
+
+  `bump(x)`를 부르면 `x`의 값 `5`가 매개변수 `n`에 복사돼요. 함수 안에서 `n`이 `15`가 되고 `15`를 반환해요. `main`의 `x`는 복사본과 별개인 변수라서 그대로 `5`예요. 그래서 `fmt.Println(bump(x), x)`는 `15 5`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

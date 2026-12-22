@@ -1,0 +1,26 @@
+id: go-basics.functions.results.tf-blank-not-readable
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.func.blank-identifier, weight: 1 }
+tags: [func, blank-identifier]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`n, _ := pair()`처럼 `_`로 받은 값은 나중에 `fmt.Println(_)`처럼 읽을 수 있다.'
+  answer: false
+  misconceptionIfWrong: go.mc.blank-identifier-usable
+misconceptions: [go.mc.blank-identifier-usable]
+hints:
+  - '`_`는 일반 변수 이름과 어떻게 다른가요?'
+  - '`_`는 값을 저장하는 자리인가요, 버리는 자리인가요?'
+  - '`_`를 식에서 읽으려 하면 컴파일러가 받아 줄까요?'
+explanation: |
+  틀린 설명이에요.
+
+  `_`는 빈 식별자라서 값을 버리는 자리예요. `fmt.Println(_)`처럼 `_`를 식에서 읽으려 하면 `cannot use _ as value or type` 컴파일 오류가 나요. 나중에 쓸 값은 `_` 대신 이름 있는 변수로 받아야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

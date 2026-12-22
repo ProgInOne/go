@@ -1,0 +1,42 @@
+id: go-basics.functions.results.parsons-variadic-sum
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.func.named-variadic, weight: 1 }
+tags: [func, variadic, parsons]
+estimatedSeconds: 120
+prompt: |
+  `total(2, 3, 4)`가 `9`를 출력하는 프로그램이 되도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+spec:
+  lines:
+    - { id: pkg, code: 'package main' }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func total(nums ...int) int {' }
+    - { id: sum, code: 'sum := 0' }
+    - { id: loop, code: 'for _, n := range nums {' }
+    - { id: add, code: 'sum += n' }
+    - { id: end-loop, code: '}' }
+    - { id: ret, code: 'return sum' }
+    - { id: end-fn, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: call, code: 'fmt.Println(total(2, 3, 4))' }
+    - { id: end-main, code: '}' }
+  distractors:
+    - { id: slice-param, code: 'func total(nums []int) int {', replaces: fn, misconception: go.mc.variadic-needs-slice }
+    - { id: ret-zero, code: 'return 0', replaces: ret }
+  checks:
+    - { id: output, kind: stdout, text: '9', description: '`9`가 출력됨' }
+hints:
+  - '`package`, `import`, `func` 뼈대를 먼저 놓아요.'
+  - 가변 인자는 `nums ...int`처럼 타입 앞에 `...`를 붙여요.
+  - 합계를 `sum`에 모은 뒤 `return sum`으로 돌려주고, `main`에서 `total(2, 3, 4)`를 출력해요.
+explanation: |
+  `package main` → `import "fmt"` → `func total(nums ...int) int {` → `sum := 0` → `for _, n := range nums {` → `sum += n` → `}` → `return sum` → `}` → `func main() {` → `fmt.Println(total(2, 3, 4))` → `}` 순서예요.
+
+  - `nums ...int`는 가변 인자라서 `total(2, 3, 4)`처럼 값을 나열해 넘길 수 있어요. `nums []int`로 바꾸면 `total(2, 3, 4)` 호출이 컴파일되지 않아요.
+  - `sum`에 `2`, `3`, `4`를 모두 더한 뒤 `return sum`으로 반환해야 `9`가 출력돼요. `return 0`으로 바꾸면 `0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

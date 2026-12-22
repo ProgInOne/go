@@ -1,0 +1,44 @@
+id: go-basics.functions.results.fix-divmod-order
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.func.multiple-returns, weight: 1 }
+tags: [func, multiple-returns, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 `divmod` 함수는 `17`을 `5`로 나눈 몫과 나머지를 반환해야 하는데 결과가 뒤바뀌어 나와요. 버그를 고치세요.
+spec:
+  entry: divmod
+  bugDescription: '`divmod(17, 5)`가 몫 `3`, 나머지 `2`를 돌려줘야 하는데 `2`, `3`을 돌려줘요.'
+  buggy: |
+    package main
+
+    func divmod(a, b int) (int, int) {
+    	return a % b, a / b
+    }
+  solution: |
+    package main
+
+    func divmod(a, b int) (int, int) {
+    	return a / b, a % b
+    }
+  checks:
+    - { id: sample, kind: call, args: ['17', '5'], want: ['3', '2'] }
+    - { id: exact, kind: call, args: ['12', '4'], want: ['3', '0'] }
+    - { id: small, kind: call, args: ['7', '2'], want: ['3', '1'] }
+    - { id: bigger, kind: call, args: ['100', '7'], want: ['14', '2'], hidden: true }
+    - { id: one, kind: call, args: ['5', '1'], want: ['5', '0'], hidden: true }
+  maxEditDistance: 4
+hints:
+  - '`/`는 몫을, `%`는 나머지를 구해요.'
+  - '`return` 뒤의 첫 번째 값이 몫으로, 두 번째 값이 나머지로 반환돼요.'
+  - '`return a / b, a % b` 순서로 바꿔 보세요.'
+explanation: |
+  `return a / b, a % b`로 순서를 바꾸면 돼요.
+
+  `a / b`가 몫이고 `a % b`가 나머지예요. 여러 반환값은 `return` 뒤에 적은 순서대로 돌아가므로 첫 번째 자리에 몫, 두 번째 자리에 나머지를 써야 해요. 원래 코드는 순서가 반대여서 `divmod(17, 5)`가 `2`, `3`을 반환했어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

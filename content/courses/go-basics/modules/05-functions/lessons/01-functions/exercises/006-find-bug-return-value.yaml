@@ -1,0 +1,60 @@
+id: go-basics.functions.functions.find-bug-return-value
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.func.declaration, weight: 1 }
+tags: [func, return, find-bug]
+estimatedSeconds: 90
+prompt: |
+  아래 프로그램은 `total`이 `20`을 출력해야 하는데 `0`이 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`addBonus(10)`은 20을 돌려줘야 하는데 `main`에서 출력되는 값이 `0`이에요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func addBonus(points int) int {
+    	points = points + 10
+    	return 0
+    }
+
+    func main() {
+    	total := 10
+    	total = addBonus(total)
+    	fmt.Println(total)
+    }
+  bugLines: [7]
+  symptomCheck: { stdout: ['0'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func addBonus(points int) int {
+    	points = points + 10
+    	return points
+    }
+
+    func main() {
+    	total := 10
+    	total = addBonus(total)
+    	fmt.Println(total)
+    }
+  causeOptions:
+    - { id: wrong-return, text: '`addBonus`가 계산한 `points` 대신 `0`을 반환해요.', correct: true }
+    - { id: copy, text: '매개변수 `points`가 호출한 쪽 변수와 연결되어 있어서 반환값이 필요 없어요.', misconception: go.mc.func-arg-shares-variable }
+misconceptions: [go.mc.func-arg-shares-variable]
+hints:
+  - '`addBonus`가 반환하는 값을 확인해 보세요.'
+  - '`points = points + 10` 다음 줄에서 `return` 뒤에 무엇이 적혀 있나요?'
+  - 반환 타입이 `int`이므로 계산한 `points`를 반환해야 해요.
+explanation: |
+  원인은 7번째 줄 `return 0`이에요.
+
+  `addBonus(10)`은 `points`를 `20`으로 바꾸지만, `return 0`으로 항상 `0`을 반환해요. 그래서 `main`의 `total`에 `0`이 담기고 `0`이 출력돼요. `return points`로 고치면 `20`이 반환되어 `total`에 담기고 `20`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

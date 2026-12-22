@@ -1,0 +1,29 @@
+id: go-basics.loops.range.predict-range-even-index
+type: predict_output
+difficulty: 2
+concepts:
+- id: go.range.slice
+  weight: 1
+tags:
+- range
+- slice
+- predict-output
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 값을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tscores := []int{3, 6, 9, 12}\n\ttotal := 0\n\tfor i, score := range scores {\n\t\tif i%2 == 0 {\n\t\t\ttotal += score\n\t\t}\n\t}\n\tfmt.Println(total)\n}\n"
+  answerKind: output
+misconceptions: []
+hints:
+- '`i`는 `0, 1, 2, 3`이고 `score`는 `3, 6, 9, 12`예요.'
+- '`i%2 == 0`일 때만 합계에 더해요. `i`가 `0`과 `2`일 때예요.'
+- '`i`가 `0`이면 `3`, `i`가 `2`이면 `9`를 더해요.'
+explanation: |
+  출력은 `12`예요.
+
+  `scores`를 `range`로 순회하면 `(i, score)`가 `(0, 3)`, `(1, 6)`, `(2, 9)`, `(3, 12)` 차례로 들어와요. `i%2 == 0`은 `i`가 `0`과 `2`일 때 참이라서 `3 + 9 = 12`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

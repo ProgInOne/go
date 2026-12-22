@@ -1,0 +1,63 @@
+id: go-basics.functions.closures.implement-defer-double
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.func.defer-cleanup, weight: 1 }
+  - { id: go.func.closures, weight: 0.5 }
+tags: [func, defer, closure, implement, apply]
+estimatedSeconds: 240
+prompt: |
+  `Compute(n int) (result int)` 함수를 완성하세요.
+
+  - 이름 있는 결과 `result`에 `n + 1`을 넣어요.
+  - `defer`로 감싼 익명 함수가 함수가 반환되기 직전에 `result`를 두 배로 만들어요.
+  - 그래서 `Compute(2)`는 `6`, `Compute(5)`는 `12`를 반환해요.
+spec:
+  entry: Compute
+  starter: |
+    package main
+
+    func Compute(n int) (result int) {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func Compute(n int) (result int) {
+    	result = n + 1
+    	defer func() {
+    		result = result * 2
+    	}()
+    	return
+    }
+  checks:
+    - { id: two, kind: call, args: ['2'], want: ['6'] }
+    - { id: five, kind: call, args: ['5'], want: ['12'] }
+    - { id: zero, kind: call, args: ['0'], want: ['2'] }
+    - { id: negative, kind: call, args: ['-1'], want: ['0'], hidden: true }
+    - { id: ten, kind: call, args: ['10'], want: ['22'], hidden: true }
+    - id: structure
+      kind: source
+      description: '이름 있는 결과 `result`에 값을 대입하고 `*`로 두 배로 만듦'
+      require: [{ funcDecl: Compute }, { assign: result }, { binaryOp: '*' }]
+hints:
+  - '`result`는 반환 타입에 이름을 붙인 결과 변수라서 함수 안에서 바로 쓸 수 있어요.'
+  - '`defer func() { ... }()`처럼 익명 함수를 바로 실행하도록 `()`까지 붙여 등록해요.'
+  - '`result = n + 1`한 뒤 `defer func() { result = result * 2 }()`를 쓰고 마지막에 `return`만 써요.'
+explanation: |
+  `result`에 `n + 1`을 넣고, `defer`로 감싼 익명 함수에서 `result`를 두 배로 만들면 돼요.
+
+  ```go
+  result = n + 1
+  defer func() {
+  	result = result * 2
+  }()
+  return
+  ```
+
+  이름 있는 결과 `result`는 `return`을 만나는 순간 반환값으로 정해지고, 그다음 함수가 반환되기 직전에 `defer`로 등록한 익명 함수가 실행돼요. 그 안에서 이름 있는 결과 변수 `result`를 `result * 2`로 바꾸면 호출한 쪽은 두 배가 된 값을 받아요. `Compute(2)`는 `result`가 `3`이 된 뒤 두 배가 되어 `6`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

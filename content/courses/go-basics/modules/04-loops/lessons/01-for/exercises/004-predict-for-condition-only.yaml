@@ -1,0 +1,29 @@
+id: go-basics.loops.for.predict-for-condition-only
+type: predict_output
+difficulty: 2
+concepts:
+- id: go.for.forms
+  weight: 1
+tags:
+- for
+- condition-only
+- predict-output
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 값을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 5\n\ttotal := 0\n\tfor n > 0 {\n\t\ttotal += n\n\t\tn = n - 2\n\t}\n\tfmt.Println(total)\n}\n"
+  answerKind: output
+misconceptions: []
+hints:
+- 조건만 있는 `for`라서 `n > 0`이 참인 동안 반복해요.
+- '본문에서 `n`은 `2`씩 줄어들어요: `5`, `3`, `1` 순서예요.'
+- '`total`에는 `5 + 3 + 1`이 누적돼요.'
+explanation: |
+  출력은 `9`예요.
+
+  `n`은 `5`에서 시작해 `n > 0`이 참인 동안 `5`, `3`, `1`일 때 본문을 실행해요. `total`에는 `5 + 3 + 1 = 9`가 쌓이고, `n`이 `-1`이 되면 조건이 거짓이라 반복이 끝나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

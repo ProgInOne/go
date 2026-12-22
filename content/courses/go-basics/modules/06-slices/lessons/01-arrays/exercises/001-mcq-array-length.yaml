@@ -1,0 +1,37 @@
+id: go-basics.slices.arrays.mcq-array-length
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.array.type-length, weight: 1 }
+tags: [array, type, length]
+estimatedSeconds: 40
+prompt: '`var a [2]int`, `var b [2]int`, `var c [3]int`가 있어요. 컴파일되는 대입은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`a = c`'
+      misconception: go.mc.array-length-not-type
+      rationale: '`[2]int`와 `[3]int`는 길이가 타입의 일부라 서로 다른 타입이에요. 대입하면 컴파일 오류가 나요.'
+    - id: b
+      text: '`a = b`'
+    - id: c
+      text: '`c = a`'
+      rationale: '`[3]int` 변수에 `[2]int` 값을 넣을 수 없어요. 길이가 다르면 타입도 달라요.'
+    - id: d
+      text: '`a = b[0]`'
+      rationale: '`b[0]`은 `int` 값이라서 `[2]int` 배열 변수에 넣을 수 없어요.'
+  correct: b
+misconceptions: [go.mc.array-length-not-type]
+hints:
+  - 배열 타입의 대괄호 안에 적은 숫자가 타입에 어떤 영향을 주는지 떠올려 보세요.
+  - '`a`와 `b`는 둘 다 `[2]int`이고, `c`는 `[3]int`예요.'
+  - 길이가 다르면 서로 다른 타입이라 대입할 수 없어요.
+explanation: |
+  정답은 `a = b`예요.
+
+  `a`와 `b`는 같은 타입 `[2]int`라서 서로 대입할 수 있어요. `c`는 `[3]int`라서 길이가 타입의 일부인 `[2]int`와 서로 다른 타입이에요. 그래서 `a = c`와 `c = a`는 컴파일 오류가 나요. `b[0]`은 `int` 값이라서 배열 변수에 넣을 수 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

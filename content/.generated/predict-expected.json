@@ -29,6 +29,205 @@
         ]
       }
     },
+    "go-basics.functions.closures.predict-closure-counter": {
+      "inputHash": "292514491dc9d4e96c1cc6397ad4da66aac3882a3454771d344facf69a91a412",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "1",
+          "2",
+          "2",
+          "1"
+        ]
+      }
+    },
+    "go-basics.functions.functions.predict-call-by-value": {
+      "inputHash": "aeebb4871296c9f21b30829326259c368302d97b9a41091c76f44a40305d13a4",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "50 60"
+        ]
+      }
+    },
+    "go-basics.functions.results.predict-divmod": {
+      "inputHash": "06aec011962652e5393435955f3c30b61a17dcdbb48a011b856db904c919a8ac",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "3 2",
+          "2 1"
+        ]
+      }
+    },
+    "go-basics.loops.flow.predict-break-continue": {
+      "inputHash": "001e4226da133f2047d7d9c4e6ec0cd0585b69df122147957373166d99459466",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "4"
+        ]
+      }
+    },
+    "go-basics.loops.for.predict-for-condition-only": {
+      "inputHash": "d03946460f6a8cc657d36b41d97f6c46697c4f46891f295c8b474b321dabb069",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "9"
+        ]
+      }
+    },
+    "go-basics.loops.loops-review.predict-for-execution-order": {
+      "inputHash": "cf7ecd3c22f6b8b5b1f832294eeee0ad2cc873e4ebec74ab37542e0affae1d32",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "1 1",
+          "2 3",
+          "3 6",
+          "4 10"
+        ]
+      }
+    },
+    "go-basics.loops.loops-review.predict-if-initializer": {
+      "inputHash": "ec303bec94c8bfc8ec4488b09befb236c0af1851ebb12bdc680f749e0522e7c9",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "홀수 7"
+        ]
+      }
+    },
+    "go-basics.loops.loops-review.predict-range-string": {
+      "inputHash": "e200caeba8e00dfab48d921d63ab51ec08d9700ce446b51d0ca64515344c2c86",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "0 가",
+          "3 나",
+          "6 다"
+        ]
+      }
+    },
+    "go-basics.loops.loops-review.predict-switch-tagless": {
+      "inputHash": "82d99d388c89cf50f1b6c6355b39be0cb305f824ebc2cf60345d990ba8653436",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "큰 수"
+        ]
+      }
+    },
+    "go-basics.loops.range.predict-range-even-index": {
+      "inputHash": "f120f79460a78198b0c405474e7ea84270b4b03ff8d8a6149f8abdef0cea0bff",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "12"
+        ]
+      }
+    },
+    "go-basics.slices.arrays.predict-array-index": {
+      "inputHash": "f6b64fc68edefa3979fbae03554dcdf3c4cb64e3ebc847bd84f7f5e7a32baba2",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[5 10 15 20]",
+          "30",
+          "4"
+        ]
+      }
+    },
+    "go-basics.slices.slice-ops.predict-copy-short": {
+      "inputHash": "00959b616c748912d43f455d24038b6aa15e4de50b8da2bd017a264d4640c296",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "2 [9 2]",
+          "[1 2 3]"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-append": {
+      "inputHash": "0aa2c1520aad229910d65f4c19843a2feec22cc923ea6755160a6edaa22e933a",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[1 2] 2",
+          "[1 2 3] 3"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-array-copy": {
+      "inputHash": "d33e55b0a2b02d4138850e3d071facf8aa6180d139d625544ceb960e46bbe76d",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[1 2 3]",
+          "[1 20 3]"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-call-by-value": {
+      "inputHash": "22ca2dbbf4b205844812ab0aaf4f1eaae55aba34c197d226f73d941eed45dc2d",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "3"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-closure-counter": {
+      "inputHash": "756cbf86207163654c27103de7e95516743688e87bf5a0782723c12d085480c3",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "1 2",
+          "1"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-defer-order": {
+      "inputHash": "f2c679a3556fbfc263492fe1a69c68ba76e94ba5a9a55a001c9be90931a40b8c",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "끝",
+          "1"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-named-variadic": {
+      "inputHash": "37cd0abaf7023f322f49dea65cbe7e07efdddb452b42441f9a20fec0cb95f598",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "6",
+          "0"
+        ]
+      }
+    },
+    "go-basics.slices.slices-review.predict-two-dim-share": {
+      "inputHash": "637335c3a1d200e63185623ed5f083c08a00c6f3b87829555010d3a04774c7cc",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[[1 2] [1 2]]",
+          "[1 2]"
+        ]
+      }
+    },
+    "go-basics.slices.slices.predict-append-result": {
+      "inputHash": "4aeea628cafd05cc5c14c04b5d7181f76232654625b7b70f38942c3d1629503d",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[1 2] 2",
+          "[1 2 3 4] 4"
+        ]
+      }
+    },
     "go-basics.start.first-program.predict-call-order": {
       "inputHash": "7fea8dbdd65becbc5ef8824b9e4724bd185eecfa818d71341aa783ce9bdacbbf",
       "expected": {

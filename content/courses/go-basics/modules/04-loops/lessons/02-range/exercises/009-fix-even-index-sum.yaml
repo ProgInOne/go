@@ -1,0 +1,75 @@
+id: go-basics.loops.range.fix-even-index-sum
+type: fix_bug
+difficulty: 4
+concepts:
+- id: go.range.slice
+  weight: 1
+- id: go.range.index-only-copy
+  weight: 0.5
+tags:
+- range
+- slice
+- fix-bug
+- apply
+estimatedSeconds: 240
+prompt: '`EvenIndexSum(nums []int) int`는 인덱스가 짝수(`0, 2, 4, ...`)인 원소의 합을 반환해야 해요. `EvenIndexSum([]int{10, 20, 30, 40})`이 `40`이어야 하는데 `60`이 나와요. 버그를 고치세요.'
+spec:
+  entry: EvenIndexSum
+  bugDescription: '`EvenIndexSum([]int{10, 20, 30, 40})`이 `40`을 반환해야 하는데 `60`을 반환해요.'
+  buggy: "package main\n\nfunc EvenIndexSum(nums []int) int {\n\ttotal := 0\n\tfor i, v := range nums {\n\t\tif i%2 == 1 {\n\t\t\ttotal += v\n\t\t}\n\t}\n\treturn total\n}\n"
+  solution: "package main\n\nfunc EvenIndexSum(nums []int) int {\n\ttotal := 0\n\tfor i, v := range nums {\n\t\tif i%2 == 0 {\n\t\t\ttotal += v\n\t\t}\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: sample
+    kind: call
+    args:
+    - '[]int{10, 20, 30, 40}'
+    want:
+    - '40'
+  - id: empty
+    kind: call
+    args:
+    - '[]int{}'
+    want:
+    - '0'
+  - id: one
+    kind: call
+    args:
+    - '[]int{7}'
+    want:
+    - '7'
+  - id: odd-len
+    kind: call
+    args:
+    - '[]int{1, 2, 3}'
+    want:
+    - '4'
+    hidden: true
+  - id: negative
+    kind: call
+    args:
+    - '[]int{-2, 4, -6, 8}'
+    want:
+    - '-8'
+    hidden: true
+  - id: range
+    kind: source
+    description: '`range`로 슬라이스를 순회함'
+    require:
+    - range: true
+  maxEditDistance: 2
+  bugMisconception: go.mc.range-slice-starts-at-one
+misconceptions:
+- go.mc.range-slice-starts-at-one
+hints:
+- 인덱스 `0`은 짝수예요. `i%2 == 0`일 때 더해야 해요.
+- 지금은 `i%2 == 1`일 때 더해서 홀수 인덱스의 값만 합하고 있어요.
+- '`if i%2 == 1`을 `if i%2 == 0`으로 고쳐 보세요.'
+explanation: |
+  `if i%2 == 1`을 `if i%2 == 0`으로 고치면 돼요.
+
+  인덱스는 `0`부터 시작하므로 짝수 인덱스는 `0, 2, 4, ...`예요. `i%2 == 1`은 홀수 인덱스만 골라서 `20 + 40 = 60`이 나왔어요. `i%2 == 0`으로 고치면 `10 + 30 = 40`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
