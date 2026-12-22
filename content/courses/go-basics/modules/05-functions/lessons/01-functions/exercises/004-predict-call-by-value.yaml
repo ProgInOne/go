@@ -1,0 +1,41 @@
+id: go-basics.functions.functions.predict-call-by-value
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.func.call-by-value, weight: 1 }
+tags: [func, call-by-value, predict]
+estimatedSeconds: 75
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func change(score int) int {
+    	score = score + 10
+    	return score
+    }
+
+    func main() {
+    	score := 50
+    	result := change(score)
+    	fmt.Println(score, result)
+    }
+  answerKind: output
+  misconceptionByAnswer:
+    "60 60": go.mc.func-arg-shares-variable
+misconceptions: [go.mc.func-arg-shares-variable]
+hints:
+  - '`change(score)`를 부르면 `score`의 값이 어떻게 함수 안으로 전달되나요?'
+  - 함수 안의 `score`와 `main`의 `score`는 같은 변수인가요, 서로 다른 변수인가요?
+  - '`change`가 반환한 값은 `result`에 담기고, `main`의 `score`는 그대로예요.'
+explanation: |
+  출력은 `50 60`이에요.
+
+  `main`의 `score`는 `50`이에요. `change(score)`를 부르면 `50`이 매개변수 `score`에 복사되어 들어가요. 함수 안에서 `score`를 `60`으로 바꾸고 `60`을 반환하지만, `main`의 `score`는 복사본과 다른 변수라서 그대로 `50`이에요. 반환값 `60`은 `result`에 담겨 `fmt.Println(score, result)`가 `50 60`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

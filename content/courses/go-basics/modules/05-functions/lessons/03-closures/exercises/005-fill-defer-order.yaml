@@ -1,0 +1,47 @@
+id: go-basics.functions.closures.fill-defer-order
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.func.defer-order, weight: 1 }
+tags: [func, defer, order, fill-blank]
+estimatedSeconds: 60
+prompt: |
+  빈칸에 숫자를 넣어 프로그램이 `3`, `2`, `1` 순서로 출력되도록 하세요.
+spec:
+  mode: text
+  template: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	defer fmt.Println({{blank:first}})
+    	defer fmt.Println({{blank:second}})
+    	fmt.Println({{blank:body}})
+    }
+  blanks:
+    - id: first
+      accept: ['1']
+      width: 2
+      misconceptionMap: { '2': go.mc.defer-fifo }
+    - id: second
+      accept: ['2']
+      width: 2
+      misconceptionMap: { '1': go.mc.defer-fifo }
+    - id: body
+      accept: ['3']
+      width: 2
+misconceptions: [go.mc.defer-fifo]
+hints:
+  - 먼저 실행되는 `fmt.Println(body)`가 첫째 줄에 출력돼요.
+  - '`defer`는 나중에 적은 것부터 역순으로 실행돼요.'
+  - 마지막 `defer`가 `2`를, 첫 번째 `defer`가 `1`을 출력하게 하고 본문은 `3`을 출력하세요.
+explanation: |
+  첫째 빈칸은 `1`, 둘째 빈칸은 `2`, 셋째 빈칸은 `3`이에요.
+
+  본문의 `fmt.Println(3)`이 먼저 `3`을 출력해요. 함수가 끝나면 `defer`가 나중에 적은 것부터 역순으로 실행되어 두 번째 `defer`가 `2`를, 첫 번째 `defer`가 `1`을 출력해요. 그래서 `3`, `2`, `1` 순서가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

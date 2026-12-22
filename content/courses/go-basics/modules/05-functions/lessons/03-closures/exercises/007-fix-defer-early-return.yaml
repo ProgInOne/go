@@ -1,0 +1,67 @@
+id: go-basics.functions.closures.fix-defer-early-return
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.func.defer-cleanup, weight: 1 }
+tags: [func, defer, cleanup, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 `work(0)`과 `work(1)`을 차례로 불러 `건너뜀 0`, `정리 0`, `작업 1`, `정리 1`을 출력해야 하는데, `정리 0`이 출력되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`work(0)`은 `건너뜀 0`만 출력하고 `정리 0`을 출력하지 않아요. `건너뜀 0` 다음에 `정리 0`이 출력돼야 해요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func work(n int) {
+    	if n <= 0 {
+    		fmt.Println("건너뜀", n)
+    		return
+    	}
+    	defer fmt.Println("정리", n)
+    	fmt.Println("작업", n)
+    }
+
+    func main() {
+    	work(0)
+    	work(1)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func work(n int) {
+    	defer fmt.Println("정리", n)
+    	if n <= 0 {
+    		fmt.Println("건너뜀", n)
+    		return
+    	}
+    	fmt.Println("작업", n)
+    }
+
+    func main() {
+    	work(0)
+    	work(1)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "건너뜀 0\n정리 0\n작업 1\n정리 1"
+      description: '`건너뜀 0`, `정리 0`, `작업 1`, `정리 1`이 차례로 출력됨'
+  bugMisconception: go.mc.defer-skipped-on-return
+misconceptions: [go.mc.defer-skipped-on-return]
+hints:
+  - '`defer`는 함수가 반환되기 직전에 실행돼요.'
+  - '`return`으로 빠져나가도 이미 등록한 `defer`는 실행돼요.'
+  - '`defer fmt.Println("정리", n)` 줄을 `if` 문보다 위로 옮겨 보세요.'
+explanation: |
+  `defer fmt.Println("정리", n)`을 `if` 문보다 위로 옮기면 돼요.
+
+  `defer`는 등록한 순간부터 함수가 끝날 때까지 유효해요. 원래 코드는 `n <= 0`일 때 `return`한 뒤에 `defer`를 등록하려 해서 `work(0)`에서는 `defer`가 등록되지도 않았어요. `defer`를 먼저 등록하면 `return`으로 일찍 빠져나가도 함수가 반환되기 직전에 `정리 0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

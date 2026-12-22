@@ -1,0 +1,66 @@
+id: go-basics.functions.results.fix-average-named-result
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.func.named-variadic, weight: 1 }
+tags: [func, named-result, variadic, fix-bug, apply]
+estimatedSeconds: 240
+prompt: |
+  아래 `average` 함수는 가변 인자로 받은 수의 평균을 반환해야 하는데, 컴파일하면 `missing return` 오류가 나요. 버그를 고치세요.
+spec:
+  entry: average
+  bugDescription: '컴파일하면 `missing return` 오류가 나서 실행되지 않아요.'
+  buggy: |
+    package main
+
+    func average(nums ...int) (avg float64) {
+    	if len(nums) == 0 {
+    		return 0
+    	}
+    	total := 0
+    	for _, n := range nums {
+    		total += n
+    	}
+    	avg = float64(total) / float64(len(nums))
+    }
+  solution: |
+    package main
+
+    func average(nums ...int) (avg float64) {
+    	if len(nums) == 0 {
+    		return 0
+    	}
+    	total := 0
+    	for _, n := range nums {
+    		total += n
+    	}
+    	avg = float64(total) / float64(len(nums))
+    	return
+    }
+  checks:
+    - { id: three, kind: call, args: ['2', '4', '6'], want: ['4'] }
+    - { id: empty, kind: call, args: [], want: ['0'] }
+    - { id: two, kind: call, args: ['5', '8'], want: ['6.5'] }
+    - { id: single, kind: call, args: ['7'], want: ['7'], hidden: true }
+    - { id: four, kind: call, args: ['1', '2', '3', '4'], want: ['2.5'], hidden: true }
+  maxEditDistance: 4
+  bugMisconception: go.mc.named-result-no-return
+misconceptions: [go.mc.named-result-no-return]
+hints:
+  - 반환 타입에 `avg float64`처럼 이름이 붙어 있어요.
+  - 이름 있는 결과를 써도 함수 끝에 `return` 문이 필요해요.
+  - '`avg`에 계산한 값이 있으니 함수 끝에 `return`을 한 줄 더해 보세요.'
+explanation: |
+  함수 끝에 `return`을 한 줄 더하면 돼요.
+
+  ```go
+  avg = float64(total) / float64(len(nums))
+  return
+  ```
+
+  `avg`는 반환 타입에 이름을 붙인 결과 변수예요. 이름 있는 결과를 써도 함수 끝에 `return` 문이 없으면 컴파일러는 `missing return` 오류를 내요. 값을 적지 않은 `return`을 쓰면 그 순간 `avg`에 들어 있는 값이 반환돼요. `return avg`로 써도 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

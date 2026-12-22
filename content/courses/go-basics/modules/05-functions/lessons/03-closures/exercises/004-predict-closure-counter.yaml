@@ -1,0 +1,58 @@
+id: go-basics.functions.closures.predict-closure-counter
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.func.closures, weight: 1 }
+tags: [func, closure, predict]
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func makeCounter() (func() int, func() int) {
+    	count := 0
+    	next := func() int {
+    		count++
+    		return count
+    	}
+    	peek := func() int {
+    		return count
+    	}
+    	return next, peek
+    }
+
+    func main() {
+    	next, peek := makeCounter()
+    	fmt.Println(next())
+    	fmt.Println(next())
+    	fmt.Println(peek())
+    	other, _ := makeCounter()
+    	fmt.Println(other())
+    }
+  answerKind: output
+  misconceptionByAnswer:
+    "1\n2\n0\n1": go.mc.closure-separate-variables
+misconceptions: [go.mc.closure-separate-variables]
+hints:
+  - '`next`와 `peek`은 같은 `makeCounter` 호출에서 나왔어요.'
+  - '두 클로저는 같은 `count` 변수를 붙잡아요. `next`가 `count`를 바꾸면 `peek`도 그 값을 봐요.'
+  - '`other`는 새로 `makeCounter()`를 불렀으니 새 `count`에서 시작해요.'
+explanation: |
+  출력은 네 줄이에요.
+
+  ```text
+  1
+  2
+  2
+  1
+  ```
+
+  `next`와 `peek`은 한 번의 `makeCounter()` 호출에서 만들어져 같은 `count` 변수를 공유해요. `next()`를 부를 때마다 `count`가 하나씩 늘어 `1`, `2`가 출력되고, `peek()`은 현재 `count`인 `2`를 출력해요. `other, _ := makeCounter()`는 `makeCounter`를 다시 불러 새 `count` 변수를 만들기 때문에 `other()`는 `1`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

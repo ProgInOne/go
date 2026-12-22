@@ -1,0 +1,15 @@
+id: go-basics.functions.closures
+title: 클로저와 defer
+summary: 익명 함수와 클로저가 바깥 변수를 붙잡는 방식, defer의 실행 순서와 인수 평가, 정리에 defer를 활용하는 법을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 10 }
+concepts:
+  primary: [go.func.closures, go.func.defer-order, go.func.defer-cleanup]
+objectives:
+  - 익명 함수를 만들고 클로저가 바깥 변수를 붙잡아 상태를 유지하는 방식을 설명할 수 있다.
+  - defer의 실행 시점과 여러 defer의 역순(LIFO) 실행, 인수 평가 시점을 예측할 수 있다.
+  - 이른 반환 경로에서도 실행되는 정리 코드를 defer로 작성할 수 있다.
+  - 클로저와 defer의 실행 결과를 항목별로 따라가며 잘못된 부분을 고칠 수 있다.
+practice:
+  targetCount: 10

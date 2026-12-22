@@ -1,0 +1,49 @@
+id: go-basics.functions.results.mcq-multiple-return
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.func.multiple-returns, weight: 1 }
+tags: [func, multiple-returns]
+estimatedSeconds: 45
+prompt: |
+  아래 프로그램이 출력하는 내용은 무엇인가요?
+
+  ```go
+  func pair() (int, string) {
+  	return 3, "고퍼"
+  }
+
+  func main() {
+  	n, s := pair()
+  	fmt.Println(s, n)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`고퍼 3`'
+    - id: b
+      text: '`3 고퍼`'
+      rationale: 반환된 값은 자리 순서대로 `n`, `s`에 들어가요. `s`는 `"고퍼"`, `n`은 `3`이에요.
+    - id: c
+      text: '컴파일 오류가 난다: 함수는 값을 하나만 반환할 수 있다.'
+      misconception: go.mc.single-return-only
+      rationale: Go 함수는 괄호 안에 반환 타입을 나열해 여러 값을 반환할 수 있어요.
+    - id: d
+      text: '`(3, 고퍼)`처럼 괄호와 쉼표가 함께 출력된다.'
+      rationale: 각 반환값은 따로 돌아와 `n`, `s`에 담기고, `fmt.Println(s, n)`은 두 값만 출력해요.
+  correct: a
+misconceptions: [go.mc.single-return-only]
+hints:
+  - '`pair`는 `(int, string)` 두 값을 반환해요.'
+  - '첫 번째 반환값은 `n`에, 두 번째 반환값은 `s`에 들어가요.'
+  - '`fmt.Println(s, n)`은 `s`를 먼저 출력해요.'
+explanation: |
+  정답은 `고퍼 3`이에요.
+
+  `pair()`는 첫 번째로 `3`, 두 번째로 `"고퍼"`를 반환해요. 반환된 값은 자리 순서대로 `n`에 `3`, `s`에 `"고퍼"`가 들어가요. `fmt.Println(s, n)`은 `s`를 먼저 출력하므로 `고퍼 3`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

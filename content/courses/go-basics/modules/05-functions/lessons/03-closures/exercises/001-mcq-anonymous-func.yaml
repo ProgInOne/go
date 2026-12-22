@@ -1,0 +1,45 @@
+id: go-basics.functions.closures.mcq-anonymous-func
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.func.closures, weight: 1 }
+tags: [func, closure, anonymous]
+estimatedSeconds: 45
+prompt: |
+  아래 프로그램이 출력하는 내용은 무엇인가요?
+
+  ```go
+  func main() {
+  	add := func(a, b int) int {
+  		return a + b
+  	}
+  	fmt.Println(add(2, 5))
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`7`'
+    - id: b
+      text: '`func(a, b int) int`'
+      rationale: '`add`에는 함수가 담기고, `add(2, 5)`가 그 함수를 불러 `7`을 반환해요.'
+    - id: c
+      text: '컴파일 오류가 난다: 이름 없는 함수는 만들 수 없다.'
+      rationale: '`func(...) {...}`로 이름 없는 익명 함수를 만들 수 있어요.'
+    - id: d
+      text: '아무것도 출력되지 않는다.'
+      rationale: '`add(2, 5)`가 함수를 불러 결과를 출력해요.'
+  correct: a
+hints:
+  - '`add`에는 이름 없는 함수가 담겨 있어요.'
+  - '`add(2, 5)`처럼 변수 이름 뒤에 괄호를 붙이면 그 함수를 불러요.'
+  - '`a`에 `2`, `b`에 `5`가 들어가 `a + b`를 계산해요.'
+explanation: |
+  정답은 `7`이에요.
+
+  `add := func(a, b int) int { ... }`는 이름 없는 함수인 익명 함수를 만들어 `add` 변수에 담아요. `add(2, 5)`를 부르면 `a`에 `2`, `b`에 `5`가 들어가 `2 + 5`인 `7`을 반환하고, `fmt.Println`이 `7`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,15 @@
+id: go-basics.functions.functions
+title: 함수 선언과 호출
+summary: 함수를 선언하고 호출하는 모양, 여러 매개변수와 인수 전달, 값에 의한 전달(인수 복사)을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 10 }
+concepts:
+  primary: [go.func.declaration, go.func.call, go.func.call-by-value]
+objectives:
+  - 함수 선언의 모양과 매개변수·반환값의 역할을 설명할 수 있다.
+  - 매개변수가 여러 개인 함수를 선언하고 자리 순서대로 인수를 넘겨 호출할 수 있다.
+  - 인수가 매개변수에 복사되어 함수 안의 변경이 호출한 쪽 변수에 영향을 주지 않음을 예측할 수 있다.
+  - 반환값이 없는 함수와 `return`이 빠진 경로의 컴파일 오류를 설명할 수 있다.
+practice:
+  targetCount: 10

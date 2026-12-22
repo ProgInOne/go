@@ -1,0 +1,80 @@
+id: go-basics.functions.results.implement-parse-positive
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.func.blank-identifier, weight: 1 }
+  - { id: go.func.multiple-returns, weight: 0.5 }
+tags: [func, multiple-returns, error, implement]
+estimatedSeconds: 180
+prompt: |
+  `ParsePositive(text string) (int, error)` 함수를 완성하세요.
+
+  - `strconv.Atoi`로 문자열을 정수로 바꿔요.
+  - 변환에 실패하면 `0`과 `errors.New("숫자가 아니에요")`를 반환해요.
+  - 바꾼 값이 `0`보다 작거나 같으면 `0`과 `errors.New("양수가 아니에요")`를 반환해요.
+  - 성공하면 바꾼 값과 `nil`을 반환해요.
+spec:
+  entry: ParsePositive
+  starter: |
+    package main
+
+    import "strconv"
+
+    func ParsePositive(text string) (int, error) {
+    	n, _ := strconv.Atoi(text)
+    	return n, nil
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"strconv"
+    )
+
+    func ParsePositive(text string) (int, error) {
+    	n, err := strconv.Atoi(text)
+    	if err != nil {
+    		return 0, errors.New("숫자가 아니에요")
+    	}
+    	if n <= 0 {
+    		return 0, errors.New("양수가 아니에요")
+    	}
+    	return n, nil
+    }
+  checks:
+    - { id: ok, kind: call, args: ['"42"'], want: ['42', 'nil'] }
+    - { id: not-number, kind: call, args: ['"12x"'], want: ['0', 'errors.New("숫자가 아니에요")'] }
+    - { id: zero, kind: call, args: ['"0"'], want: ['0', 'errors.New("양수가 아니에요")'] }
+    - { id: negative, kind: call, args: ['"-7"'], want: ['0', 'errors.New("양수가 아니에요")'] }
+    - { id: one, kind: call, args: ['"1"'], want: ['1', 'nil'], hidden: true }
+    - { id: large, kind: call, args: ['"1000"'], want: ['1000', 'nil'], hidden: true }
+    - { id: letters, kind: call, args: ['"abc"'], want: ['0', 'errors.New("숫자가 아니에요")'], hidden: true }
+    - id: uses-atoi
+      kind: source
+      description: '`strconv.Atoi`로 변환하고 변환 오류를 확인함'
+      require: [{ call: strconv.Atoi }, { if: true }]
+hints:
+  - '`strconv.Atoi`는 변환한 정수와 `error`를 함께 돌려줘요.'
+  - '변환 오류(`err != nil`)를 먼저 확인하고, 그다음 `n <= 0`인지 확인해요.'
+  - '시작 코드의 `n, _ :=`를 `n, err :=`로 바꾸고 `err`가 `nil`이 아닐 때 `0`과 `errors.New(...)`를 반환하세요.'
+explanation: |
+  `strconv.Atoi`의 오류를 `_`로 버리지 말고 확인해야 해요.
+
+  ```go
+  n, err := strconv.Atoi(text)
+  if err != nil {
+  	return 0, errors.New("숫자가 아니에요")
+  }
+  if n <= 0 {
+  	return 0, errors.New("양수가 아니에요")
+  }
+  return n, nil
+  ```
+
+  `strconv.Atoi("12x")`처럼 숫자가 아닌 문자열이면 정수는 `0`이고 `err`는 `nil`이 아니에요. 오류를 확인하지 않으면 `"12x"`가 성공처럼 보여요. error를 함께 돌려주는 함수는 성공할 때 `nil`을, 실패할 때 `nil`이 아닌 error를 마지막 반환값으로 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
