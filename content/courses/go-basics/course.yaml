@@ -10,4 +10,4 @@ objectives:
   - package main과 func main으로 이루어진 Go 프로그램의 모양을 설명할 수 있다.
   - fmt.Println으로 값을 출력하고, 출력 모양을 예측할 수 있다.
   - := 와 = 를 구분해 변수를 선언하고 값을 바꿀 수 있다.
-modules: [start]
+modules: [start, values, control]
