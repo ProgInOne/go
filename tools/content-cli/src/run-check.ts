@@ -232,7 +232,8 @@ async function verifyCode(runner: Runner, data: ExerciseSource): Promise<VerifyO
     }
   }
   const grade = async (code: string) => {
-    const answer = { code: asFile(code) };
+    // fill_blank code mode grades blanks (the reference fill), not raw code.
+    const answer = 'template' in spec ? referenceFill(spec) : { code: asFile(code) };
     const plan = buildRunPlan({ typeId, spec, answer, purpose: 'grading' });
     const run = await executeRunPlan(
       plan,

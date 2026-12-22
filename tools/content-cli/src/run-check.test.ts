@@ -380,4 +380,47 @@ describe.skipIf(lookup.status !== 'ok')('run check', () => {
       ]);
     });
   });
+
+  describe('fill_blank', () => {
+    const fill = (spec: Record<string, unknown>) =>
+      writeContent((files) => {
+        files[
+          'courses/go-basics/modules/01-start/lessons/01-first-program/exercises/005-fill.yaml'
+        ] = {
+          id: 'go-basics.start.first-program.fill-add',
+          type: 'fill_blank',
+          difficulty: 2,
+          concepts: [{ id: 'go.basics.println', weight: 1 }],
+          estimatedSeconds: 60,
+          prompt: '빈칸을 채우세요.',
+          spec,
+          hints: ['a', 'b', 'c'],
+          explanation: '설명',
+          review: { status: 'draft', draftedBy: 'ai:claude' },
+        };
+      });
+    const codeSpec = {
+      mode: 'code',
+      template: 'package main\n\nfunc Add(a, b int) int {\n\treturn {{blank:sum}}\n}\n',
+      entry: 'Add',
+      blanks: [{ id: 'sum', accept: ['a + b'] }],
+      checks: [{ id: 'small', kind: 'call', args: ['3', '4'], want: ['7'] }],
+    };
+
+    it('grades code mode with the reference fill', async () => {
+      const { stats, messages } = await runFixture(fill(codeSpec));
+      expect(messages).toEqual([]);
+      expect(stats).toMatchObject({ codeExercises: 1, codeExercisesPassed: 1 });
+    });
+
+    it('reports a reference fill that fails the checks', async () => {
+      const { stats, messages } = await runFixture(
+        fill({ ...codeSpec, blanks: [{ id: 'sum', accept: ['a - b'] }] }),
+      );
+      expect(messages).toEqual([
+        expect.stringContaining('정답을 채운 코드가 통과하지 못합니다(small)'),
+      ]);
+      expect(stats).toMatchObject({ codeExercises: 1, codeExercisesPassed: 0 });
+    });
+  });
 });
