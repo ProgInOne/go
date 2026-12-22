@@ -1,0 +1,83 @@
+id: go-basics.values.fmt.implement-order-summary
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.fmt.arithmetic, weight: 1 }
+tags: [operators, printf, apply, write-program]
+estimatedSeconds: 240
+prompt: |
+  주문 금액을 계산해 아래처럼 출력하는 프로그램을 완성하세요.
+
+  ```text
+  소계: 3600원
+  결제: 3100원
+  무료 배송: true
+  ```
+
+  - `price` 1200원인 상품을 `count` 3개 사면 소계는 `price * count`예요.
+  - `coupon` 500원을 빼면 결제 금액이에요.
+  - 결제 금액이 `3000`원 이상이면 `total >= 3000`이 `true`예요.
+  - 소계와 결제 금액은 `fmt.Printf`로 출력해야 해요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	price := 1200
+    	count := 3
+    	coupon := 500
+    	total := price - coupon*count
+    	fmt.Printf("소계: %d원\n", total)
+    	fmt.Printf("결제: %d원\n", total)
+    	fmt.Println("무료 배송:", total >= 3000)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	price := 1200
+    	count := 3
+    	coupon := 500
+    	subtotal := price * count
+    	total := subtotal - coupon
+    	fmt.Printf("소계: %d원\n", subtotal)
+    	fmt.Printf("결제: %d원\n", total)
+    	fmt.Println("무료 배송:", total >= 3000)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        소계: 3600원
+        결제: 3100원
+        무료 배송: true
+      description: 세 줄이 위와 같이 출력됨
+    - id: compute
+      kind: source
+      description: '`*`, `-`, `>=` 연산과 `fmt.Printf`로 값을 계산해 출력함(결과를 직접 적지 않음)'
+      require:
+        - { binaryOp: "*" }
+        - { binaryOp: "-" }
+        - { binaryOp: ">=" }
+        - { call: fmt.Printf }
+      forbid:
+        - { numberLiteral: "3600" }
+        - { numberLiteral: "3100" }
+misconceptions: [go.mc.precedence-left-to-right]
+hints:
+  - 소계는 `price * count`, 결제 금액은 소계에서 `coupon`을 뺀 값이에요.
+  - 지금 코드는 `total := price - coupon*count`라서 `*`가 먼저 계산돼요. 소계와 결제 금액을 따로 만들어야 해요.
+  - '`subtotal := price * count`, `total := subtotal - coupon`으로 계산하고 `fmt.Printf`에 각각 넘겨 보세요.'
+explanation: |
+  소계와 결제 금액을 따로 계산해요.
+
+  `subtotal := price * count`는 `1200 * 3 = 3600`, `total := subtotal - coupon`은 `3600 - 500 = 3100`이에요. `fmt.Printf("소계: %d원\n", subtotal)`과 `fmt.Printf("결제: %d원\n", total)`로 출력하고, `total >= 3000`은 `3100 >= 3000`이라서 `true`예요. 결과 숫자를 직접 적지 않고 식으로 계산해야 통과해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

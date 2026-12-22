@@ -1,0 +1,26 @@
+id: go-basics.values.fmt.check-remainder
+type: true_false
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.fmt.arithmetic, weight: 1 }
+tags: [operators, remainder]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`17 % 5`의 값은 `2`이다.'
+  answer: true
+misconceptions: []
+hints:
+  - '`%`는 나눗셈의 나머지를 구하는 연산자예요.'
+  - 17을 5로 나누면 몫이 얼마이고 나머지가 얼마인가요?
+  - '`5 * 3 = 15`이고 `17 - 15 = 2`예요.'
+explanation: |
+  맞는 설명이에요.
+
+  `%`는 나머지를 구해요. 17을 5로 나누면 몫이 3이고 `5 * 3 = 15`라서 나머지는 `17 - 15 = 2`예요. 그래서 `17 % 5`는 `2`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

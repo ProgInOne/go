@@ -1,0 +1,14 @@
+id: go-basics.values.types
+title: 자료형
+summary: int, float64, string, bool 기본 자료형과 제로 값, var 선언과 타입 추론을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 10 }
+concepts:
+  primary: [go.types.basic-types, go.types.zero-values, go.types.var-declaration]
+objectives:
+  - int, float64, string, bool 기본 자료형의 쓰임을 구분할 수 있다.
+  - 초기값 없이 선언한 변수의 제로 값을 자료형별로 예측할 수 있다.
+  - var 선언과 타입 추론으로 변수를 만들고 타입이 바뀌지 않는 것을 설명할 수 있다.
+practice:
+  targetCount: 10

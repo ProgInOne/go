@@ -1,0 +1,46 @@
+id: go-basics.values.types.fill-type-names
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.types.basic-types, weight: 1 }
+tags: [types, basic-types]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 기본 자료형 이름을 채워 변수 선언을 완성하세요.
+spec:
+  mode: text
+  template: |
+    var score {{blank:int-type}} = 90
+    var price {{blank:float-type}} = 19.99
+    var label {{blank:string-type}} = "펜"
+    var free {{blank:bool-type}} = false
+    fmt.Println(score, price, label, free)
+  blanks:
+    - id: int-type
+      accept: [int]
+      width: 7
+    - id: float-type
+      accept: [float64]
+      width: 7
+    - id: string-type
+      accept: [string]
+      width: 6
+    - id: bool-type
+      accept: [bool]
+      width: 4
+misconceptions: []
+hints:
+  - 각 변수 오른쪽에 넣은 값의 종류를 먼저 보세요.
+  - 정수는 `int`, 소수는 `float64`, 글자는 `string`, 참·거짓은 `bool`이에요.
+  - '`90`은 정수, `19.99`는 소수, `"펜"`은 글자, `false`는 참·거짓이에요.'
+explanation: |
+  빈칸은 차례대로 `int`, `float64`, `string`, `bool`이에요.
+
+  - `score`에는 정수 `90`이 들어가므로 `int`
+  - `price`에는 소수 `19.99`가 들어가므로 `float64`
+  - `label`에는 문자열 `"펜"`이 들어가므로 `string`
+  - `free`에는 `false`가 들어가므로 `bool`
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

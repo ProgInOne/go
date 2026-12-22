@@ -1,0 +1,57 @@
+id: go-basics.values.types.parsons-print-profile
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.types.var-declaration, weight: 1 }
+tags: [var, type-inference, parsons]
+estimatedSeconds: 120
+prompt: |
+  이름과 나이, 학생 여부를 변수로 만들고 출력해서 아래처럼 나오는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  이름: 고퍼
+  나이: 3
+  학생: true
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: name, code: 'var name = "고퍼"' }
+    - { id: age, code: 'var age int = 3' }
+    - { id: student, code: 'var student = true' }
+    - { id: out1, code: 'fmt.Println("이름:", name)' }
+    - { id: out2, code: 'fmt.Println("나이:", age)' }
+    - { id: out3, code: 'fmt.Println("학생:", student)' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: age-wrong-type
+      code: 'var age int = "3"'
+      replaces: age
+    - id: out-wrong-var
+      code: 'fmt.Println("이름:", age)'
+      replaces: out1
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        이름: 고퍼
+        나이: 3
+        학생: true
+      description: 세 줄이 위와 같이 출력됨
+misconceptions: [go.mc.var-requires-type]
+hints:
+  - Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓고, 변수를 만든 뒤 출력해요.
+  - 초기값이 있으면 변수를 `var 이름 = 값`처럼 타입 없이 만들 수 있어요.
+  - '`var age int = "3"`은 `int` 변수에 문자열을 넣어서 틀려요. 출력 줄은 각 변수의 이름과 값을 짝지어 보세요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → 세 `var` 선언 → 세 `fmt.Println` → `}` 순서예요.
+
+  - `var age int = "3"`은 `int` 변수에 문자열 `"3"`을 넣어서 컴파일 오류가 나요. `var age int = 3`이 맞아요.
+  - `fmt.Println("이름:", age)`는 이름 자리에 나이 `3`을 출력해서 `이름: 3`이 돼요. `fmt.Println("이름:", name)`을 써야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

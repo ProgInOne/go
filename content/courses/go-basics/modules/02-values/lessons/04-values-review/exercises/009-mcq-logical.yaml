@@ -1,0 +1,42 @@
+id: go-basics.values.values-review.mcq-logical
+type: mcq_multi
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.fmt.comparison-logical, weight: 1 }
+tags: [operators, logical, assessment]
+estimatedSeconds: 100
+prompt: '다음 중 결과가 `true`인 식을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`10 > 3 && 4 <= 4`'
+    - id: b
+      text: '`10 == 10 || 1 > 2`'
+    - id: c
+      text: '`!(3 < 2)`'
+    - id: d
+      text: '`5 != 5`'
+      rationale: '`5`와 `5`는 같아서 `!=`의 결과는 `false`예요.'
+    - id: e
+      text: '`2 >= 3 && true`'
+      rationale: '`2 >= 3`이 거짓이라서 `&&`의 전체 결과는 `false`예요.'
+  correct: [a, b, c]
+misconceptions: []
+hints:
+  - '`&&`는 양쪽이 모두 참, `||`는 한쪽이라도 참, `!`는 결과를 뒤집어요.'
+  - 비교식을 먼저 계산한 뒤 논리 연산자를 적용해 보세요.
+  - '`5 != 5`는 거짓이고, `2 >= 3`도 거짓이라서 `&&`의 결과가 거짓이에요.'
+explanation: |
+  결과가 `true`인 식은 `10 > 3 && 4 <= 4`, `10 == 10 || 1 > 2`, `!(3 < 2)` 세 가지예요.
+
+  - `10 > 3`은 참, `4 <= 4`도 참이라서 `&&`의 결과는 `true`예요.
+  - `10 == 10`이 참이라서 `||`는 오른쪽을 보지 않아도 `true`예요.
+  - `3 < 2`가 거짓이라서 `!`로 뒤집으면 `true`예요.
+
+  `5 != 5`는 `false`이고, `2 >= 3 && true`는 왼쪽이 거짓이라서 `false`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

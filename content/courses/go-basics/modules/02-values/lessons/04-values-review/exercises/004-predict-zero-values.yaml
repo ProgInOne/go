@@ -1,0 +1,36 @@
+id: go-basics.values.values-review.predict-zero-values
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.types.zero-values, weight: 1 }
+tags: [zero-value, predict-output, assessment]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var flag bool
+    	var text string
+    	var n int
+    	fmt.Println(flag, text, n)
+    }
+  answerKind: output
+misconceptions: [go.mc.zero-value-uninitialized]
+hints:
+  - '`flag`, `text`, `n` 모두 초기값 없이 선언했어요.'
+  - '`bool`은 `false`, `string`은 빈 문자열, `int`는 `0`이 제로 값이에요.'
+  - 빈 문자열도 `fmt.Println`의 값 하나라서 앞뒤로 공백이 들어가요.
+explanation: |
+  출력은 `false  0`예요.
+
+  `flag`는 `false`, `text`는 빈 문자열 `""`, `n`은 `0`이에요. `fmt.Println(flag, text, n)`은 값 사이에 공백을 하나 넣어 `false`, 공백, 빈 문자열, 공백, `0`을 출력하므로 `false`와 `0` 사이에 공백이 두 번 들어가요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

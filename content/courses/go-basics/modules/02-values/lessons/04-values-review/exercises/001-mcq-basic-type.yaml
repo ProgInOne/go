@@ -1,0 +1,37 @@
+id: go-basics.values.values-review.mcq-basic-type
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.types.basic-types, weight: 1 }
+tags: [types, assessment]
+estimatedSeconds: 40
+prompt: 다음 중 참과 거짓을 담는 Go의 기본 자료형은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`int`'
+      rationale: '`int`는 정수를 담아요.'
+    - id: b
+      text: '`float64`'
+      rationale: '`float64`는 소수점이 있는 수를 담아요.'
+    - id: c
+      text: '`string`'
+      rationale: '`string`은 글자를 담아요.'
+    - id: d
+      text: '`bool`'
+  correct: d
+misconceptions: []
+hints:
+  - 참은 `true`, 거짓은 `false`로 적어요.
+  - 정수, 소수, 글자를 담는 자료형이 아니에요.
+  - 참·거짓 값만 담는 자료형은 `bool`이에요.
+explanation: |
+  정답은 `bool`이에요.
+
+  Go에서 참(`true`)과 거짓(`false`)을 담는 기본 자료형은 `bool`이에요. `int`는 정수, `float64`는 소수, `string`은 글자를 담아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,27 @@
+id: go-basics.values.types.check-bool-zero
+type: true_false
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.types.zero-values, weight: 1 }
+tags: [zero-value, bool]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`var done bool`로 초기값 없이 선언하면 `done`에는 `false`가 들어간다.'
+  answer: true
+  misconceptionIfWrong: go.mc.zero-value-uninitialized
+misconceptions: [go.mc.zero-value-uninitialized]
+hints:
+  - '`bool`은 참과 거짓 중 무엇을 담는 자료형인가요?'
+  - 초기값이 없는 변수에는 그 자료형의 제로 값이 들어가요.
+  - 참·거짓을 담는 자료형에서 "값이 없는" 상태를 뜻하는 제로 값은 무엇일까요?
+explanation: |
+  맞는 설명이에요.
+
+  `bool`의 제로 값은 `false`예요. 그래서 `var done bool`로 초기값 없이 선언하면 `done`은 `false`에서 시작해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

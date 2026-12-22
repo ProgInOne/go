@@ -1,0 +1,40 @@
+id: go-basics.values.values-review.mcq-var-inference
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.types.var-declaration, weight: 1 }
+tags: [var, type-inference, assessment]
+estimatedSeconds: 75
+prompt: '`var` 선언과 타입 추론에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`var count = 3`에서 `count`의 타입은 `int`로 추론된다.'
+    - id: b
+      text: '`var name string`처럼 타입만 적으면 초기값이 없어서 컴파일 오류가 난다.'
+      misconception: go.mc.zero-value-uninitialized
+      rationale: '타입만 적고 초기값을 생략하면 그 타입의 제로 값인 빈 문자열로 시작해요. 오류가 나지 않아요.'
+    - id: c
+      text: '`var ratio = 2.5`로 만든 변수는 나중에 정수를 넣으면 `int` 타입으로 바뀐다.'
+      misconception: go.mc.type-can-change
+      rationale: '한번 정해진 변수의 타입은 바뀌지 않아요. `float64` 변수에 `int` 값을 넣으면 컴파일 오류가 나요.'
+    - id: d
+      text: '`var`로 변수를 만들 때는 언제나 타입을 적어야 한다.'
+      misconception: go.mc.var-requires-type
+      rationale: '초기값이 있으면 `var count = 3`처럼 타입을 생략할 수 있어요.'
+  correct: a
+misconceptions: [go.mc.zero-value-uninitialized, go.mc.type-can-change, go.mc.var-requires-type]
+hints:
+  - 초기값이 있으면 타입을 생략할 수 있고, 초기값의 자료형이 변수의 타입이 돼요.
+  - 타입만 적고 초기값을 생략하면 그 타입의 제로 값이 들어가요.
+  - 변수의 타입은 선언할 때 정해지면 바뀌지 않아요.
+explanation: |
+  정답은 "`var count = 3`에서 `count`의 타입은 `int`로 추론된다"는 설명이에요.
+
+  `3`은 정수 리터럴이라서 `count`의 타입은 `int`가 돼요. `var name string`은 초기값 없이도 선언할 수 있고 `""`로 시작해요. 변수의 타입은 바뀌지 않고, 초기값이 있으면 `var`에서 타입을 생략할 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

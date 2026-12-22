@@ -1,0 +1,37 @@
+id: go-basics.values.types.mcq-basic-types
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.types.basic-types, weight: 1 }
+tags: [types, basic-types]
+estimatedSeconds: 40
+prompt: |
+  `temperature := 36.5`처럼 짧은 변수 선언으로 변수를 만들었어요. `temperature`의 자료형은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`int`'
+      rationale: '`int`는 소수점이 없는 정수를 담아요. `36.5`는 소수점이 있는 값이에요.'
+    - id: b
+      text: '`float64`'
+    - id: c
+      text: '`string`'
+      rationale: '`string`은 글자를 담아요. `36.5`에는 따옴표가 없어서 숫자예요.'
+    - id: d
+      text: '`bool`'
+      rationale: '`bool`은 `true`와 `false`만 담아요.'
+  correct: b
+misconceptions: []
+hints:
+  - 변수에 넣은 값 `36.5`를 보세요.
+  - 소수점이 있는 숫자는 어떤 자료형에 담나요?
+  - 정수는 `int`, 소수는 `float64`, 글자는 `string`, 참·거짓은 `bool`이에요.
+explanation: |
+  정답은 `float64`예요.
+
+  `36.5`처럼 소수점이 있는 숫자 리터럴은 `float64`예요. `:=`는 값의 자료형을 그대로 변수의 타입으로 정하므로 `temperature`는 `float64` 변수가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

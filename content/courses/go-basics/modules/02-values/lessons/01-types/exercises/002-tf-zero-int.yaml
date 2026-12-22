@@ -1,0 +1,26 @@
+id: go-basics.values.types.tf-zero-int
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.types.zero-values, weight: 1 }
+tags: [zero-value]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`var total int`처럼 초기값 없이 정수 변수를 선언하면 `total`에는 `0`이 들어간다.'
+  answer: true
+  misconceptionIfWrong: go.mc.zero-value-uninitialized
+misconceptions: [go.mc.zero-value-uninitialized]
+hints:
+  - 초기값을 주지 않은 변수에는 무엇이 들어갈까요?
+  - 정수(`int`)의 제로 값은 무엇인가요?
+  - Go는 초기값이 없는 변수에 자료형마다 정해진 제로 값을 넣어요.
+explanation: |
+  맞는 설명이에요.
+
+  초기값 없이 `var total int`로 선언하면 `total`에는 `int`의 제로 값인 `0`이 들어가요. 선언만 해도 바로 계산에 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
