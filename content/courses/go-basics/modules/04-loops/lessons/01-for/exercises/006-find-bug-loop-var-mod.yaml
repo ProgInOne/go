@@ -1,0 +1,51 @@
+id: go-basics.loops.for.find-bug-loop-var-mod
+type: find_bug_line
+difficulty: 3
+concepts:
+- id: go.for.loop-variable
+  weight: 1
+- id: go.for.execution-order
+  weight: 0.5
+tags:
+- for
+- loop-variable
+- find-bug
+estimatedSeconds: 90
+prompt: 아래 프로그램은 `0`, `1`, `2`, `3`을 한 줄씩 출력하도록 만들려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`0 1 2 3`을 한 줄씩 출력해야 하는데 `0`, `2`, `3`이 출력되고 `1`이 빠져요.'
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < 4; i++ {\n\t\tfmt.Println(i)\n\t\tif i == 0 {\n\t\t\ti = 1\n\t\t}\n\t}\n}\n"
+  bugLines:
+  - 9
+  symptomCheck:
+    stdout:
+    - '0'
+    - '2'
+    - '3'
+  fixedCode: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < 4; i++ {\n\t\tfmt.Println(i)\n\t}\n}\n"
+  causeOptions:
+  - id: mod
+    text: '`i = 1`로 반복 변수를 바꿔서 다음 차례에 `1`을 건너뛰어요.'
+    correct: true
+  - id: ignored
+    text: 본문에서 바꾼 `i`의 값은 다음 반복에 반영되지 않아요.
+    misconception: go.mc.for-var-modification-ignored
+  - id: inc
+    text: '`i++`가 본문보다 먼저 실행돼서 `1`이 빠져요.'
+    misconception: go.mc.for-increment-before-body
+misconceptions:
+- go.mc.for-var-modification-ignored
+- go.mc.for-increment-before-body
+hints:
+- '`0`을 출력한 뒤 `i`는 어떤 값이 되나요?'
+- '`i`가 `0`일 때 `if` 블록이 실행되면 `i`가 `1`로 바뀌어요.'
+- 다음 증가식 `i++`까지 실행되면 `i`는 `2`가 되어 `1`은 건너뛰어요.
+explanation: |
+  원인은 9번째 줄 `i = 1`이에요.
+
+  `i`가 `0`일 때 `0`을 출력하고 `i = 1`로 반복 변수를 바꿔요. 그다음 증가식 `i++`가 실행되어 `i`는 `2`가 되고, `1`을 건너뛰어요. 본문에서 바꾼 반복 변수의 값이 다음 반복에 그대로 반영되기 때문이에요. 그 줄을 지우면 `0, 1, 2, 3`이 차례로 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

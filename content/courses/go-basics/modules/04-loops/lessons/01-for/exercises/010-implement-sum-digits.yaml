@@ -1,0 +1,72 @@
+id: go-basics.loops.for.implement-sum-digits
+type: implement_function
+difficulty: 4
+concepts:
+- id: go.for.loop-variable
+  weight: 1
+- id: go.for.forms
+  weight: 0.5
+tags:
+- for
+- loop-variable
+- implement
+- apply
+estimatedSeconds: 240
+prompt: '`SumDigits(n int) int` 함수를 완성하세요. `n`이 `0`보다 큰 동안 `n`의 마지막 자리(`n % 10`)를 합계에 더하고 `n = n / 10`으로 `n`을 줄이는 조건만 있는 `for` 반복문을 쓰세요. `n`이 `0`이면 `0`을 반환하세요. `n`은 `0` 이상이라고 가정해요.'
+spec:
+  entry: SumDigits
+  starter: "package main\n\nfunc SumDigits(n int) int {\n\treturn 0\n}\n"
+  solution: "package main\n\nfunc SumDigits(n int) int {\n\ttotal := 0\n\tfor n > 0 {\n\t\ttotal += n % 10\n\t\tn = n / 10\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: single
+    kind: call
+    args:
+    - '7'
+    want:
+    - '7'
+  - id: three
+    kind: call
+    args:
+    - '123'
+    want:
+    - '6'
+  - id: zero
+    kind: call
+    args:
+    - '0'
+    want:
+    - '0'
+  - id: big
+    kind: call
+    args:
+    - '9090'
+    want:
+    - '18'
+    hidden: true
+  - id: thousand
+    kind: call
+    args:
+    - '1000'
+    want:
+    - '1'
+    hidden: true
+  - id: loop
+    kind: source
+    description: '`for` 반복문과 `%` 연산으로 자릿수를 더함'
+    require:
+    - for: true
+    - binaryOp: '%'
+misconceptions: []
+hints:
+- '`n % 10`은 `n`의 마지막 한 자리 숫자예요.'
+- '`n = n / 10`으로 마지막 자리를 떼어 내면 `n`이 점점 작아져요.'
+- '`n > 0`을 조건으로 쓴 `for` 문 안에서 `n`을 바꾸면 `n`이 `0`이 될 때 반복이 끝나요.'
+explanation: |
+  `for n > 0 { total += n % 10; n = n / 10 }`으로 반복하면 돼요.
+
+  `123`이면 `123 % 10 = 3`을 더하고 `n`은 `12`가 돼요. 다음에는 `2`, 그다음에는 `1`을 더하고 `n`이 `0`이 되면 조건이 거짓이라 반복이 끝나 `6`을 반환해요. 조건만 있는 `for` 안에서 `n`을 바꾸면 다음 조건 검사에 바뀐 `n`이 쓰여요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,76 @@
+id: go-basics.loops.loops-review.implement-grid-sum
+type: implement_function
+difficulty: 4
+usage: assessment
+concepts:
+- id: go.flow.nested-order
+  weight: 1
+tags:
+- flow
+- nested
+- assessment
+estimatedSeconds: 210
+prompt: '`GridSum(rows, cols int) int` 함수를 완성하세요. `r`이 `1`부터 `rows`까지, `c`가 `1`부터 `cols`까지 변할 때 모든 쌍에 대해 `r * c`를 더한 값을 반환하세요. 중첩 `for` 반복문을 사용하세요.'
+spec:
+  entry: GridSum
+  starter: "package main\n\nfunc GridSum(rows, cols int) int {\n\treturn 0\n}\n"
+  solution: "package main\n\nfunc GridSum(rows, cols int) int {\n\ttotal := 0\n\tfor r := 1; r <= rows; r++ {\n\t\tfor c := 1; c <= cols; c++ {\n\t\t\ttotal += r * c\n\t\t}\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: two-four
+    kind: call
+    args:
+    - '2'
+    - '4'
+    want:
+    - '30'
+  - id: one-one
+    kind: call
+    args:
+    - '1'
+    - '1'
+    want:
+    - '1'
+  - id: three-two
+    kind: call
+    args:
+    - '3'
+    - '2'
+    want:
+    - '18'
+  - id: four-three
+    kind: call
+    args:
+    - '4'
+    - '3'
+    want:
+    - '60'
+    hidden: true
+  - id: zero-rows
+    kind: call
+    args:
+    - '0'
+    - '5'
+    want:
+    - '0'
+    hidden: true
+  - id: ops
+    kind: source
+    description: '`for` 반복문과 `*` 연산을 사용함'
+    require:
+    - for: true
+    - binaryOp: '*'
+misconceptions:
+- go.mc.nested-count-sum
+hints:
+- 바깥 반복 `r`이 한 차례 돌 때마다 안쪽 반복 `c`가 `1`부터 `cols`까지 전부 돌아요.
+- 각 쌍에서 `total += r * c`를 실행해요.
+- '`rows`가 `0`이면 바깥 반복이 한 번도 돌지 않아 `0`이 반환돼요.'
+explanation: |
+  바깥 `for r := 1; r <= rows; r++` 안에 안쪽 `for c := 1; c <= cols; c++`를 두고 `total += r * c`를 실행하면 돼요.
+
+  바깥 반복이 한 번 돌 때마다 안쪽 반복이 `cols`번씩 돌기 때문에 안쪽 본문은 `rows × cols`번 실행돼요. `rows=2`, `cols=4`이면 `r`이 `1`일 때 `1+2+3+4=10`, `r`이 `2`일 때 `2+4+6+8=20`으로 모두 `30`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

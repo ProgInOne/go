@@ -1,0 +1,43 @@
+id: go-basics.loops.loops-review.predict-range-string
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+- id: go.range.string
+  weight: 1
+tags:
+- range
+- string
+- assessment
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttext := \"가나다\"\n\tfor i, r := range text {\n\t\tfmt.Printf(\"%d %c\\n\", i, r)\n\t}\n}\n"
+  answerKind: output
+  misconceptionByAnswer:
+    ? |
+      0 가
+      1 나
+      2 다
+    : go.mc.range-string-index-increments-one
+misconceptions:
+- go.mc.range-string-index-increments-one
+hints:
+- 한글 한 글자는 UTF-8에서 3바이트예요.
+- 인덱스는 글자 순서가 아니라 각 문자가 시작하는 바이트 위치예요.
+- '`가`는 `0`, `나`는 `3`, `다`는 `6`에서 시작해요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  0 가
+  3 나
+  6 다
+  ```
+
+  문자열 `range`의 인덱스는 문자가 시작하는 바이트 위치예요. UTF-8에서 한글은 3바이트라서 `가`는 `0`, `나`는 `3`, `다`는 `6`에서 시작하고, 두 번째 변수 `r`에는 각 문자 `rune`이 들어와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,31 @@
+id: go-basics.loops.range.tf-range-slice-index-zero
+type: true_false
+difficulty: 1
+concepts:
+- id: go.range.slice
+  weight: 1
+tags:
+- range
+- slice
+- index
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: 슬라이스를 `range`로 순회할 때 첫 번째 변수는 `0`부터 시작하는 인덱스다.
+  answer: true
+  misconceptionIfWrong: go.mc.range-slice-starts-at-one
+misconceptions:
+- go.mc.range-slice-starts-at-one
+hints:
+- Go의 인덱스는 어느 값부터 시작하나요?
+- '`for i, v := range nums`에서 첫 번째 변수 `i`는 인덱스예요.'
+- 첫 번째 원소의 인덱스는 `0`이에요.
+explanation: |
+  맞는 설명이에요.
+
+  슬라이스를 `range`로 순회하면 첫 번째 변수에는 `0`부터 시작하는 인덱스가 들어와요. 첫 번째 원소의 인덱스는 `0`, 두 번째 원소는 `1`이라는 식으로 1씩 늘어나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

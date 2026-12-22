@@ -1,0 +1,207 @@
+<Section kind="objectives">
+- `break`와 `continue`로 반복을 빠져나가거나 한 차례를 건너뛸 수 있어요.
+- 레이블이 있는 `break`·`continue`로 바깥 반복의 흐름을 제어할 수 있어요.
+- 중첩 반복이 안쪽과 바깥쪽을 어떤 순서로 도는지와 실행 횟수를 설명할 수 있어요.
+- 흐름 제어와 중첩 반복에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.for.forms">`for`의 세 형태</ConceptLink>
+- <ConceptLink to="go.for.execution-order">초기화·조건·증가의 실행 순서</ConceptLink>
+- <ConceptLink to="go.if.branches">`if` 조건문</ConceptLink>
+</Section>
+
+<Section kind="intro">
+반복을 하다 보면 조건에 따라 반복을 일찍 끝내거나 그번 차례만 건너뛰고 싶을 때가 있어요. 또 반복 안에 반복을 넣어 표처럼 여러 칸을 채우기도 해요.
+
+이 단원에서는 <ConceptLink to="go.flow.break-continue">`break`와 `continue`</ConceptLink>, <ConceptLink to="go.flow.labels">레이블이 있는 `break`·`continue`</ConceptLink>, <ConceptLink to="go.flow.nested-order">중첩 반복의 순회 순서</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### break와 continue
+
+```go
+for i := 1; i <= 5; i++ {
+	if i == 3 {
+		continue
+	}
+	if i == 5 {
+		break
+	}
+	fmt.Println(i)
+}
+```
+
+- `continue`를 만나면 그번 반복의 나머지 문장을 건너뛰고 다음 반복의 조건 검사로 넘어가요.
+- `break`를 만나면 증가식과 조건 검사를 거치지 않고 반복문을 바로 빠져나와요.
+
+위 코드는 `i`가 `3`일 때 출력을 건너뛰고, `i`가 `5`일 때 반복문 전체를 끝내므로 `1, 2, 4`를 출력해요.
+
+### 레이블이 있는 break·continue
+
+```go
+outer:
+	for i := 1; i <= 3; i++ {
+		for j := 1; j <= 3; j++ {
+			if i*j > 4 {
+				break outer
+			}
+			fmt.Println(i, j)
+		}
+	}
+```
+
+레이블 없는 `break`는 가장 가까운 안쪽 반복 하나만 빠져나와요. 바깥 반복까지 한 번에 끝내려면 바깥 `for` 문 앞에 `outer:` 같은 레이블을 붙이고 `break outer`처럼 이름을 적어요.
+
+`continue`에도 레이블을 붙일 수 있어요. `continue outer`는 안쪽 반복만 건너뛰는 것이 아니라 바깥 반복의 다음 차례로 넘어가요. 레이블은 `break` 문이 아니라 제어할 반복문 앞에 붙여요.
+
+### 중첩 반복의 순회 순서
+
+```go
+for i := 1; i <= 2; i++ {
+	for j := 1; j <= 3; j++ {
+		fmt.Println(i, j)
+	}
+}
+```
+
+중첩 반복은 바깥 반복이 한 차례 돌 때마다 안쪽 반복이 처음부터 끝까지 돌아요. 위 코드에서는 `i`가 `1`일 때 `j`가 `1, 2, 3`으로 돌고, 그다음 `i`가 `2`일 때 다시 `j`가 `1, 2, 3`으로 돌아요. 안쪽 본문은 바깥 횟수와 안쪽 횟수를 곱한 `2 × 3 = 6`번 실행돼요.
+</Section>
+
+<Section kind="examples">
+실행하기 전에 무엇이 출력될지 먼저 생각해 보세요.
+
+<RunnableExample id="break-continue" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 5; i++ {
+		if i == 3 {
+			continue
+		}
+		if i == 5 {
+			break
+		}
+		fmt.Println(i)
+	}
+}
+```
+
+</RunnableExample>
+
+아래 예제는 레이블이 있는 `break`로 바깥 반복까지 끝내는 모습이에요.
+
+<RunnableExample id="labeled-break" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+outer:
+	for i := 1; i <= 3; i++ {
+		for j := 1; j <= 3; j++ {
+			if i*j > 4 {
+				break outer
+			}
+			fmt.Println(i, j)
+		}
+	}
+}
+```
+
+</RunnableExample>
+
+마지막 예제는 중첩 반복이 도는 순서를 보여 줘요.
+
+<RunnableExample id="nested-order" lang="go">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 2; i++ {
+		for j := 1; j <= 3; j++ {
+			fmt.Println(i, j)
+		}
+	}
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`break-continue` 예제에서 `i`가 `3`일 때는 `continue`로 출력을 건너뛰고, `i`가 `5`일 때는 출력 전에 `break`로 반복문을 빠져나와요. 그래서 `1`, `2`, `4`만 출력돼요.
+
+`labeled-break` 예제는 `i`가 `1`일 때 `j`가 `1, 2, 3`으로 돌며 `1 1`, `1 2`, `1 3`을 출력해요. `i`가 `2`이면 `j`가 `1`일 때 `2 1`, `j`가 `2`일 때 `2 2`를 출력하고, `j`가 `3`일 때 `2 × 3 = 6 > 4`라서 `break outer`를 만나 바깥 반복까지 끝나요.
+
+`nested-order` 예제에서는 바깥 `i`가 `1`일 때 안쪽 `j`가 `1, 2, 3`을 모두 돈 뒤에야 `i`가 `2`로 넘어가요. 그래서 `1 1`, `1 2`, `1 3`, `2 1`, `2 2`, `2 3` 순서로 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.continue-stops-loop">
+<Wrong>`continue`를 만나면 반복문 전체가 즉시 끝난다.</Wrong>
+<Actual>`continue`는 그번 반복의 나머지 문장을 건너뛰고 다음 반복으로 넘어가요. 반복문 전체를 끝내는 것은 `break`예요.</Actual>
+<Right>한 차례만 건너뛸 때는 `continue`, 반복 전체를 끝낼 때는 `break`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.break-skips-increment">
+<Wrong>`break`로 반복문을 빠져나가도 증가식이 한 번 더 실행된다.</Wrong>
+<Actual>`break`를 만나면 증가식과 조건 검사를 거치지 않고 반복문을 바로 빠져나와요.</Actual>
+<Right>`break`는 반복문의 그 자리에서 즉시 빠져나온다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.label-unneeded-nested">
+<Wrong>중첩 반복에서 안쪽에 `break`만 써도 바깥 반복까지 모두 끝난다.</Wrong>
+<Actual>레이블 없는 `break`는 가장 가까운 안쪽 반복 하나만 빠져나와요. 바깥 반복까지 끝내려면 바깥 반복에 레이블을 붙이고 `break 레이블`을 써요.</Actual>
+<Right>바깥 반복을 제어할 때는 바깥 `for` 앞에 레이블을 붙이고 이름을 적어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.label-on-break">
+<Wrong>`break` 문 앞에 `outer:`처럼 레이블을 붙여 사용한다.</Wrong>
+<Actual>레이블은 `break` 문이 아니라 빠져나가거나 건너뛸 바깥 반복문 앞에 붙이고, `break outer`처럼 이름으로 가리켜요.</Actual>
+<Right>레이블은 제어할 반복문 앞에 쓰고, `break`·`continue` 뒤에 이름을 적어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.nested-inner-first">
+<Wrong>중첩 반복은 바깥 반복이 모두 끝난 뒤에 안쪽 반복이 돈다.</Wrong>
+<Actual>바깥 반복의 한 차례마다 안쪽 반복 전체가 처음부터 끝까지 돌아요. 그래서 안쪽 반복은 바깥 반복 횟수만큼 다시 실행돼요.</Actual>
+<Right>바깥 반복이 한 번 돌 때 안쪽 반복이 전부 돈다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.nested-count-sum">
+<Wrong>바깥 반복이 3번, 안쪽 반복이 4번이면 안쪽 본문은 모두 `3 + 4 = 7`번 실행된다.</Wrong>
+<Actual>바깥 반복 3번마다 안쪽 반복이 4번씩 돌므로 안쪽 본문은 `3 × 4 = 12`번 실행돼요.</Actual>
+<Right>중첩 반복의 안쪽 실행 횟수는 바깥 횟수와 안쪽 횟수의 곱이에요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+검색하거나 조건에 맞는 값을 찾다가 결과를 얻으면 중첩 반복에서는 레이블이 있는 `break`로 한 번에 빠져나와요. 잘못된 값이나 건너뛸 항목은 `continue`로 다음 차례로 넘겨요. 표를 채우거나 모든 조합을 확인할 때는 중첩 반복을 쓰고, 안쪽 반복이 바깥 반복 한 차례마다 전체를 돈다는 점을 기억해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.loops.flow.check-labeled-break" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `break`·`continue`, 레이블이 있는 제어, 중첩 반복의 순회 순서와 실행 횟수를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `break`는 반복문을 바로 빠져나오고, `continue`는 그번 반복만 건너뛰고 다음 반복으로 넘어가요.
+- 바깥 반복까지 제어하려면 바깥 `for` 문 앞에 레이블을 붙이고 `break 레이블`·`continue 레이블`을 써요.
+- 중첩 반복은 바깥 반복 한 차례마다 안쪽 반복 전체가 돌고, 안쪽 본문 실행 횟수는 두 반복 횟수의 곱이에요.
+</Section>
+
+<Section kind="next">
+다음 모듈에서는 코드를 재사용할 수 있게 묶는 **함수**를 배우고, 여러 반환값과 클로저, `defer`를 다뤄요.
+</Section>

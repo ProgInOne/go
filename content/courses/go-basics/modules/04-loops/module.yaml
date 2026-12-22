@@ -1,4 +1,5 @@
 id: go-basics.loops
 title: 반복문
-summary: 자리 표시자
-lessons: [placeholder]
+summary: for 문의 세 형태와 실행 순서를 익히고, range로 슬라이스와 문자열을 순회하고, break·continue와 중첩 반복으로 흐름을 다룹니다.
+lessons: [for, range, flow, loops-review]
+assessment: loops-review

@@ -1,0 +1,70 @@
+id: go-basics.loops.range.implement-rune-count
+type: implement_function
+difficulty: 3
+concepts:
+- id: go.range.string
+  weight: 1
+tags:
+- range
+- string
+- rune
+- implement
+estimatedSeconds: 180
+prompt: '`RuneCount(s string) int` 함수를 완성하세요. 문자열 `s`의 글자(`rune`) 수를 `range`로 순회해서 세어 반환하세요. 바이트 수(`len`)가 아니에요.'
+spec:
+  entry: RuneCount
+  starter: "package main\n\nfunc RuneCount(s string) int {\n\treturn len(s)\n}\n"
+  solution: "package main\n\nfunc RuneCount(s string) int {\n\tcount := 0\n\tfor range s {\n\t\tcount++\n\t}\n\treturn count\n}\n"
+  checks:
+  - id: empty
+    kind: call
+    args:
+    - '""'
+    want:
+    - '0'
+  - id: ascii
+    kind: call
+    args:
+    - '"Go"'
+    want:
+    - '2'
+  - id: korean
+    kind: call
+    args:
+    - '"가나다"'
+    want:
+    - '3'
+  - id: mixed
+    kind: call
+    args:
+    - '"a한b"'
+    want:
+    - '3'
+    hidden: true
+  - id: symbol
+    kind: call
+    args:
+    - '"한글!"'
+    want:
+    - '3'
+    hidden: true
+  - id: range
+    kind: source
+    description: '`range`로 문자열을 순회함'
+    require:
+    - range: true
+misconceptions:
+- go.mc.range-string-rune-is-byte
+hints:
+- '`len(s)`는 문자열의 바이트 수를 세요.'
+- '`range s`는 문자열을 `rune` 단위로 한 번씩 순회해요.'
+- '`for range s { count++ }`처럼 변수 없이 순회하며 `count`를 늘려요.'
+explanation: |
+  `for range s { count++ }`로 글자 수를 세면 돼요.
+
+  `range s`는 문자열을 UTF-8 `rune` 단위로 한 번씩 순회해요. 그래서 `"가나다"`는 세 번 순회해 `3`이 되지만 `len("가나다")`는 9바이트예요. 빈 문자열은 한 번도 순회하지 않아 `0`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

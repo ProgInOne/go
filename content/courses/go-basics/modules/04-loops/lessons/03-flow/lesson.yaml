@@ -1,0 +1,15 @@
+id: go-basics.loops.flow
+title: break·continue와 중첩 반복
+summary: break와 continue로 반복 흐름을 바꾸고, 레이블이 있는 break·continue와 중첩 반복의 순회 순서를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 13, practice: 7 }
+concepts:
+  primary: [go.flow.break-continue, go.flow.labels, go.flow.nested-order]
+objectives:
+  - break와 continue로 반복을 빠져나가거나 한 차례를 건너뛸 수 있다.
+  - 레이블이 있는 break·continue로 바깥 반복의 흐름을 제어할 수 있다.
+  - 중첩 반복이 안쪽과 바깥쪽을 어떤 순서로 도는지와 실행 횟수를 설명할 수 있다.
+  - 흐름 제어와 중첩 반복에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

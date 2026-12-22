@@ -1,0 +1,32 @@
+id: go-basics.loops.loops-review
+title: 반복문 복습
+summary: 모듈 3의 조건과 분기, 논리 연산과 모듈 4의 for·range·break·continue, 레이블과 중첩 반복을 확인하는 모듈 평가입니다.
+kind: assessment
+importance: standard
+estimatedMinutes: { read: 3, practice: 25 }
+concepts:
+  reviewed:
+    - go.if.branches
+    - go.if.initializer
+    - go.if.early-return
+    - go.switch.expression
+    - go.switch.tagless
+    - go.switch.cases
+    - go.logic.operators
+    - go.logic.short-circuit
+    - go.logic.comparison
+    - go.for.forms
+    - go.for.execution-order
+    - go.for.loop-variable
+    - go.range.slice
+    - go.range.string
+    - go.range.index-only-copy
+    - go.flow.break-continue
+    - go.flow.labels
+    - go.flow.nested-order
+assessment:
+  passRatio: 0.7
+objectives:
+  - if·switch·논리 연산의 결과와 흐름을 예측하고 설명할 수 있다.
+  - for의 세 형태와 실행 순서, 반복 변수의 범위와 수정을 이해한다.
+  - range 순회와 break·continue, 레이블과 중첩 반복의 동작을 활용할 수 있다.

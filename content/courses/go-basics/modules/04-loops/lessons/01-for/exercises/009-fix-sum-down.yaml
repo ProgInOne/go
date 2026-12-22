@@ -1,0 +1,70 @@
+id: go-basics.loops.for.fix-sum-down
+type: fix_bug
+difficulty: 4
+concepts:
+- id: go.for.execution-order
+  weight: 1
+- id: go.for.loop-variable
+  weight: 0.5
+tags:
+- for
+- execution-order
+- fix-bug
+- apply
+estimatedSeconds: 240
+prompt: '`SumDown(n int) int`는 `n`부터 `1`까지의 합을 반환해야 해요. `SumDown(5)`가 `15`여야 하는데 `9`가 나와요. 버그를 고치세요.'
+spec:
+  entry: SumDown
+  bugDescription: '`SumDown(5)`가 `15`를 반환해야 하는데 `9`를 반환하고, `SumDown(4)`도 `10`이어야 하는데 `6`이 나와요.'
+  buggy: "package main\n\nfunc SumDown(n int) int {\n\ttotal := 0\n\tfor i := n; i > 0; i-- {\n\t\ttotal += i\n\t\ti--\n\t}\n\treturn total\n}\n"
+  solution: "package main\n\nfunc SumDown(n int) int {\n\ttotal := 0\n\tfor i := n; i > 0; i-- {\n\t\ttotal += i\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: five
+    kind: call
+    args:
+    - '5'
+    want:
+    - '15'
+  - id: four
+    kind: call
+    args:
+    - '4'
+    want:
+    - '10'
+  - id: one
+    kind: call
+    args:
+    - '1'
+    want:
+    - '1'
+  - id: zero
+    kind: call
+    args:
+    - '0'
+    want:
+    - '0'
+    hidden: true
+  - id: ten
+    kind: call
+    args:
+    - '10'
+    want:
+    - '55'
+    hidden: true
+  maxEditDistance: 2
+  bugMisconception: go.mc.for-var-modification-ignored
+misconceptions:
+- go.mc.for-var-modification-ignored
+hints:
+- '`SumDown(5)`는 `5 + 4 + 3 + 2 + 1 = 15`여야 해요.'
+- '`for` 문의 증가식 `i--` 말고 본문에서도 `i--`가 실행되고 있어요.'
+- 본문의 `i--`가 다음 반복 전에 `i`를 한 번 더 줄여서 숫자를 건너뛰게 해요.
+explanation: |
+  본문의 `i--`를 지우면 돼요.
+
+  `for i := n; i > 0; i--`는 본문이 끝날 때마다 `i`를 `1`씩 줄여요. 그런데 본문에도 `i--`가 있어서 `i`가 한 바퀴에 `2`씩 줄어들어 `5, 3, 1`만 더한 `9`가 나와요. 본문에서 바꾼 반복 변수의 값도 다음 조건과 증가식에 그대로 반영되기 때문이에요. 본문의 `i--`를 지우면 `5 + 4 + 3 + 2 + 1 = 15`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,70 @@
+id: go-basics.loops.loops-review.parsons-flow-labels
+type: parsons
+difficulty: 4
+usage: assessment
+concepts:
+- id: go.flow.labels
+  weight: 1
+tags:
+- flow
+- labels
+- assessment
+estimatedSeconds: 150
+prompt: '`a`와 `b`가 각각 `1`부터 `3`까지 변할 때 `a * b == 6`이 되는 첫 쌍을 찾아 `2 x 3`을 출력하도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.'
+spec:
+  lines:
+  - id: pkg
+    code: package main
+  - id: imp
+    code: import "fmt"
+  - id: fn
+    code: func main() {
+  - id: found
+    code: found := ""
+  - id: label
+    code: 'search:'
+  - id: outer
+    code: for a := 1; a <= 3; a++ {
+  - id: inner
+    code: for b := 1; b <= 3; b++ {
+  - id: cond
+    code: if a*b == 6 {
+  - id: set
+    code: found = fmt.Sprintf("%d x %d", a, b)
+  - id: brk
+    code: break search
+  - id: end-if
+    code: '}'
+  - id: end-inner
+    code: '}'
+  - id: end-outer
+    code: '}'
+  - id: out
+    code: fmt.Println(found)
+  - id: end-fn
+    code: '}'
+  distractors:
+  - id: brk-only
+    code: break
+    replaces: brk
+    misconception: go.mc.label-unneeded-nested
+  checks:
+  - id: output
+    kind: stdout
+    text: 2 x 3
+    description: '`2 x 3`이 출력됨'
+misconceptions:
+- go.mc.label-unneeded-nested
+hints:
+- '`search:` 레이블은 바깥 `for` 문 앞에 놓아요.'
+- 쌍을 찾으면 `break search`로 바깥 반복까지 끝내야 처음 찾은 `2 x 3`이 그대로 남아요.
+- '`break`만 쓰면 바깥 반복이 계속되어 나중에 `3 x 2`로 덮어써져요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `found := ""` → `search:` → `for a := 1; a <= 3; a++ {` → `for b := 1; b <= 3; b++ {` → `if a*b == 6 {` → `found = fmt.Sprintf("%d x %d", a, b)` → `break search` → `}` → `}` → `}` → `fmt.Println(found)` → `}` 순서예요.
+
+  `a`가 `2`, `b`가 `3`일 때 `found`에 `2 x 3`을 저장하고 `break search`로 두 반복을 모두 빠져나와요. `break`만 쓰면 바깥 반복이 계속되어 `a`가 `3`, `b`가 `2`일 때 `found`가 `3 x 2`로 바뀌어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,45 @@
+id: go-basics.loops.flow.mcq-multi-nested-count
+type: mcq_multi
+difficulty: 2
+concepts:
+- id: go.flow.nested-order
+  weight: 1
+tags:
+- flow
+- nested
+- order
+estimatedSeconds: 60
+prompt: 바깥 반복이 `3`번, 안쪽 반복이 `4`번 도는 중첩 반복에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+  - id: a
+    text: 바깥 반복이 한 번 돌 때마다 안쪽 반복이 `4`번씩 돈다.
+  - id: b
+    text: 안쪽 반복 본문은 모두 `3 × 4 = 12`번 실행된다.
+  - id: c
+    text: 바깥 반복이 모두 끝난 뒤에 안쪽 반복이 처음부터 돈다.
+    misconception: go.mc.nested-inner-first
+    rationale: 바깥 반복 한 차례마다 안쪽 반복 전체가 돌아요.
+  - id: d
+    text: 안쪽 반복 본문은 모두 `3 + 4 = 7`번 실행된다.
+    misconception: go.mc.nested-count-sum
+    rationale: 바깥 3번마다 안쪽이 4번씩 돌아 `3 × 4 = 12`번 실행돼요.
+  correct:
+  - a
+  - b
+misconceptions:
+- go.mc.nested-inner-first
+- go.mc.nested-count-sum
+hints:
+- 바깥 반복이 한 번 돌 때 안쪽 반복은 몇 번 도나요?
+- 안쪽 반복 전체가 바깥 반복 횟수만큼 다시 실행돼요.
+- 전체 실행 횟수는 곱으로 계산해요.
+explanation: |
+  맞는 설명은 a, b예요.
+
+  바깥 반복이 한 차례 돌 때마다 안쪽 반복이 처음부터 끝까지 `4`번 돌아요. 바깥 반복이 `3`번이므로 안쪽 본문은 `3 × 4 = 12`번 실행돼요. 바깥 반복이 다 끝난 뒤에 안쪽 반복이 도는 것이 아니고, 실행 횟수는 합이 아니라 곱이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

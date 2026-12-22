@@ -1,0 +1,30 @@
+id: go-basics.loops.loops-review.predict-switch-tagless
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+- id: go.switch.tagless
+  weight: 1
+tags:
+- switch
+- tagless
+- assessment
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 12\n\tswitch {\n\tcase n > 10:\n\t\tfmt.Println(\"큰 수\")\n\tcase n%2 == 0:\n\t\tfmt.Println(\"짝수\")\n\tdefault:\n\t\tfmt.Println(\"기타\")\n\t}\n}\n"
+  answerKind: output
+misconceptions: []
+hints:
+- 태그 없는 `switch`는 조건이 참이 되는 첫 `case`를 실행해요.
+- '`n > 10`과 `n%2 == 0` 중 어느 조건이 먼저 적혀 있나요?'
+- 조건 두 개가 모두 참이어도 처음 참인 `case` 하나만 실행해요.
+explanation: |
+  출력은 `큰 수`예요.
+
+  태그 없는 `switch`는 위에서부터 조건을 검사해 처음 참이 된 `case` 하나만 실행해요. `n`은 `12`라서 `n > 10`과 `n%2 == 0`이 모두 참이지만, 먼저 적힌 `case n > 10`이 선택되어 `큰 수`만 출력하고 `switch`를 빠져나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

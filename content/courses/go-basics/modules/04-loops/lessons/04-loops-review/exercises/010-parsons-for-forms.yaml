@@ -1,0 +1,58 @@
+id: go-basics.loops.loops-review.parsons-for-forms
+type: parsons
+difficulty: 2
+usage: assessment
+concepts:
+- id: go.for.forms
+  weight: 1
+tags:
+- for
+- forms
+- assessment
+estimatedSeconds: 90
+prompt: '`1`부터 `4`까지의 합 `10`을 출력하도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.'
+spec:
+  lines:
+  - id: pkg
+    code: package main
+  - id: imp
+    code: import "fmt"
+  - id: fn
+    code: func main() {
+  - id: total
+    code: total := 0
+  - id: loop
+    code: for i := 1; i <= 4; i++ {
+  - id: add
+    code: total += i
+  - id: end-loop
+    code: '}'
+  - id: out
+    code: fmt.Println(total)
+  - id: end-fn
+    code: '}'
+  distractors:
+  - id: bound
+    code: for i := 1; i < 4; i++ {
+    replaces: loop
+    misconception: go.mc.for-off-by-one-inclusive
+  checks:
+  - id: output
+    kind: stdout
+    text: '10'
+    description: '`10`이 출력됨'
+misconceptions:
+- go.mc.for-off-by-one-inclusive
+hints:
+- '`package`, `import`, `func main` 뼈대와 `total := 0`, `fmt.Println(total)`을 먼저 놓아요.'
+- '`for` 문의 초기화·조건·증가를 한 줄에 써요.'
+- '`i <= 4`로 쓰면 `4`까지 더해 `10`이 돼요. `i < 4`는 `4`를 빼먹어요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `total := 0` → `for i := 1; i <= 4; i++ {` → `total += i` → `}` → `fmt.Println(total)` → `}` 순서예요.
+
+  `i`가 `1, 2, 3, 4`일 때 `total += i`를 실행해 `10`이 돼요. `for i := 1; i < 4; i++`를 쓰면 `i`가 `4`일 때 조건이 거짓이라 `6`만 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

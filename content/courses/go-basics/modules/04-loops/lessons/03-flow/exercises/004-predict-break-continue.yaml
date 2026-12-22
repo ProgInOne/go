@@ -1,0 +1,30 @@
+id: go-basics.loops.flow.predict-break-continue
+type: predict_output
+difficulty: 2
+concepts:
+- id: go.flow.break-continue
+  weight: 1
+tags:
+- flow
+- break
+- continue
+- predict-output
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 값을 그대로 적어 보세요.
+spec:
+  code: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i <= 6; i++ {\n\t\tif i%2 == 0 {\n\t\t\tcontinue\n\t\t}\n\t\tif i == 5 {\n\t\t\tbreak\n\t\t}\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}\n"
+  answerKind: output
+misconceptions: []
+hints:
+- '`i`가 짝수이면 `continue`로 더하지 않고 건너뛰어요.'
+- '`i`가 `5`이면 `break`로 반복문 전체를 끝내요.'
+- '`i`가 `1`과 `3`일 때만 `sum`에 더해져요.'
+explanation: |
+  출력은 `4`예요.
+
+  `i`가 `2`, `4`, `6`처럼 짝수이면 `continue`로 합계에 더하지 않아요. `i`가 `1`일 때 `sum`은 `1`, `i`가 `3`일 때 `sum`은 `4`가 돼요. `i`가 `5`가 되면 `sum += i`를 실행하기 전에 `break`를 만나 반복문을 빠져나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

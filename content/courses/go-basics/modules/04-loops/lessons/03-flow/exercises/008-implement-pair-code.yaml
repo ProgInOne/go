@@ -1,0 +1,71 @@
+id: go-basics.loops.flow.implement-pair-code
+type: implement_function
+difficulty: 3
+concepts:
+- id: go.flow.labels
+  weight: 1
+tags:
+- flow
+- labels
+- implement
+estimatedSeconds: 180
+prompt: '`PairCode(target int) int` 함수를 완성하세요. `i`와 `j`가 각각 `1`부터 `4`까지 변할 때 `i * j == target`이 되는 첫 번째 쌍을 찾아 `i*10 + j`를 반환하고, 없으면 `0`을 반환하세요. 쌍을 찾으면 레이블이 있는 `break`로 두 반복을 한 번에 빠져나오세요.'
+spec:
+  entry: PairCode
+  starter: "package main\n\nfunc PairCode(target int) int {\n\treturn 0\n}\n"
+  solution: "package main\n\nfunc PairCode(target int) int {\n\tresult := 0\nsearch:\n\tfor i := 1; i <= 4; i++ {\n\t\tfor j := 1; j <= 4; j++ {\n\t\t\tif i*j == target {\n\t\t\t\tresult = i*10 + j\n\t\t\t\tbreak search\n\t\t\t}\n\t\t}\n\t}\n\treturn result\n}\n"
+  checks:
+  - id: six
+    kind: call
+    args:
+    - '6'
+    want:
+    - '23'
+  - id: four
+    kind: call
+    args:
+    - '4'
+    want:
+    - '14'
+  - id: one
+    kind: call
+    args:
+    - '1'
+    want:
+    - '11'
+  - id: none
+    kind: call
+    args:
+    - '25'
+    want:
+    - '0'
+    hidden: true
+  - id: twelve
+    kind: call
+    args:
+    - '12'
+    want:
+    - '34'
+    hidden: true
+  - id: ops
+    kind: source
+    description: '`for` 반복문과 `==`, `*` 연산을 사용함'
+    require:
+    - for: true
+    - binaryOp: ==
+    - binaryOp: '*'
+misconceptions:
+- go.mc.label-unneeded-nested
+hints:
+- 바깥 반복 `i`는 `1`부터 `4`, 안쪽 반복 `j`도 `1`부터 `4`까지 돌아요.
+- 바깥 `for` 문 앞에 레이블을 붙이고, 쌍을 찾았을 때 `break 레이블`을 써요.
+- '`i * j == target`이면 `result = i*10 + j`로 저장하고 바깥 반복까지 빠져나와요.'
+explanation: |
+  바깥 `for` 문 앞에 레이블을 붙이고, 조건을 만족하면 `break` 뒤에 그 레이블을 적으면 돼요.
+
+  `target`이 `6`이면 `i`가 `2`, `j`가 `3`일 때 `2 * 3 == 6`이라서 `23`을 저장하고 `break search`로 두 반복을 모두 빠져나와요. 만약 레이블 없는 `break`를 쓰면 안쪽 반복만 끝나고 바깥 반복이 계속되어 나중에 다른 쌍으로 덮어쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

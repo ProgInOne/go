@@ -1,0 +1,71 @@
+id: go-basics.loops.flow.fix-labeled-continue
+type: fix_bug
+difficulty: 4
+concepts:
+- id: go.flow.labels
+  weight: 1
+- id: go.flow.break-continue
+  weight: 0.5
+tags:
+- flow
+- labels
+- fix-bug
+- apply
+estimatedSeconds: 240
+prompt: '`SumFirstColumn(n int) int`는 각 `i`에 대해 `j`가 `2`가 되면 그 행의 남은 `j`를 모두 건너뛰고 `j`가 `1`인 경우만 더해야 해요. `SumFirstColumn(3)`이 `6`이어야 하는데 `24`가 나와요. 버그를 고치세요.'
+spec:
+  entry: SumFirstColumn
+  bugDescription: '`SumFirstColumn(3)`이 `6`을 반환해야 하는데 `24`를 반환해요. `j == 2`일 때 안쪽 반복만 건너뛰고 `j == 3`을 계속 더하고 있어요.'
+  buggy: "package main\n\nfunc SumFirstColumn(n int) int {\n\ttotal := 0\n\tfor i := 1; i <= n; i++ {\n\t\tfor j := 1; j <= n; j++ {\n\t\t\tif j == 2 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\ttotal += i * j\n\t\t}\n\t}\n\treturn total\n}\n"
+  solution: "package main\n\nfunc SumFirstColumn(n int) int {\n\ttotal := 0\nouter:\n\tfor i := 1; i <= n; i++ {\n\t\tfor j := 1; j <= n; j++ {\n\t\t\tif j == 2 {\n\t\t\t\tcontinue outer\n\t\t\t}\n\t\t\ttotal += i * j\n\t\t}\n\t}\n\treturn total\n}\n"
+  checks:
+  - id: three
+    kind: call
+    args:
+    - '3'
+    want:
+    - '6'
+  - id: one
+    kind: call
+    args:
+    - '1'
+    want:
+    - '1'
+  - id: four
+    kind: call
+    args:
+    - '4'
+    want:
+    - '10'
+  - id: two
+    kind: call
+    args:
+    - '2'
+    want:
+    - '3'
+    hidden: true
+  - id: five
+    kind: call
+    args:
+    - '5'
+    want:
+    - '15'
+    hidden: true
+  maxEditDistance: 6
+  bugMisconception: go.mc.label-on-break
+misconceptions:
+- go.mc.label-unneeded-nested
+- go.mc.label-on-break
+hints:
+- '`continue`는 가장 가까운 안쪽 반복의 다음 차례로만 넘어가요.'
+- '`j == 2`일 때 바깥 `for` 문의 다음 `i`로 넘어가려면 바깥 `for` 문에 레이블을 붙여요.'
+- 바깥 `for` 문 앞에 `outer:`를 붙이고 `continue outer`로 바꿔 보세요.
+explanation: |
+  바깥 `for` 문 앞에 `outer:` 레이블을 붙이고 `continue`를 `continue outer`로 바꾸면 돼요.
+
+  레이블 없는 `continue`는 안쪽 반복의 `j`만 다음 값으로 넘기기 때문에 `j == 3`까지 더해져 `24`가 나와요. `continue outer`는 바깥 반복의 다음 차례(`i++`)로 넘어가서 각 `i`마다 `j == 1`인 `i`만 더하게 돼요. 그래서 `1 + 2 + 3 = 6`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

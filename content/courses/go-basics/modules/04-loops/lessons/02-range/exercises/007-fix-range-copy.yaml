@@ -1,0 +1,47 @@
+id: go-basics.loops.range.fix-range-copy
+type: fix_bug
+difficulty: 3
+concepts:
+- id: go.range.index-only-copy
+  weight: 1
+- id: go.range.slice
+  weight: 0.5
+tags:
+- range
+- copy
+- fix-bug
+estimatedSeconds: 180
+prompt: 아래 프로그램은 `nums`의 모든 값을 두 배로 만들어 `[20 40 60]`을 출력하려고 해요. 그런데 `[10 20 30]`이 그대로 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`nums`의 모든 값을 두 배로 바꿔 `[20 40 60]`이 출력되어야 하는데 `[10 20 30]`이 그대로 출력돼요.'
+  buggy: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tnums := []int{10, 20, 30}\n\tfor _, v := range nums {\n\t\tv = v * 2\n\t}\n\tfmt.Println(nums)\n}\n"
+  solution: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tnums := []int{10, 20, 30}\n\tfor i := range nums {\n\t\tnums[i] = nums[i] * 2\n\t}\n\tfmt.Println(nums)\n}\n"
+  checks:
+  - id: output
+    kind: stdout
+    text: '[20 40 60]'
+    description: '`[20 40 60]`이 출력됨'
+  - id: index-assign
+    kind: source
+    description: 인덱스 `nums[i]`로 원소에 새 값을 대입함
+    require:
+    - range: true
+    - assign: nums
+    - binaryOp: '*'
+  maxEditDistance: 10
+  bugMisconception: go.mc.range-value-modifies-slice
+misconceptions:
+- go.mc.range-value-modifies-slice
+hints:
+- '`range`의 두 번째 변수 `v`에는 원소 값이 복사되어 들어와요.'
+- '`v = v * 2`는 복사본만 바꾸고 `nums`는 그대로 둬요.'
+- 인덱스 `i`만 받아 `nums[i] = nums[i] * 2`로 원소를 바꿔 보세요.
+explanation: |
+  `for i := range nums { nums[i] = nums[i] * 2 }`로 고치면 돼요.
+
+  `range`의 두 번째 변수 `v`에는 원소 값이 복사되어 들어와서 `v = v * 2`로 바꿔도 `nums`의 원소는 그대로예요. 슬라이스의 원소를 바꾸려면 인덱스 `i`로 `nums[i]`에 대입해야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

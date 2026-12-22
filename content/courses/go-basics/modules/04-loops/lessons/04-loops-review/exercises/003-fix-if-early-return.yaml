@@ -1,0 +1,66 @@
+id: go-basics.loops.loops-review.fix-if-early-return
+type: fix_bug
+difficulty: 3
+usage: assessment
+concepts:
+- id: go.if.early-return
+  weight: 1
+tags:
+- if
+- early-return
+- assessment
+estimatedSeconds: 150
+prompt: '`Check(n int) string`은 `n`이 `0` 미만이면 `"음수"`, `0`이면 `"영"`, `0`보다 크면 `"양수"`를 반환해야 해요. 그런데 `Check(0)`이 `"양수"`를 반환해요. 버그를 고치세요.'
+spec:
+  entry: Check
+  bugDescription: '`Check(0)`이 `"영"`을 반환해야 하는데 `"양수"`를 반환해요.'
+  buggy: "package main\n\nfunc Check(n int) string {\n\tif n >= 0 {\n\t\treturn \"양수\"\n\t}\n\tif n < 0 {\n\t\treturn \"음수\"\n\t}\n\treturn \"영\"\n}\n"
+  solution: "package main\n\nfunc Check(n int) string {\n\tif n < 0 {\n\t\treturn \"음수\"\n\t}\n\tif n == 0 {\n\t\treturn \"영\"\n\t}\n\treturn \"양수\"\n}\n"
+  checks:
+  - id: negative
+    kind: call
+    args:
+    - '-3'
+    want:
+    - '"음수"'
+  - id: zero
+    kind: call
+    args:
+    - '0'
+    want:
+    - '"영"'
+  - id: positive
+    kind: call
+    args:
+    - '5'
+    want:
+    - '"양수"'
+  - id: negative-one
+    kind: call
+    args:
+    - '-1'
+    want:
+    - '"음수"'
+    hidden: true
+  - id: big
+    kind: call
+    args:
+    - '100'
+    want:
+    - '"양수"'
+    hidden: true
+  maxEditDistance: 16
+misconceptions: []
+hints:
+- '`return`을 만나면 함수가 바로 끝나요.'
+- 첫 조건 `n >= 0`이 `0`도 포함해서 `"영"`까지 가기 전에 함수가 끝나요.
+- 더 좁은 조건(`n < 0`, `n == 0`)을 먼저 검사하고 마지막에 `"양수"`를 반환하세요.
+explanation: |
+  범위가 좁은 조건을 먼저 검사하도록 고치면 돼요.
+
+  원래 코드는 `n >= 0`이 `0`과 양수를 한꺼번에 잡아서 `Check(0)`이 `"양수"`를 반환하고 끝났어요. `if n < 0`으로 음수를 먼저 반환하고, `if n == 0`으로 `"영"`을 반환한 뒤, 남은 경우에 `"양수"`를 반환하면 이른 반환으로 중첩 없이 정확하게 나눌 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

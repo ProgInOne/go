@@ -1,0 +1,15 @@
+id: go-basics.loops.range
+title: range 순회
+summary: range로 슬라이스와 문자열을 순회하며 인덱스와 값, 바이트 위치와 rune, 값 복사를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 13, practice: 7 }
+concepts:
+  primary: [go.range.slice, go.range.string, go.range.index-only-copy]
+objectives:
+  - range로 슬라이스를 순회하며 인덱스와 값을 꺼낼 수 있다.
+  - 문자열을 range로 순회할 때의 바이트 위치 인덱스와 rune을 설명할 수 있다.
+  - 인덱스만 받기, `_`로 무시하기, 값이 복사된다는 점을 알고 활용할 수 있다.
+  - range 순회에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

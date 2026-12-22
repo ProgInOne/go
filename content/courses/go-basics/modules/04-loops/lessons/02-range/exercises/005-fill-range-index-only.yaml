@@ -1,0 +1,39 @@
+id: go-basics.loops.range.fill-range-index-only
+type: fill_blank
+difficulty: 2
+concepts:
+- id: go.range.index-only-copy
+  weight: 1
+tags:
+- range
+- index-only
+- fill-blank
+estimatedSeconds: 75
+prompt: 빈칸을 채워 인덱스만 받는 `range` 순회와 인덱스를 무시하는 `range` 순회를 완성하세요. 첫 번째 순회는 인덱스와 그 위치의 값을, 두 번째 순회는 값만 출력해요.
+spec:
+  mode: text
+  template: "nums := []int{4, 8, 12}\nfor i := range nums {\n\tfmt.Println(i, {{blank:value}})\n}\nfor {{blank:blankidx}}, v := range nums {\n\tfmt.Println(v)\n}\n"
+  blanks:
+  - id: value
+    accept:
+    - nums[i]
+    width: 8
+  - id: blankidx
+    accept:
+    - _
+    width: 1
+misconceptions:
+- go.mc.range-must-use-both
+hints:
+- '`for i := range nums`에서는 인덱스 `i`만 받아요. 값은 인덱스로 꺼내요.'
+- 인덱스가 필요 없을 때는 `_`로 받아 무시해요.
+- 첫째 빈칸은 `nums[i]`, 둘째 빈칸은 `_`예요.
+explanation: |
+  첫째 빈칸은 `nums[i]`, 둘째 빈칸은 `_`예요.
+
+  `for i := range nums`는 인덱스만 받는 정상 문법이라서 `nums[i]`로 값을 꺼내 출력해요. 인덱스가 필요 없으면 `for _, v := range nums`처럼 `_`로 받아 인덱스를 무시하고 값 `v`만 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
