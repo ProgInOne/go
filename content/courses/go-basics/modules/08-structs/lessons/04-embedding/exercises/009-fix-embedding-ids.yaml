@@ -1,0 +1,91 @@
+id: go-basics.structs.embedding.fix-embedding-ids
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding, apply, fix-bug]
+estimatedSeconds: 240
+prompt: |
+  아래 프로그램은 각 사용자의 `ID`를 현재 값의 10배로 바꿔 `10 20`을 출력하려고 해요. 그런데 `1 2`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`10 20`이 출력되어야 하는데 `1 2`가 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Entity struct {
+    	ID int
+    }
+
+    func (e Entity) AssignID(id int) {
+    	e.ID = id
+    }
+
+    type User struct {
+    	Entity
+    	Name string
+    }
+
+    func main() {
+    	users := []User{
+    		{Entity: Entity{ID: 1}, Name: "고퍼"},
+    		{Entity: Entity{ID: 2}, Name: "지수"},
+    	}
+    	for _, u := range users {
+    		u.AssignID(u.ID * 10)
+    	}
+    	fmt.Println(users[0].ID, users[1].ID)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Entity struct {
+    	ID int
+    }
+
+    func (e *Entity) AssignID(id int) {
+    	e.ID = id
+    }
+
+    type User struct {
+    	Entity
+    	Name string
+    }
+
+    func main() {
+    	users := []User{
+    		{Entity: Entity{ID: 1}, Name: "고퍼"},
+    		{Entity: Entity{ID: 2}, Name: "지수"},
+    	}
+    	for i := range users {
+    		users[i].AssignID(users[i].ID * 10)
+    	}
+    	fmt.Println(users[0].ID, users[1].ID)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "10 20"
+      description: '`10 20`이 출력됨'
+  maxEditDistance: 24
+  bugMisconception: go.mc.value-receiver-mutates
+misconceptions: [go.mc.value-receiver-mutates]
+hints:
+  - '`AssignID`가 값 수신자라서 복사본의 `ID`만 바꾸고 있어요.'
+  - '`for _, u := range users`에서 `u`는 각 `User`의 복사본이에요.'
+  - '`AssignID`를 포인터 수신자로 바꾸고, `for i := range users`에서 `users[i].AssignID(users[i].ID * 10)`을 불러요.'
+explanation: |
+  두 곳을 고쳐야 해요.
+
+  첫째, `AssignID`가 값 수신자라서 `e.ID = id`는 복사본만 바꿔요. 수신자를 `*Entity`로 바꿔야 원래 `Entity`의 `ID`가 바뀌어요.
+  둘째, `for _, u := range users`에서 `u`는 슬라이스 원소 `User`의 복사본이에요. `for i := range users`로 인덱스를 꺼내 `users[i]`에 메서드를 부르면 `User`에 임베딩된 `Entity`의 승격된 포인터 메서드가 원래 저장 공간을 바꿔요.
+
+  고치면 `ID`가 `1`에서 `10`, `2`에서 `20`이 되어 `10 20`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

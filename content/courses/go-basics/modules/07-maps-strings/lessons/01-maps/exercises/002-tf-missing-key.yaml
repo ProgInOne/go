@@ -1,0 +1,26 @@
+id: go-basics.maps-strings.maps.tf-missing-key
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.map.lookup, weight: 1 }
+tags: [map, lookup, zero-value]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`ages := map[string]int{"고퍼": 24}`에서 `ages["없는사람"]`을 읽으면 panic이 나요.'
+  answer: false
+  misconceptionIfWrong: go.mc.map-missing-key-panics
+misconceptions: [go.mc.map-missing-key-panics]
+hints:
+  - '맵에 없는 키를 읽으면 panic이 날까요, 아니면 어떤 값이 나올까요?'
+  - '값 타입이 `int`면 없는 키를 읽었을 때 어떤 값이 나오는지 떠올려 보세요.'
+  - '없는 키는 panic이 아니라 `int`의 제로 값 `0`으로 읽혀요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  맵에서 없는 키를 읽으면 panic이 아니라 값 타입의 제로 값이 나와요. `ages["없는사람"]`은 `0`이 돼요. 키가 있는지 확인하려면 `v, ok := ages["없는사람"]`처럼 `ok`를 함께 받아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

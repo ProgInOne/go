@@ -1,0 +1,75 @@
+id: go-basics.structs.structs.fix-struct-shift
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, apply, fix-bug]
+estimatedSeconds: 220
+prompt: |
+  아래 프로그램은 `a`와 `b`를 각각 오른쪽으로 `3`, `5`만큼 옮겨 `4 6`을 출력하려고 해요. 그런데 `1 1`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`4 6`이 출력되어야 하는데 `1 1`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func shift(p Point, dx int) {
+    	p.X += dx
+    }
+
+    func main() {
+    	a := Point{X: 1, Y: 2}
+    	b := a
+    	shift(a, 3)
+    	shift(b, 5)
+    	fmt.Println(a.X, b.X)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func shift(p Point, dx int) Point {
+    	p.X += dx
+    	return p
+    }
+
+    func main() {
+    	a := Point{X: 1, Y: 2}
+    	b := a
+    	a = shift(a, 3)
+    	b = shift(b, 5)
+    	fmt.Println(a.X, b.X)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "4 6"
+      description: '`4 6`이 출력됨'
+  maxEditDistance: 16
+  bugMisconception: go.mc.struct-arg-modifies-caller
+misconceptions: [go.mc.struct-arg-modifies-caller]
+hints:
+  - '`shift`에 구조체를 넘기면 복사본이 전달되어 함수 안의 변경이 호출한 쪽에 보이지 않아요.'
+  - '`shift`가 옮긴 구조체를 반환하게 하고, `main`에서 반환값을 `a`, `b`에 다시 넣어요.'
+  - '`func shift(p Point, dx int) Point`에 `return p`를 추가하고, `a = shift(a, 3)`, `b = shift(b, 5)`로 받아요.'
+explanation: |
+  `shift`가 옮긴 구조체를 반환하게 고치면 돼요.
+
+  구조체는 값 타입이라서 `shift(a, 3)`은 `a`의 복사본을 받아요. 함수 안에서 `p.X`를 바꿔도 호출한 쪽 `a`는 그대로이고 반환값도 없어서 `1 1`이 출력돼요. `shift`의 반환 타입을 `Point`로 바꾸고 `return p`로 옮긴 복사본을 반환하게 한 뒤, `a = shift(a, 3)`과 `b = shift(b, 5)`로 반환값을 받으면 `a.X`는 `4`, `b.X`는 `6`이 되어 `4 6`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

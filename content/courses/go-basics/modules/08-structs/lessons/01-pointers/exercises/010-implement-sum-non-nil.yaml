@@ -1,0 +1,71 @@
+id: go-basics.structs.pointers.implement-sum-non-nil
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.pointer.nil, weight: 1 }
+tags: [pointer, nil, apply, implement]
+estimatedSeconds: 220
+prompt: |
+  포인터 슬라이스 `ps`를 받아 `nil`이 아닌 포인터가 가리키는 값을 모두 더해 돌려주는 `SumNonNull` 함수를 완성하세요. `nil` 포인터는 건너뛰어요.
+
+  `range`로 순회하며 `p != nil`을 확인하세요.
+spec:
+  entry: SumNonNull
+  starter: |
+    package main
+
+    func SumNonNull(ps []*int) int {
+    	sum := 0
+    	for _, p := range ps {
+    		sum += *p
+    	}
+    	return sum
+    }
+  solution: |
+    package main
+
+    func SumNonNull(ps []*int) int {
+    	sum := 0
+    	for _, p := range ps {
+    		if p != nil {
+    			sum += *p
+    		}
+    	}
+    	return sum
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['func() []*int { a, b := 3, 4; return []*int{&a, nil, &b} }()']
+      want: ['7']
+      description: '`[&a, nil, &b]`에서 `nil`을 건너뛰고 `3 + 4 = 7`'
+    - id: all-nil
+      kind: call
+      args: ['[]*int{nil, nil}']
+      want: ['0']
+      description: '모두 `nil`이면 `0`'
+    - id: skips-nil
+      kind: source
+      description: '`range`로 순회하고 `if`로 `nil`을 확인함'
+      require:
+        - { range: true }
+        - { if: true }
+    - id: empty
+      kind: call
+      args: ['[]*int{}']
+      want: ['0']
+      hidden: true
+misconceptions: [go.mc.nil-pointer-deref-ok]
+hints:
+  - '`nil` 포인터를 `*p`로 읽으면 panic이 나요.'
+  - '`for _, p := range ps`로 포인터를 하나씩 꺼내요.'
+  - '`if p != nil { sum += *p }`처럼 `nil`이 아닐 때만 값을 더해요.'
+explanation: |
+  `range`로 포인터를 꺼내 `nil`이 아닐 때만 가리키는 값을 더하면 돼요.
+
+  `for _, p := range ps`에서 `p`는 `*int`예요. `if p != nil`로 확인한 뒤에만 `sum += *p`를 해요. `nil` 포인터는 건너뛰므로 `[&a, nil, &b]`에서는 `a`와 `b`의 값만 더해 `7`이 되고, 모두 `nil`이거나 빈 슬라이스면 `0`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

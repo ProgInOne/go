@@ -1,0 +1,48 @@
+id: go-basics.maps-strings.map-order.predict-sorted-ages
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.map.iteration-order, weight: 1 }
+tags: [map, range, sort, predict-output]
+estimatedSeconds: 70
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"sort"
+    )
+
+    func main() {
+    	ages := map[string]int{"민수": 30, "지영": 25}
+    	names := make([]string, 0, len(ages))
+    	for name := range ages {
+    		names = append(names, name)
+    	}
+    	sort.Strings(names)
+    	for _, name := range names {
+    		fmt.Println(name, ages[name])
+    	}
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '맵을 `for name := range ages`로 돌면 `name`에 키가 들어와요.'
+  - '`sort.Strings(names)`가 이름을 사전순으로 정렬해요.'
+  - '정렬 후 `names`는 `["민수" "지영"]`이에요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  민수 30
+  지영 25
+  ```
+
+  `ages`의 키 `"민수"`와 `"지영"`을 `names`에 모은 뒤 `sort.Strings(names)`로 사전순 정렬해요. `"민수"`가 `"지영"`보다 앞이라서 `민수 30`, `지영 25` 순서로 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

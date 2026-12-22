@@ -1,0 +1,26 @@
+id: go-basics.structs.pointers.tf-pointer-arg
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument]
+estimatedSeconds: 35
+prompt: 포인터 인수에 대한 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`func inc(p *int) { *p = *p + 1 }`를 선언하고 `n := 5`에 대해 `inc(&n)`을 부르면 `n`은 `6`이 된다.'
+  answer: true
+  misconceptionIfWrong: go.mc.pointer-arg-no-effect
+misconceptions: [go.mc.pointer-arg-no-effect]
+hints:
+  - '`inc`는 `*int` 포인터를 매개변수로 받아요.'
+  - '`&n`은 변수 `n`의 주소를 넘겨요.'
+  - '함수 안의 `*p = *p + 1`은 `p`가 가리키는 `n`의 값을 1 늘려요.'
+explanation: |
+  맞는 설명이에요.
+
+  `inc(&n)`은 `n`의 주소를 복사해 매개변수 `p`에 넘겨요. 함수 안에서 `*p = *p + 1`을 하면 `p`가 가리키는 `n`의 값이 `5`에서 `6`으로 바뀌어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,59 @@
+id: go-basics.structs.methods.mcq-receiver-mutation
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.method.receivers, weight: 1 }
+tags: [method, receiver]
+estimatedSeconds: 45
+prompt: |
+  다음 코드에서 `c.TryAdd()`와 `c.Add()`를 차례로 부른 뒤 `c.N`은 무엇인가요?
+
+  ```go
+  type Counter struct {
+  	N int
+  }
+
+  func (c Counter) TryAdd() {
+  	c.N++
+  }
+
+  func (c *Counter) Add() {
+  	c.N++
+  }
+
+  func main() {
+  	c := Counter{N: 1}
+  	c.TryAdd()
+  	c.Add()
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`2`'
+    - id: b
+      text: '`3`'
+      misconception: go.mc.value-receiver-mutates
+      rationale: '`TryAdd`는 값 수신자라서 복사본을 바꿔요. 원래 `c.N`은 `1`에서 늘어나지 않아요.'
+    - id: c
+      text: '`1`'
+      rationale: '`Add`는 포인터 수신자라서 원본 `c.N`을 `2`로 바꿔요.'
+    - id: d
+      text: '컴파일 오류가 나요. 한 타입에 두 수신자를 함께 정의할 수 없어요.'
+      misconception: go.mc.mixed-receivers-not-allowed
+      rationale: '같은 타입에 값 수신자와 포인터 수신자 메서드를 함께 정의할 수 있어요.'
+  correct: a
+misconceptions: [go.mc.value-receiver-mutates, go.mc.mixed-receivers-not-allowed]
+hints:
+  - '값 수신자 `TryAdd`는 `c`의 복사본을 받아요.'
+  - '포인터 수신자 `Add`는 원본 `c`의 필드를 바꿔요.'
+  - '`TryAdd`는 반영되지 않고 `Add`만 반영되어 `c.N`은 `2`가 돼요.'
+explanation: |
+  정답은 `2`예요.
+
+  `c.TryAdd()`는 값 수신자 메서드라서 복사본의 `N`만 `2`로 바뀌고 원래 `c.N`은 `1` 그대로예요. 그다음 `c.Add()`는 포인터 수신자 메서드라서 원본 `c.N`을 `2`로 바꿔요. 같은 타입에 두 종류의 수신자를 함께 정의할 수 있어서 컴파일도 잘 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

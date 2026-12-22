@@ -1,0 +1,38 @@
+id: go-basics.structs.pointers.check-pointer-step
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument]
+estimatedSeconds: 35
+prompt: '`func step(p *int) { *p = *p + 2 }`를 `n := 3`에 대해 `step(&n)`으로 부른 뒤 `n`의 값은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`5`'
+    - id: b
+      text: '`3`'
+      misconception: go.mc.pointer-arg-no-effect
+      rationale: '포인터 인수로 넘기면 함수 안에서 `*p`를 바꾼 값이 호출한 쪽 `n`에도 반영돼요.'
+    - id: c
+      text: '`6`'
+      rationale: '`step`은 `n`을 한 번만 부르므로 `2`가 한 번만 더해져요.'
+    - id: d
+      text: '컴파일 오류가 나요.'
+      rationale: '`&n`의 타입은 `*int`이고 매개변수 타입과 같아서 컴파일돼요.'
+  correct: a
+misconceptions: [go.mc.pointer-arg-no-effect]
+hints:
+  - '`step`은 `*int` 포인터를 매개변수로 받아요.'
+  - '`&n`은 변수 `n`의 주소를 넘겨요.'
+  - '`*p = *p + 2`는 `n`의 값 `3`을 `5`로 바꿔요.'
+explanation: |
+  정답은 `5`예요.
+
+  `step(&n)`은 `n`의 주소를 `p`에 넘겨요. 함수 안에서 `*p = *p + 2`를 하면 `p`가 가리키는 `n`의 값이 `3`에서 `5`로 바뀌어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

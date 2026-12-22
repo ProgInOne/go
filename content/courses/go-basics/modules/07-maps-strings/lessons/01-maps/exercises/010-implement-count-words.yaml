@@ -1,0 +1,65 @@
+id: go-basics.maps-strings.maps.implement-count-words
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.map.literal-make, weight: 1 }
+tags: [map, make, count, apply, implement]
+estimatedSeconds: 220
+prompt: |
+  문자열 슬라이스 `words`에서 각 단어가 몇 번 나왔는지 세어 맵으로 돌려주는 `CountWords` 함수를 완성하세요.
+
+  `make(map[string]int)`로 맵을 만들고, `range`로 단어를 돌며 단어를 키로 개수를 세세요.
+spec:
+  entry: CountWords
+  starter: |
+    package main
+
+    func CountWords(words []string) map[string]int {
+    	return map[string]int{}
+    }
+  solution: |
+    package main
+
+    func CountWords(words []string) map[string]int {
+    	counts := make(map[string]int)
+    	for _, w := range words {
+    		counts[w]++
+    	}
+    	return counts
+    }
+  checks:
+    - id: repeated
+      kind: call
+      args: ['[]string{"go", "map", "go"}']
+      want: ['map[string]int{"go": 2, "map": 1}']
+      description: '`["go" "map" "go"]`는 `go`가 2번, `map`이 1번'
+    - id: empty
+      kind: call
+      args: ['[]string{}']
+      want: ['map[string]int{}']
+      description: '빈 슬라이스는 빈 맵'
+    - id: uses-make
+      kind: source
+      description: '`make`로 맵을 만들고 `range`로 단어를 순회함'
+      require:
+        - { call: make }
+        - { range: true }
+    - id: single
+      kind: call
+      args: ['[]string{"go"}']
+      want: ['map[string]int{"go": 1}']
+      hidden: true
+misconceptions: [go.mc.map-nil-assign]
+hints:
+  - '`counts := make(map[string]int)`로 빈 맵을 만들어요.'
+  - '`for _, w := range words`로 단어를 하나씩 꺼내요.'
+  - '`counts[w]++`는 없는 키면 `0`에서 시작해 1을 더해요.'
+explanation: |
+  `make`로 맵을 만든 뒤 `range`로 단어를 돌며 `counts[w]++`로 세면 돼요.
+
+  `counts := make(map[string]int)`로 빈 맵을 만들어요. `for _, w := range words`에서 `counts[w]++`를 하면 없는 키는 제로 값 `0`에서 시작해 `1`이 되고, 이미 있는 키는 값이 하나 늘어요. 빈 슬라이스라면 빈 맵을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

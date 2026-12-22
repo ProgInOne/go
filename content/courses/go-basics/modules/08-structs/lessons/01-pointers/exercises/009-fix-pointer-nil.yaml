@@ -1,0 +1,62 @@
+id: go-basics.structs.pointers.fix-pointer-nil
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.pointer.nil, weight: 1 }
+tags: [pointer, nil, apply, fix-bug]
+estimatedSeconds: 220
+prompt: |
+  아래 `ValueOr` 함수는 `p`가 `nil`이면 `def`를, 아니면 `*p`를 돌려주려고 해요. 그런데 `ValueOr(nil, -1)`을 부르면 panic이 나요. 버그를 고치세요.
+spec:
+  bugDescription: '`ValueOr(nil, -1)`을 부르면 panic이 나요. `nil`이면 `-1`을, 값이 `0`인 포인터면 `0`을 돌려줘야 해요.'
+  entry: ValueOr
+  buggy: |
+    package main
+
+    func ValueOr(p *int, def int) int {
+    	if *p == 0 {
+    		return def
+    	}
+    	return *p
+    }
+  solution: |
+    package main
+
+    func ValueOr(p *int, def int) int {
+    	if p == nil {
+    		return def
+    	}
+    	return *p
+    }
+  checks:
+    - id: non-nil
+      kind: call
+      args: ['func() *int { x := 7; return &x }()', '0']
+      want: ['7']
+      description: '`ValueOr(&x, 0)`는 `7`을 돌려줌'
+    - id: nil
+      kind: call
+      args: ['nil', '-1']
+      want: ['-1']
+      description: '`ValueOr(nil, -1)`는 `-1`을 돌려줌'
+    - id: pointer-to-zero
+      kind: call
+      args: ['func() *int { x := 0; return &x }()', '9']
+      want: ['0']
+      hidden: true
+  maxEditDistance: 10
+  bugMisconception: go.mc.nil-pointer-deref-ok
+misconceptions: [go.mc.nil-pointer-deref-ok]
+hints:
+  - '`p`가 `nil`인지 확인하기 전에 `*p`를 읽으려고 해서 panic이 나요.'
+  - '포인터 자체가 `nil`인지 비교해야 해요. `p == nil`은 역참조하지 않아요.'
+  - '`if p == nil { return def }`로 바꾸고, `0`을 가리키는 포인터일 때는 `return *p`가 `0`을 돌려주게 해요.'
+explanation: |
+  포인터 자체가 `nil`인지 확인하도록 고치면 돼요.
+
+  지금 코드는 `p`가 `nil`일 때도 `*p == 0`을 계산하려고 역참조해서 panic이 나요. `if p == nil`로 바꾸면 `nil` 포인터를 역참조하지 않고 `def`를 돌려줘요. 값이 `0`인 변수를 가리키는 포인터라면 `p == nil`이 거짓이라서 `return *p`가 `0`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

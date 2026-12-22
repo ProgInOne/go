@@ -1,0 +1,79 @@
+id: go-basics.structs.structs-review.fix-client-defaults
+type: fix_bug
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, apply, fix-bug, assessment]
+estimatedSeconds: 230
+prompt: |
+  아래 프로그램에서 `NewClient("", -1)`은 이름을 `anonymous`, 재시도 횟수를 `3`으로 채워 `"anonymous" 3`을 출력해야 해요. 그런데 `"" -1`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`"anonymous" 3`이 출력되어야 하는데 `"" -1`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Client struct {
+    	Name    string
+    	Retries int
+    }
+
+    func NewClient(name string, retries int) *Client {
+    	return &Client{Name: name, Retries: retries}
+    }
+
+    func main() {
+    	c := NewClient("", -1)
+    	fmt.Printf("%q %d\n", c.Name, c.Retries)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Client struct {
+    	Name    string
+    	Retries int
+    }
+
+    func NewClient(name string, retries int) *Client {
+    	if name == "" {
+    		name = "anonymous"
+    	}
+    	if retries < 0 {
+    		retries = 3
+    	}
+    	return &Client{Name: name, Retries: retries}
+    }
+
+    func main() {
+    	c := NewClient("", -1)
+    	fmt.Printf("%q %d\n", c.Name, c.Retries)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: '"anonymous" 3'
+      description: '`"anonymous" 3`이 출력됨'
+    - id: keeps-values
+      kind: source
+      description: '`if` 문으로 빈 이름과 음수 재시도 횟수를 기본값으로 바꿈'
+      require:
+        - { if: true }
+  maxEditDistance: 30
+misconceptions: []
+hints:
+  - '`NewClient`가 받은 빈 문자열과 음수를 그대로 구조체에 넣고 있어요.'
+  - '생성자 함수 안에서 `name == ""`이면 `anonymous`로, `retries < 0`이면 `3`으로 바꿔요.'
+  - '`if name == "" { name = "anonymous" }`와 `if retries < 0 { retries = 3 }`를 반환 전에 넣어요.'
+explanation: |
+  생성자 함수에서 기본값을 채우면 돼요.
+
+  `NewClient`가 빈 이름과 음수 재시도 횟수를 그대로 넣어서 `"" -1`이 출력돼요. 반환하기 전에 `if name == ""`이면 `name = "anonymous"`, `if retries < 0`이면 `retries = 3`으로 바꾸면 `fmt.Printf("%q %d\n", c.Name, c.Retries)`가 `"anonymous" 3`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

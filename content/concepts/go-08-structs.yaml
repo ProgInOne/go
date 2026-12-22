@@ -1,0 +1,82 @@
+# Go 개념
+# 모듈 8. 포인터와 구조체: pointers, structs, methods, embedding
+
+# ── pointers ──
+
+- id: go.pointer.address-deref
+  title: 주소 연산자 &와 역참조 *
+  importance: standard
+  summary: '`&x`는 변수 `x`의 주소를 포인터 값으로 만들고, `*p`는 포인터 `p`가 가리키는 값을 읽거나 바꿔요. `x := 10; p := &x`에서 `p`의 타입은 `*int`이고 `*p`는 `10`이에요.'
+  prerequisites: [go.vars.short-declaration, go.types.basic-types]
+  misconceptions: [go.mc.deref-without-star, go.mc.amp-copies-value]
+  doc: https://go.dev/ref/spec#Address_operators
+
+- id: go.pointer.arg-mutation
+  title: 포인터 인수로 원래 값 바꾸기
+  importance: standard
+  summary: 함수 매개변수를 `*int`처럼 포인터 타입으로 받으면 호출한 쪽 변수의 주소가 복사되어 전달돼요. 함수 안에서 `*p = ...`로 쓰면 원래 변수의 값이 바뀌어요.
+  prerequisites: [go.pointer.address-deref, go.func.call-by-value]
+  misconceptions: [go.mc.pointer-arg-no-effect, go.mc.pointer-reassign-caller]
+  doc: https://go.dev/ref/spec#Pointer_types
+
+- id: go.pointer.nil
+  title: nil 포인터와 new
+  importance: standard
+  summary: '포인터의 제로 값은 `nil`이에요. `nil` 포인터를 역참조(`*p`)하면 panic이 나요. `new(int)`는 `0`으로 초기화된 `int`를 가리키는 `*int`를 돌려줘요.'
+  prerequisites: [go.pointer.address-deref, go.types.zero-values]
+  misconceptions: [go.mc.nil-pointer-deref-ok, go.mc.new-returns-value]
+  doc: https://pkg.go.dev/builtin#new
+
+# ── structs ──
+
+- id: go.struct.type-literal
+  title: 구조체 타입·리터럴·필드 접근과 제로 값
+  importance: standard
+  summary: '`type Person struct { Name string; Age int }`처럼 필드를 묶어 구조체 타입을 정의하고, `Person{Name: "고퍼", Age: 12}` 리터럴로 값을 만들고 `p.Name`처럼 필드에 접근해요. 적지 않은 필드는 제로 값으로 채워져요.'
+  prerequisites: [go.types.var-declaration, go.types.zero-values, go.vars.short-declaration]
+  misconceptions: [go.mc.struct-missing-field-nonzero, go.mc.struct-same-shape-same-type]
+  doc: https://go.dev/ref/spec#Struct_types
+
+- id: go.struct.value-copy
+  title: 구조체 값 복사
+  importance: standard
+  summary: 구조체는 값 타입이라서 `b := a`처럼 대입하거나 함수에 인자로 넘기면 필드 값이 모두 복사돼요. 복사본의 필드를 바꿔도 원래 구조체는 그대로예요.
+  prerequisites: [go.struct.type-literal, go.func.call-by-value]
+  misconceptions: [go.mc.struct-assign-shares, go.mc.struct-arg-modifies-caller]
+  doc: https://go.dev/ref/spec#Assignments
+
+# ── methods ──
+
+- id: go.method.receivers
+  title: 값 수신자와 포인터 수신자
+  importance: standard
+  summary: '메서드는 `func (r T) Name()`처럼 수신자를 받는 함수예요. 값 수신자는 구조체 복사본을 받고, 포인터 수신자(`func (r *T)`)는 원본 주소를 받아 필드를 바꿀 수 있어요.'
+  prerequisites: [go.struct.type-literal, go.struct.value-copy, go.pointer.arg-mutation, go.func.declaration]
+  misconceptions: [go.mc.value-receiver-mutates, go.mc.mixed-receivers-not-allowed]
+  doc: https://go.dev/ref/spec#Method_declarations
+
+- id: go.method.callability
+  title: 메서드 호출과 주소 가능한 값
+  importance: standard
+  summary: 주소가 있는 변수 `v`에서는 `v.Method()`가 포인터 수신자 메서드를 부를 때 `(&v).Method()`로 자동으로 바뀌어요. 포인터 `p`에 값 수신자 메서드를 부르면 `(*p)`의 복사본이 전달돼요. 주소가 없는 값에는 포인터 수신자 메서드를 바로 부를 수 없어요.
+  prerequisites: [go.method.receivers, go.pointer.address-deref]
+  misconceptions: [go.mc.pointer-method-needs-amp, go.mc.value-method-mutates-pointer]
+  doc: https://go.dev/ref/spec#Calls
+
+# ── embedding ──
+
+- id: go.struct.embedding
+  title: 구조체 임베딩과 승격된 필드·메서드
+  importance: standard
+  summary: '구조체 안에 필드 이름 없이 타입만 적으면 임베딩이에요. 임베딩한 타입의 필드와 메서드는 바깥 구조체로 승격되어 `e.Name`, `e.Method()`처럼 바로 접근할 수 있어요.'
+  prerequisites: [go.struct.type-literal, go.method.receivers]
+  misconceptions: [go.mc.embedding-inheritance, go.mc.promoted-field-unavailable]
+  doc: https://go.dev/ref/spec#Struct_types
+
+- id: go.struct.constructor
+  title: 생성자 함수 NewXxx와 초기화 관례
+  importance: standard
+  summary: 'Go에는 클래스 생성자가 없어서 `NewT(...) *T`나 `NewT(...) T`처럼 생성자 함수를 만들어요. 포인터를 쓰는 생성자는 `&T{...}`를 반환하고, 기본값·필수 값 채우기를 한곳에 모아요.'
+  prerequisites: [go.struct.type-literal, go.pointer.address-deref, go.pointer.nil]
+  misconceptions: [go.mc.new-sets-fields, go.mc.struct-needs-constructor]
+  doc: https://go.dev/ref/spec#Composite_literals

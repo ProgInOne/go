@@ -1,0 +1,52 @@
+id: go-basics.structs.structs.check-struct-copy
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy]
+estimatedSeconds: 35
+prompt: |
+  아래 코드에서 `a.Age`는 무엇인가요?
+
+  ```go
+  type Person struct {
+  	Name string
+  	Age  int
+  }
+
+  func main() {
+  	a := Person{Name: "고퍼", Age: 10}
+  	b := a
+  	b.Age = 20
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`10`'
+    - id: b
+      text: '`20`'
+      misconception: go.mc.struct-assign-shares
+      rationale: '구조체는 값 타입이라서 `b := a`는 필드 값을 복사해요. `b.Age`를 바꿔도 `a.Age`는 그대로예요.'
+    - id: c
+      text: '빈 문자열 `""`'
+      rationale: '`a.Age`는 이름이 아니라 정수 필드라서 `10` 그대로예요.'
+    - id: d
+      text: '컴파일 오류가 나요.'
+      rationale: '같은 `Person` 타입끼리 대입하는 것이라서 컴파일돼요.'
+  correct: a
+misconceptions: [go.mc.struct-assign-shares]
+hints:
+  - '구조체는 값 타입이라서 대입할 때 필드가 어떻게 되는지 떠올려 보세요.'
+  - '`b := a`는 `a`와 같은 저장 공간이 아니라 복사본을 만들어요.'
+  - '`b.Age = 20`은 `b`만 바꾸므로 `a.Age`는 `10`이에요.'
+explanation: |
+  정답은 `10`이에요.
+
+  구조체는 값 타입이라서 `b := a`는 `a`의 필드 값을 모두 복사해 `b`에 담아요. 그래서 `b.Age = 20`은 `b`만 바꾸고 `a.Age`는 `10` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,38 @@
+id: go-basics.maps-strings.map-order.mcq-range-order
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.map.iteration-order, weight: 1 }
+tags: [map, range, order]
+estimatedSeconds: 40
+prompt: 맵 `m`을 `for k, v := range m`로 순회할 때 키가 나오는 순서에 대한 설명으로 맞는 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: 실행할 때마다 순서가 달라질 수 있어요.
+    - id: b
+      text: 항상 키가 사전순으로 정렬된 순서예요.
+      misconception: go.mc.map-range-sorted-order
+      rationale: '맵은 키 순서를 보장하지 않아요.'
+    - id: c
+      text: 맵에 값을 넣은 순서 그대로 나와요.
+      misconception: go.mc.map-range-sorted-order
+      rationale: '맵은 넣은 순서도 기억하지 않아요.'
+    - id: d
+      text: 컴파일 오류가 나요. 맵은 `range`로 순회할 수 없어요.
+      rationale: '맵도 `range`로 순회할 수 있어요.'
+  correct: a
+misconceptions: [go.mc.map-range-sorted-order]
+hints:
+  - 'Go는 맵의 순회 순서를 약속할까요?'
+  - '같은 맵을 두 번 순회했을 때 순서가 같다는 보장이 있는지 생각해 보세요.'
+  - '맵 순회 순서는 정해져 있지 않아서 실행마다 달라질 수 있어요.'
+explanation: |
+  정답은 "실행할 때마다 순서가 달라질 수 있어요"예요.
+
+  Go 맵은 키의 순서를 정하지 않아요. 그래서 `range`로 맵을 순회할 때 나오는 순서는 실행마다 달라질 수 있고, 사전순이나 넣은 순서를 보장하지 않아요. 정렬된 순서가 필요하면 키를 모아 `sort.Strings` 등으로 정렬한 뒤 그 순서대로 값을 꺼내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

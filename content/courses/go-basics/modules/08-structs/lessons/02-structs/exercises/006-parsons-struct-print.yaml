@@ -1,0 +1,50 @@
+id: go-basics.structs.structs.parsons-struct-print
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, literal, parsons]
+estimatedSeconds: 110
+prompt: |
+  `Student` 구조체를 만들어 점수를 1 늘린 뒤 `고퍼 21`을 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  고퍼 21
+  ```
+spec:
+  lines:
+    - { id: pkg, code: 'package main' }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: sig, code: 'type Student struct {' }
+    - { id: name, code: 'Name string' }
+    - { id: score, code: 'Score int' }
+    - { id: close-sig, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: init, code: 's := Student{Name: "고퍼", Score: 20}' }
+    - { id: inc, code: 's.Score++' }
+    - { id: out, code: 'fmt.Println(s.Name, s.Score)' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: no-score
+      code: 's := Student{Name: "고퍼"}'
+      replaces: init
+      misconception: go.mc.struct-missing-field-nonzero
+  checks:
+    - id: output
+      kind: stdout
+      text: "고퍼 21"
+      description: '`고퍼 21`이 출력됨'
+misconceptions: [go.mc.struct-missing-field-nonzero]
+hints:
+  - 'Go 프로그램은 `package`, `import`, 구조체 정의, `func main` 순서로 놓아요.'
+  - '`Student` 리터럴에 `Name`과 `Score`를 모두 채워요.'
+  - '`s.Score++`로 점수를 1 늘린 뒤 `s.Name`과 `s.Score`를 출력해요.'
+explanation: |
+  `package main` → `import "fmt"` → `type Student struct { ... }` → `func main() { ... }` 순서예요. `main` 안에서는 `s := Student{Name: "고퍼", Score: 20}`으로 필드를 모두 채우고, `s.Score++`로 점수를 `21`로 만든 뒤 `fmt.Println(s.Name, s.Score)`로 `고퍼 21`을 출력해요.
+
+  방해 조각 `Student{Name: "고퍼"}`를 쓰면 `Score`가 제로 값 `0`에서 `1`이 되어 `고퍼 1`이 출력되므로 맞지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

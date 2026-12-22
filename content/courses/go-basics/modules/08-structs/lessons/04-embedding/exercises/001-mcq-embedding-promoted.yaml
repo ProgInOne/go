@@ -1,0 +1,54 @@
+id: go-basics.structs.embedding.mcq-embedding-promoted
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding]
+estimatedSeconds: 45
+prompt: |
+  아래 프로그램에서 `fmt.Println(e.Name)`이 출력하는 값은 무엇인가요?
+
+  ```go
+  type Person struct {
+  	Name string
+  }
+
+  type Employee struct {
+  	Person
+  	Company string
+  }
+
+  func main() {
+  	e := Employee{Person: Person{Name: "고퍼"}, Company: "ProgInOne"}
+  	fmt.Println(e.Name)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`고퍼`'
+    - id: b
+      text: '컴파일 오류가 나요. 임베딩한 필드는 `e.Person.Name`으로만 접근할 수 있어요.'
+      misconception: go.mc.promoted-field-unavailable
+      rationale: '`Person`을 임베딩했으므로 `Name` 필드가 `Employee`로 승격되어 `e.Name`으로 바로 접근할 수 있어요.'
+    - id: c
+      text: '빈 문자열 `""`'
+      rationale: '`Person`에는 `Name: "고퍼"`가 들어 있어서 빈 문자열이 아니에요.'
+    - id: d
+      text: '`{고퍼}`'
+      rationale: '`e.Name`은 `Person`이 아니라 `Name` 필드라서 문자열 `고퍼`예요.'
+  correct: a
+misconceptions: [go.mc.promoted-field-unavailable]
+hints:
+  - '`Employee` 안에 `Person`이 필드 이름 없이 적혀 있어요. 이것이 임베딩이에요.'
+  - '임베딩한 타입의 필드는 바깥 구조체로 승격돼요.'
+  - '`Person.Name`이 `Employee`로 승격되어 `e.Name`이 `고퍼`를 가리켜요.'
+explanation: |
+  정답은 `고퍼`예요.
+
+  `Employee`에 `Person`을 임베딩했으므로 `Person`의 필드 `Name`이 `Employee`로 승격돼요. 그래서 `e.Name`은 `e.Person.Name`과 같은 값을 가리켜 `고퍼`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

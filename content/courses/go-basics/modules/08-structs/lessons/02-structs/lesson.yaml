@@ -1,0 +1,15 @@
+id: go-basics.structs.structs
+title: 구조체
+summary: 구조체 타입 정의·리터럴·필드 접근과 제로 값, 구조체 값 복사를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.struct.type-literal, go.struct.value-copy]
+objectives:
+  - 구조체 타입을 정의하고 리터럴로 값을 만들어 필드에 접근할 수 있다.
+  - 구조체 리터럴에 적지 않은 필드가 제로 값으로 채워지는 것을 설명할 수 있다.
+  - 구조체를 대입하거나 함수에 넘기면 필드까지 복사된다는 것을 예측할 수 있다.
+  - 구조체 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

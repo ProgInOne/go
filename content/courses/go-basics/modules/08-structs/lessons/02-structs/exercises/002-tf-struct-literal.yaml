@@ -1,0 +1,26 @@
+id: go-basics.structs.structs.tf-struct-literal
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, literal, zero-value]
+estimatedSeconds: 35
+prompt: 구조체 리터럴의 제로 값에 대한 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`Person{Name: "고퍼"}`처럼 리터럴에 `Age`를 적지 않으면 `Age`는 `0`이 된다.'
+  answer: true
+  misconceptionIfWrong: go.mc.struct-missing-field-nonzero
+misconceptions: [go.mc.struct-missing-field-nonzero]
+hints:
+  - '구조체 리터럴에 적지 않은 필드는 어떻게 채워질까요?'
+  - '적지 않은 필드는 필드 타입의 제로 값으로 채워져요.'
+  - '`Age`의 타입은 `int`라서 제로 값은 `0`이에요.'
+explanation: |
+  맞는 설명이에요.
+
+  구조체 리터럴에서 적지 않은 필드는 필드 타입의 제로 값으로 채워져요. `Age`는 `int`라서 `0`이 되어 `Person{Name: "고퍼"}`의 `Age`는 `0`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

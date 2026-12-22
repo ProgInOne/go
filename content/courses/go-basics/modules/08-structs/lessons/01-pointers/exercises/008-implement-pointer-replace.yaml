@@ -1,0 +1,57 @@
+id: go-basics.structs.pointers.implement-pointer-replace
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.pointer.address-deref, weight: 1 }
+tags: [pointer, deref, implement]
+estimatedSeconds: 150
+prompt: |
+  포인터 `p`가 가리키는 값을 `v`로 바꾸고, 바꾸기 전의 값을 돌려주는 `Replace` 함수를 완성하세요.
+
+  `*p`로 이전 값을 읽고 `*p = v`로 새 값을 넣으세요.
+spec:
+  entry: Replace
+  starter: |
+    package main
+
+    func Replace(p *int, v int) int {
+    	return v
+    }
+  solution: |
+    package main
+
+    func Replace(p *int, v int) int {
+    	old := *p
+    	*p = v
+    	return old
+    }
+  checks:
+    - id: first
+      kind: call
+      args: ['func() *int { x := 5; return &x }()', '10']
+      want: ['5']
+      description: '`Replace(&x, 10)`는 이전 값 `5`를 돌려줌'
+    - id: assigns-target
+      kind: source
+      description: '`*p`에 새 값을 대입함'
+      require:
+        - { assign: p }
+    - id: zero
+      kind: call
+      args: ['func() *int { x := 0; return &x }()', '7']
+      want: ['0']
+      hidden: true
+misconceptions: [go.mc.deref-without-star]
+hints:
+  - '`*p`는 `p`가 가리키는 값이에요. 먼저 `old := *p`로 이전 값을 저장해요.'
+  - '`*p = v`로 포인터가 가리키는 곳에 새 값을 넣어요.'
+  - '바꾸기 전에 저장한 `old`를 반환해요.'
+explanation: |
+  `*p`로 이전 값을 읽어 두고, `*p = v`로 새 값을 쓴 뒤 이전 값을 반환하면 돼요.
+
+  `old := *p`가 `p`가 가리키는 값을 복사해 담아요. `*p = v`는 같은 저장 공간에 `v`를 넣어요. 그래서 호출한 쪽 변수 `x`는 `v`로 바뀌고, 함수는 바뀌기 전의 값인 `old`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,15 @@
+id: go-basics.structs.methods
+title: 메서드와 수신자
+summary: 값 수신자와 포인터 수신자 메서드의 차이, 메서드 호출과 주소 가능한 값의 규칙을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.method.receivers, go.method.callability]
+objectives:
+  - 값 수신자 메서드와 포인터 수신자 메서드의 차이를 설명할 수 있다.
+  - 필드를 바꾸는 메서드에 포인터 수신자를 쓰고 원본 변경을 예측할 수 있다.
+  - 주소 가능한 값과 없는 값에서 메서드 호출 규칙을 구분할 수 있다.
+  - 수신자와 메서드 호출에서 생기는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

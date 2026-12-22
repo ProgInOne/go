@@ -1,0 +1,42 @@
+id: go-basics.structs.structs-review.mcq-make-capacity-length
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.map.literal-make, weight: 1 }
+tags: [map, make, assessment]
+estimatedSeconds: 40
+prompt: |
+  `m := make(map[string]int, 3)`을 실행한 직후 `len(m)`과 `m["a"]`의 값(존재 여부)으로 알맞은 것은?
+spec:
+  options:
+    - id: a
+      text: '`len(m)`은 `0`이고, `"a"` 키는 없어서 `m["a"]`만 읽으면 제로 값 `0`이 나와요.'
+      rationale: '`make`의 두 번째 인자는 용량 힌트일 뿐이라 길이는 `0`이고, 키는 아직 없어요.'
+    - id: b
+      text: '`len(m)`은 `3`이고, `"a"` 키가 있어서 `m["a"]`는 `0`이에요.'
+      misconception: go.mc.map-make-capacity-length
+      rationale: '`make(map[string]int, 3)`은 용량 힌트만 줄 뿐 원소 3개를 미리 채우지 않아요.'
+    - id: c
+      text: '`len(m)`은 `3`이고, 키는 아직 없어요.'
+      misconception: go.mc.map-make-capacity-length
+      rationale: '용량 힌트 `3`은 `len(m)`에 영향을 주지 않아요.'
+    - id: d
+      text: '`len(m)`은 `0`이고, `m["a"]`는 없는 키라서 panic이 나요.'
+      misconception: go.mc.map-missing-key-panics
+      rationale: '없는 키를 읽으면 panic이 아니라 `int`의 제로 값 `0`이 나와요.'
+  correct: a
+misconceptions: [go.mc.map-make-capacity-length, go.mc.map-missing-key-panics]
+hints:
+  - '`make`의 두 번째 인자가 무엇을 뜻하는지 떠올려 보세요.'
+  - '맵은 원소를 따로 넣기 전에는 비어 있어요.'
+  - '용량 힌트는 길이를 바꾸지 않고, 없는 키를 읽으면 제로 값이 나와요.'
+explanation: |
+  정답은 `len(m)`이 `0`이고 `"a"` 키가 없다는 설명이에요.
+
+  `make(map[string]int, 3)`의 `3`은 용량 힌트일 뿐이라 맵은 비어 있고 `len(m)`은 `0`이에요. 아직 `"a"` 키를 넣지 않았으므로 `m["a"]`는 panic 없이 제로 값 `0`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

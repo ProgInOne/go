@@ -1,0 +1,64 @@
+id: go-basics.structs.structs.implement-older
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, implement]
+estimatedSeconds: 130
+prompt: |
+  구조체 `p`를 복사하고 `Age`만 `years`만큼 늘린 새 `Person`을 돌려주는 `Older` 함수를 완성하세요. `p`에 들어 있는 값을 직접 바꾸지 말고 복사본을 고쳐 반환하세요.
+spec:
+  entry: Older
+  starter: |
+    package main
+
+    type Person struct {
+    	Name string
+    	Age  int
+    }
+
+    func Older(p Person, years int) Person {
+    	return p
+    }
+  solution: |
+    package main
+
+    type Person struct {
+    	Name string
+    	Age  int
+    }
+
+    func Older(p Person, years int) Person {
+    	p.Age += years
+    	return p
+    }
+  checks:
+    - id: two-years
+      kind: call
+      args: ['Person{Name: "고퍼", Age: 10}', '2']
+      want: ['Person{Name: "고퍼", Age: 12}']
+      description: '`Older({고퍼 10}, 2)`는 `{고퍼 12}`'
+    - id: zero-years
+      kind: call
+      args: ['Person{Name: "지수", Age: 7}', '0']
+      want: ['Person{Name: "지수", Age: 7}']
+      hidden: true
+    - id: from-zero
+      kind: call
+      args: ['Person{Name: "민수", Age: 0}', '5']
+      want: ['Person{Name: "민수", Age: 5}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`Older`는 `Person` 값을 복사해서 매개변수 `p`로 받아요.'
+  - '`p.Age += years`로 복사본의 나이를 늘려요.'
+  - '`Name`은 그대로 두고 `p`를 반환해요.'
+explanation: |
+  매개변수 `p`는 호출한 쪽 구조체의 복사본이에요.
+
+  `p.Age += years`로 복사본의 `Age`만 늘린 뒤 `return p`로 돌려주면 돼요. `Name`은 그대로 남고, 호출한 쪽 구조체는 바뀌지 않아요. `Person{Name: "고퍼", Age: 10}`에 `2`를 넣으면 `{고퍼 12}`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

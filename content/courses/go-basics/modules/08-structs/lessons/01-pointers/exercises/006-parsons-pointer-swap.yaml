@@ -1,0 +1,53 @@
+id: go-basics.structs.pointers.parsons-pointer-swap
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.pointer.address-deref, weight: 1 }
+tags: [pointer, swap, parsons]
+estimatedSeconds: 120
+prompt: |
+  두 정수 변수의 값을 포인터 함수 `swap`으로 바꿔 `20 10`이 출력되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  20 10
+  ```
+spec:
+  lines:
+    - { id: pkg, code: 'package main' }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: swap, code: 'func swap(a, b *int) {' }
+    - { id: tmp, code: 'tmp := *a' }
+    - { id: set-a, code: '*a = *b' }
+    - { id: set-b, code: '*b = tmp' }
+    - { id: close-swap, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: vars, code: 'x, y := 10, 20' }
+    - { id: call, code: 'swap(&x, &y)' }
+    - { id: out, code: 'fmt.Println(x, y)' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: wrong-call
+      code: 'swap(x, y)'
+      replaces: call
+    - id: wrong-tmp
+      code: 'tmp := *b'
+      replaces: tmp
+  checks:
+    - id: output
+      kind: stdout
+      text: "20 10"
+      description: '`20 10`이 출력됨'
+misconceptions: [go.mc.deref-without-star]
+hints:
+  - 'Go 프로그램은 `package`와 `import`, `func main` 뼈대를 먼저 놓아요.'
+  - '`swap`은 `*int` 포인터 두 개를 받아서 역참조로 값을 바꿔요.'
+  - '임시 값에 `*a`를 저장한 뒤 `*a`에 `*b`를, `*b`에 임시 값을 넣어요.'
+explanation: |
+  `swap(&x, &y)`로 두 변수의 주소를 넘겨요. 함수 안에서는 `tmp := *a`로 `x`의 값을 저장하고, `*a = *b`로 `x`에 `y`의 값을, `*b = tmp`로 `y`에 저장해 둔 `x`의 값을 넣어요.
+
+  그래서 `x`는 `20`, `y`는 `10`이 되어 `20 10`이 출력돼요. `swap(x, y)`는 `int`를 포인터 대신 넘겨서 컴파일 오류가 나고, `tmp := *b`를 쓰면 두 변수가 모두 `20`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

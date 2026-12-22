@@ -1,0 +1,64 @@
+id: go-basics.maps-strings.strings.implement-reverse-runes
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.string.range-rune, weight: 1 }
+tags: [string, rune, reverse, implement]
+estimatedSeconds: 150
+prompt: |
+  문자열 `s`의 글자 순서를 뒤집은 새 문자열을 돌려주는 `ReverseRunes` 함수를 완성하세요.
+
+  `"고퍼"`는 `"퍼고"`가 되어야 하고, 한글이 중간에서 깨지면 안 돼요. `for` 반복문을 써서 뒤집으세요.
+spec:
+  entry: ReverseRunes
+  starter: |
+    package main
+
+    func ReverseRunes(s string) string {
+    	return s
+    }
+  solution: |
+    package main
+
+    func ReverseRunes(s string) string {
+    	rs := []rune(s)
+    	for i, j := 0, len(rs)-1; i < j; i, j = i+1, j-1 {
+    		rs[i], rs[j] = rs[j], rs[i]
+    	}
+    	return string(rs)
+    }
+  checks:
+    - id: korean
+      kind: call
+      args: ['"고퍼"']
+      want: ['"퍼고"']
+      description: '`"고퍼"`를 뒤집으면 `"퍼고"`'
+    - id: ascii
+      kind: call
+      args: ['"Go"']
+      want: ['"oG"']
+      description: '`"Go"`를 뒤집으면 `"oG"`'
+    - id: uses-loop
+      kind: source
+      description: '`for` 반복문을 씀'
+      require:
+        - { for: true }
+    - id: hidden-empty
+      kind: call
+      args: ['""']
+      want: ['""']
+      hidden: true
+misconceptions: [go.mc.string-len-chars, go.mc.string-rune-slice-shares]
+hints:
+  - '문자열을 바이트로 바로 뒤집으면 한글이 깨져요.'
+  - '`rs := []rune(s)`로 문자 슬라이스를 만들어요.'
+  - '양끝에서 안쪽으로 `rs[i]`와 `rs[j]`를 바꾼 뒤 `string(rs)`로 돌려놔요.'
+explanation: |
+  `[]rune(s)`로 문자 슬라이스를 만든 뒤 양끝을 바꾸고 `string(rs)`로 반환하면 돼요.
+
+  `rs := []rune(s)`는 문자열을 글자 단위 슬라이스로 복사해요. `for i, j := 0, len(rs)-1; i < j; i, j = i+1, j-1`에서 양끝 문자를 맞바꾸면 한글도 글자 단위로 뒤집혀요. 마지막에 `string(rs)`로 다시 문자열로 만듭니다.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,15 @@
+id: go-basics.maps-strings.maps
+title: 맵
+summary: 맵 리터럴과 make로 맵을 만들고, 키로 값을 읽고 쓰며, comma-ok와 delete·len으로 맵 원소를 다루는 법을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.map.literal-make, go.map.lookup, go.map.delete-len]
+objectives:
+  - 맵 리터럴과 make로 맵을 만들고, make의 용량 인자가 원소 수가 아님을 설명할 수 있다.
+  - 키로 값을 읽고 쓰며, 없는 키를 읽으면 제로 값이 나온다는 것을 설명할 수 있다.
+  - v, ok := m[k]로 키가 있는지 확인하고, delete와 len으로 맵 원소를 다룰 수 있다.
+  - 맵 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

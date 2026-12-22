@@ -1,0 +1,43 @@
+id: go-basics.structs.embedding.fill-constructor
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, fill-blank]
+estimatedSeconds: 70
+prompt: 빈칸에 `name`을 `Name`에 채우고 `Age`는 제로 값 `0`으로 둔 `*User`를 돌려주는 리터럴을 채워 `고퍼 0`이 출력되도록 하세요.
+spec:
+  mode: text
+  template: |
+    type User struct {
+    	Name string
+    	Age  int
+    }
+
+    func NewUser(name string) *User {
+    	return {{blank:lit}}
+    }
+
+    func main() {
+    	u := NewUser("고퍼")
+    	fmt.Println(u.Name, u.Age)
+    }
+  blanks:
+    - id: lit
+      accept: ['&User{Name: name}', '&User{Name: name, Age: 0}', '&User{name, 0}']
+      width: 24
+      misconceptionMap: { 'new(User)': go.mc.new-sets-fields }
+misconceptions: [go.mc.new-sets-fields]
+hints:
+  - '`NewUser`의 반환 타입은 `*User`예요. 그래서 `User` 값이 아니라 포인터를 반환해야 해요.'
+  - '리터럴 앞에 `&`를 붙여 주소를 만들고, `Name` 필드에 `name`을 넣어요.'
+  - '`&User{Name: name}`은 적지 않은 `Age`를 제로 값 `0`으로 채워요.'
+explanation: |
+  빈칸에는 `&User{Name: name}`(또는 `&User{Name: name, Age: 0}`, `&User{name, 0}`)이 들어가요.
+
+  `NewUser`는 `*User`를 반환하므로 `&User{...}`로 리터럴의 주소를 돌려줘요. `Name`에 `name`을 넣고 `Age`를 적지 않으면 `int`의 제로 값 `0`으로 채워져서 `고퍼 0`이 출력돼요. `new(User)`는 필드를 제로 값으로만 채우므로 `Name`이 비어 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

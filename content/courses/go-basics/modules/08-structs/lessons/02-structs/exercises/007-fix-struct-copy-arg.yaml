@@ -1,0 +1,71 @@
+id: go-basics.structs.structs.fix-struct-copy-arg
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, function, fix-bug]
+estimatedSeconds: 130
+prompt: 아래 프로그램은 `birthday(p)`로 나이를 하나 늘린 값을 받아 `21`을 출력하려고 해요. 그런데 `20`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`21`이 출력되어야 하는데 `20`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Person struct {
+    	Name string
+    	Age  int
+    }
+
+    func birthday(p Person) Person {
+    	p.Age++
+    	return p
+    }
+
+    func main() {
+    	p := Person{Name: "고퍼", Age: 20}
+    	birthday(p)
+    	fmt.Println(p.Age)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Person struct {
+    	Name string
+    	Age  int
+    }
+
+    func birthday(p Person) Person {
+    	p.Age++
+    	return p
+    }
+
+    func main() {
+    	p := Person{Name: "고퍼", Age: 20}
+    	p = birthday(p)
+    	fmt.Println(p.Age)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "21"
+      description: '`21`이 출력됨'
+  maxEditDistance: 8
+  bugMisconception: go.mc.struct-arg-modifies-caller
+misconceptions: [go.mc.struct-arg-modifies-caller]
+hints:
+  - '`birthday(p)`는 `p`의 복사본을 받아 나이를 늘린 새 구조체를 반환해요.'
+  - '함수 안에서 바꾼 값은 복사본에만 있어서 호출한 쪽 `p`는 그대로예요.'
+  - '반환값을 받지 않고 버렸어요. `p = birthday(p)`로 반환값을 `p`에 다시 넣어요.'
+explanation: |
+  `birthday(p)`의 반환값을 받아야 해요.
+
+  `birthday`는 `p`의 복사본을 받아 `Age`를 1 늘리고 그 복사본을 반환해요. 호출한 쪽 `p`는 바뀌지 않아요. 지금 코드는 반환값을 버리고 `p.Age`를 출력해서 `20`이 나와요. `p = birthday(p)`로 반환값을 받으면 `p.Age`가 `21`이 되어 `21`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

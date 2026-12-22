@@ -1,0 +1,71 @@
+id: go-basics.maps-strings.map-order.implement-sorted-keys
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.map.sort-keys, weight: 1 }
+tags: [map, sort, keys, implement]
+estimatedSeconds: 150
+prompt: |
+  맵 `m`의 키를 모아 사전순으로 정렬한 `[]string`을 돌려주는 `SortedKeys` 함수를 완성하세요.
+
+  키가 없는 맵이라면 빈 슬라이스 `[]string{}`를 돌려주세요.
+
+  `make`로 키 슬라이스를 만들고, `range`로 키를 모은 뒤 `sort.Strings`로 정렬하세요.
+spec:
+  entry: SortedKeys
+  starter: |
+    package main
+
+    func SortedKeys(m map[string]int) []string {
+    	return nil
+    }
+  solution: |
+    package main
+
+    import "sort"
+
+    func SortedKeys(m map[string]int) []string {
+    	keys := make([]string, 0, len(m))
+    	for k := range m {
+    		keys = append(keys, k)
+    	}
+    	sort.Strings(keys)
+    	return keys
+    }
+  checks:
+    - id: three
+      kind: call
+      args: ['map[string]int{"b": 2, "a": 1, "c": 3}']
+      want: ['[]string{"a", "b", "c"}']
+      description: '키가 `a`, `b`, `c` 순서로 정렬됨'
+    - id: empty
+      kind: call
+      args: ['map[string]int{}']
+      want: ['[]string{}']
+      description: '빈 맵은 빈 슬라이스'
+    - id: uses-make-sort
+      kind: source
+      description: '`make`로 슬라이스를 만들고 `range`로 키를 모은 뒤 `sort.Strings`로 정렬함'
+      require:
+        - { call: make }
+        - { call: sort.Strings }
+        - { range: true }
+    - id: single
+      kind: call
+      args: ['map[string]int{"go": 1}']
+      want: ['[]string{"go"}']
+      hidden: true
+misconceptions: [go.mc.map-keys-make-len-append]
+hints:
+  - '`keys := make([]string, 0, len(m))`로 키를 담을 슬라이스를 만들어요.'
+  - '`for k := range m`로 키를 하나씩 `append`해요.'
+  - '`sort.Strings(keys)`로 정렬한 뒤 `return keys`를 해요.'
+explanation: |
+  키를 모아 `make([]string, 0, len(m))` 슬라이스에 `append`하고 `sort.Strings`로 정렬하면 돼요.
+
+  `make([]string, 0, len(m))`은 길이 0, 용량 `len(m)`이라 `append`한 키만 담겨요. `for k := range m`으로 키를 모두 모은 뒤 `sort.Strings(keys)`로 사전순 정렬해 반환해요. 빈 맵이면 빈 슬라이스가 그대로 반환돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

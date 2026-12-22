@@ -1,0 +1,43 @@
+id: go-basics.maps-strings.maps.predict-stock
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.map.literal-make, weight: 1 }
+tags: [map, literal, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	stock := map[string]int{"사과": 3, "배": 5}
+    	stock["사과"]++
+    	stock["포도"] = 2
+    	fmt.Println(len(stock))
+    	fmt.Println(stock["사과"], stock["배"], stock["포도"])
+    	fmt.Println(stock["바나나"])
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`stock`은 처음에 키가 두 개예요. `stock["포도"] = 2`로 키가 하나 늘어나요.'
+  - '`stock["사과"]++`는 `"사과"`의 값을 `4`로 만들어요.'
+  - '없는 키 `"바나나"`는 `int`의 제로 값 `0`으로 읽혀요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  3
+  4 5 2
+  0
+  ```
+
+  `stock`은 `"사과"`와 `"배"` 두 키로 시작해요. `stock["사과"]++`로 `"사과"`가 `4`가 되고, `stock["포도"] = 2`로 키가 하나 늘어 `len(stock)`은 `3`이에요. `stock["바나나"]`는 없는 키라서 `0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,93 @@
+id: go-basics.structs.methods.fix-accounts-methods
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.method.receivers, weight: 1 }
+tags: [method, receiver, slice, apply, fix-bug]
+estimatedSeconds: 240
+prompt: |
+  아래 프로그램은 각 계좌에 `20`을 넣고 `10`을 빼서 `110 60`을 출력하려고 해요. 그런데 `100 50`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`110 60`이 출력되어야 하는데 `100 50`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Account struct {
+    	Owner   string
+    	Balance int
+    }
+
+    func (a *Account) Deposit(n int) {
+    	a.Balance += n
+    }
+
+    func (a Account) Withdraw(n int) {
+    	a.Balance -= n
+    }
+
+    func main() {
+    	accounts := []Account{
+    		{Owner: "고퍼", Balance: 100},
+    		{Owner: "지수", Balance: 50},
+    	}
+    	for _, a := range accounts {
+    		a.Deposit(20)
+    		a.Withdraw(10)
+    	}
+    	fmt.Println(accounts[0].Balance, accounts[1].Balance)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Account struct {
+    	Owner   string
+    	Balance int
+    }
+
+    func (a *Account) Deposit(n int) {
+    	a.Balance += n
+    }
+
+    func (a *Account) Withdraw(n int) {
+    	a.Balance -= n
+    }
+
+    func main() {
+    	accounts := []Account{
+    		{Owner: "고퍼", Balance: 100},
+    		{Owner: "지수", Balance: 50},
+    	}
+    	for i := range accounts {
+    		accounts[i].Deposit(20)
+    		accounts[i].Withdraw(10)
+    	}
+    	fmt.Println(accounts[0].Balance, accounts[1].Balance)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "110 60"
+      description: '`110 60`이 출력됨'
+  maxEditDistance: 24
+  bugMisconception: go.mc.value-receiver-mutates
+misconceptions: [go.mc.value-receiver-mutates]
+hints:
+  - '`Withdraw`가 값 수신자라서 복사본의 `Balance`만 바꾸고 있어요.'
+  - '`for _, a := range accounts`에서 `a`는 각 계좌의 복사본이에요. `Deposit`도 그 복사본을 바꿔요.'
+  - '`Withdraw`를 포인터 수신자로 바꾸고, 반복을 `for i := range accounts`로 바꿔 `accounts[i].Deposit(20)`, `accounts[i].Withdraw(10)`을 불러요.'
+explanation: |
+  두 곳을 고쳐야 해요.
+
+  첫째, `Withdraw`가 값 수신자라서 `a.Balance`를 바꿔도 원래 계좌가 바뀌지 않아요. 수신자를 `*Account`로 바꿔요.
+  둘째, `for _, a := range accounts`에서 `a`는 슬라이스 원소 구조체의 복사본이에요. `a`에 포인터 수신자 메서드를 불러도 복사본만 바뀌어요. `for i := range accounts`로 인덱스를 꺼내 `accounts[i]`에 메서드를 부르면 슬라이스 안의 원래 계좌가 바뀌어요.
+
+  고치면 첫 계좌는 `100 + 20 - 10 = 110`, 둘째 계좌는 `50 + 20 - 10 = 60`이 되어 `110 60`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

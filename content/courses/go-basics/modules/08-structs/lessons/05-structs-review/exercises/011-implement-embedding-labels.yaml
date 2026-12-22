@@ -1,0 +1,93 @@
+id: go-basics.structs.structs-review.implement-embedding-labels
+type: implement_function
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding, apply, implement, assessment]
+estimatedSeconds: 230
+prompt: |
+  `User` 슬라이스를 받아 각 사용자의 `Role`과 승격된 `Greet()` 결과를 `"역할:인사말"` 모양으로 이어 붙인 새 `[]string`을 돌려주는 `Labels` 함수를 완성하세요.
+
+  `make`로 새 슬라이스를 만들고 `range`로 순회하며 `u.Greet()`를 호출하세요.
+spec:
+  entry: Labels
+  starter: |
+    package main
+
+    type Person struct {
+    	Name string
+    }
+
+    func (p Person) Greet() string {
+    	return "안녕 " + p.Name
+    }
+
+    type User struct {
+    	Person
+    	Role string
+    }
+
+    func Labels(users []User) []string {
+    	return nil
+    }
+  solution: |
+    package main
+
+    type Person struct {
+    	Name string
+    }
+
+    func (p Person) Greet() string {
+    	return "안녕 " + p.Name
+    }
+
+    type User struct {
+    	Person
+    	Role string
+    }
+
+    func Labels(users []User) []string {
+    	labels := make([]string, 0, len(users))
+    	for _, u := range users {
+    		labels = append(labels, u.Role+":"+u.Greet())
+    	}
+    	return labels
+    }
+  checks:
+    - id: two-users
+      kind: call
+      args: ['[]User{{Person: Person{Name: "고퍼"}, Role: "admin"}, {Person: Person{Name: "지수"}, Role: "guest"}}']
+      want: ['[]string{"admin:안녕 고퍼", "guest:안녕 지수"}']
+      description: '두 사용자의 역할과 승격된 `Greet()` 결과를 이어 붙임'
+    - id: builds-slice
+      kind: source
+      description: '`make`와 `range`로 새 슬라이스를 만들고 `u.Greet()`를 호출함'
+      require:
+        - { call: make }
+        - { range: true }
+        - { call: u.Greet }
+    - id: empty
+      kind: call
+      args: ['[]User{}']
+      want: ['[]string{}']
+      hidden: true
+    - id: single
+      kind: call
+      args: ['[]User{{Person: Person{Name: "민수"}, Role: "dev"}}']
+      want: ['[]string{"dev:안녕 민수"}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`labels := make([]string, 0, len(users))`로 결과를 담을 새 슬라이스를 만들어요.'
+  - '`User`는 `Person`을 임베딩했으므로 `u.Greet()`를 바로 부를 수 있어요.'
+  - '`labels = append(labels, u.Role+":"+u.Greet())`로 이어 붙이고 `return labels`를 해요.'
+explanation: |
+  `User`에 임베딩된 `Person`의 메서드와 필드를 승격된 이름으로 쓰면 돼요.
+
+  `labels := make([]string, 0, len(users))`로 빈 슬라이스를 만들어요. `for _, u := range users`에서 `u.Role`은 `User`의 필드이고 `u.Greet()`는 임베딩한 `Person`의 메서드로 승격되어 호출돼요. `u.Role+":"+u.Greet()`를 `append`로 넣으면 `[]string{"admin:안녕 고퍼", "guest:안녕 지수"}`가 만들어져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

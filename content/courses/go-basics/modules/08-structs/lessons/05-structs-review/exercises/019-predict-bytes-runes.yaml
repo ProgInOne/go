@@ -1,0 +1,40 @@
+id: go-basics.structs.structs-review.predict-bytes-runes
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.string.bytes-runes, weight: 1 }
+tags: [string, bytes, predict-output, assessment]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	s := "Go한글"
+    	fmt.Println(len(s))
+    	fmt.Println(s[0], s[2])
+    }
+  answerKind: output
+misconceptions: [go.mc.string-len-chars, go.mc.string-index-returns-rune]
+hints:
+  - '`"Go"`는 ASCII라서 2바이트, 한글 한 글자는 UTF-8로 3바이트예요.'
+  - '`len(s)`는 문자 수가 아니라 바이트 수를 돌려줘요.'
+  - '`s[i]`는 `byte`를 돌려줘요. `s[0]`은 `G`의 바이트 값이고 `s[2]`는 `한`의 첫 바이트 값이에요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  8
+  71 237
+  ```
+
+  `"Go"`는 2바이트, `"한글"`은 한 글자에 3바이트라서 전체 8바이트이고 `len(s)`는 `8`이에요. `s[0]`은 `G`의 아스키 코드 `71`이고, `s[2]`는 `한`을 이루는 3바이트 중 첫 바이트 값 `237`이에요. 문자 단위로 다루려면 `range`나 `[]rune(s)`를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

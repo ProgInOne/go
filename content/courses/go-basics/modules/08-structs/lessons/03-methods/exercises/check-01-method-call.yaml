@@ -1,0 +1,38 @@
+id: go-basics.structs.methods.check-method-call
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, call, pointer]
+estimatedSeconds: 40
+prompt: '`type Box struct { N int }`와 `func (b *Box) Inc() { b.N++ }`가 있을 때, 맞는 설명은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`b := Box{}` 뒤 `b.Inc()`는 `(&b).Inc()`로 자동 변환되어 컴파일된다.'
+    - id: b
+      text: '`b.Inc()`는 `b`가 변수여도 항상 `(&b).Inc()`라고 직접 써야 컴파일된다.'
+      misconception: go.mc.pointer-method-needs-amp
+      rationale: '주소가 있는 변수 `b`에서는 `b.Inc()`가 `(&b).Inc()`로 자동 변환돼요.'
+    - id: c
+      text: '`Box{}.Inc()`도 컴파일된다.'
+      rationale: '구조체 리터럴 `Box{}`는 주소가 없는 값이라서 포인터 수신자 메서드를 바로 부를 수 없어요.'
+    - id: d
+      text: '포인터 수신자 메서드에서는 `b.N`을 바꿀 수 없다.'
+      rationale: '포인터 수신자는 원본 주소를 받으므로 `b.N`을 바꿀 수 있어요.'
+  correct: a
+misconceptions: [go.mc.pointer-method-needs-amp]
+hints:
+  - '`b`는 변수인지, 리터럴인지 확인해 보세요.'
+  - '주소가 있는 변수에서는 포인터 수신자 메서드를 `&` 없이 부를 수 있어요.'
+  - '`b := Box{}`의 `b`는 주소가 있는 변수라서 `b.Inc()`가 컴파일돼요.'
+explanation: |
+  정답은 "`b := Box{}` 뒤 `b.Inc()`는 `(&b).Inc()`로 자동 변환되어 컴파일된다"예요.
+
+  Go는 주소가 있는 변수 `b`에 포인터 수신자 메서드를 부르면 `b.Inc()`를 `(&b).Inc()`로 자동으로 바꿔요. 반면 `Box{}.Inc()`는 주소가 없는 값이라서 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

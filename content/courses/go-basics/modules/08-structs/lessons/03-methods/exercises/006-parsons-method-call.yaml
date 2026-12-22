@@ -1,0 +1,55 @@
+id: go-basics.structs.methods.parsons-method-call
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, receiver, parsons]
+estimatedSeconds: 130
+prompt: |
+  포인터 수신자 `Add`로 점수를 더하고 값 수신자 `Value`로 읽어 `4`를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  4
+  ```
+spec:
+  lines:
+    - { id: pkg, code: 'package main' }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: sig, code: 'type Score struct {' }
+    - { id: field, code: 'Points int' }
+    - { id: close-sig, code: '}' }
+    - { id: add-sig, code: 'func (s *Score) Add(n int) {' }
+    - { id: add-body, code: 's.Points += n' }
+    - { id: close-add, code: '}' }
+    - { id: val-sig, code: 'func (s Score) Value() int {' }
+    - { id: val-body, code: 'return s.Points' }
+    - { id: close-val, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: init, code: 's := Score{}' }
+    - { id: call, code: 's.Add(4)' }
+    - { id: out, code: 'fmt.Println(s.Value())' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: value-add
+      code: 'func (s Score) Add(n int) {'
+      replaces: add-sig
+      misconception: go.mc.value-receiver-mutates
+  checks:
+    - id: output
+      kind: stdout
+      text: "4"
+      description: '`4`가 출력됨'
+misconceptions: [go.mc.value-receiver-mutates]
+hints:
+  - '구조체 타입, 포인터 수신자 메서드, 값 수신자 메서드, `main` 순서로 놓아요.'
+  - '`s := Score{}`로 만든 변수에 `s.Add(4)`를 불러요. `s`는 변수라서 `&` 없이 부를 수 있어요.'
+  - '`Add`의 수신자가 `*Score`여야 `s.Points`가 바뀌고 `Value()`가 `4`를 돌려줘요.'
+explanation: |
+  `package main` → `import "fmt"` → `type Score struct { ... }` → `func (s *Score) Add(n int) { ... }` → `func (s Score) Value() int { ... }` → `func main() { ... }` 순서예요.
+
+  `s.Add(4)`는 변수 `s`에 포인터 수신자 메서드를 부르는 것이라서 `(&s).Add(4)`로 자동 변환돼 `s.Points`가 `4`가 돼요. `s.Value()`는 값 수신자로 복사본을 받아 `4`를 돌려줘요. 방해 조각 `func (s Score) Add(n int) {`를 쓰면 `s.Points`가 바뀌지 않아 `0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

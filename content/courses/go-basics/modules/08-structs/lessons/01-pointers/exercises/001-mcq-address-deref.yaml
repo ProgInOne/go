@@ -1,0 +1,38 @@
+id: go-basics.structs.pointers.mcq-address-deref
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.pointer.address-deref, weight: 1 }
+tags: [pointer, address, deref]
+estimatedSeconds: 40
+prompt: '`x := 10`과 `p := &x`를 실행한 뒤 `*p = 20`을 하면 `x`, `*p`, `p`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`x`는 `20`, `*p`는 `20`이고 `p`는 `x`의 주소예요.'
+    - id: b
+      text: '`x`는 `10` 그대로, `*p`는 `20`이고 `p`는 주소예요.'
+      misconception: go.mc.amp-copies-value
+      rationale: '`&x`는 `x` 값의 복사본이 아니라 `x`가 있는 곳의 주소예요. `*p = 20`은 `x`도 `20`으로 바꿔요.'
+    - id: c
+      text: '`x`는 `20`, `*p`는 `20`이고 `p`는 `10`이에요.'
+      misconception: go.mc.deref-without-star
+      rationale: '`p`는 주소를 담은 포인터 값이라서 `10`이 아니에요. `*p`가 `10`에서 `20`으로 바뀌어요.'
+    - id: d
+      text: '`p := &x`는 컴파일 오류가 나요. 포인터를 만들려면 `new(x)`를 써야 해요.'
+      rationale: '`&x`로 변수 `x`의 주소를 만들 수 있어요. `new(x)`는 `x`의 값이 아니라 타입 이름을 받아요.'
+  correct: a
+misconceptions: [go.mc.deref-without-star, go.mc.amp-copies-value]
+hints:
+  - '`&x`는 값 `10`이 아니라 변수 `x`가 있는 곳의 주소를 만들어요.'
+  - '`p`는 주소를 담고, `*p`는 `p`가 가리키는 값이에요.'
+  - '`*p = 20`은 `p`가 가리키는 `x`의 값을 바꿔요.'
+explanation: |
+  정답은 "`x`는 `20`, `*p`는 `20`이고 `p`는 `x`의 주소예요"예요.
+
+  `p := &x`는 변수 `x`의 주소를 담은 `*int` 포인터를 만들어요. `*p = 20`은 `p`가 가리키는 `x`의 저장 공간에 `20`을 넣어요. 그래서 `x`와 `*p`가 모두 `20`이 되고, `p`는 여전히 `x`의 주소예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

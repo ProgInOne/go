@@ -1,0 +1,36 @@
+id: go-basics.maps-strings.maps.fill-lookup-ok
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.map.lookup, weight: 1 }
+tags: [map, lookup, comma-ok]
+estimatedSeconds: 70
+prompt: |
+  `m`에서 `"사과"`의 값과 키 존재 여부를 먼저 출력하고, 이어서 없는 키 `"배"`를 출력해 첫 줄은 `0 true`, 둘째 줄은 `0 false`가 되도록 빈칸을 채우세요.
+spec:
+  mode: text
+  template: |
+    m := map[string]int{"사과": 0}
+    {{blank:lookup}}
+    fmt.Println(v, ok)
+    v, ok = m["배"]
+    fmt.Println(v, ok)
+  blanks:
+    - id: lookup
+      accept: ['v, ok := m["사과"]']
+      width: 22
+      misconceptionMap: { 'v := m["사과"]': go.mc.map-zero-value-present }
+misconceptions: [go.mc.map-zero-value-present]
+hints:
+  - '값과 키의 존재 여부를 함께 받으려면 맵 읽기를 두 변수로 받아요.'
+  - '맵 읽기를 두 변수로 받으면 두 번째 변수가 키의 존재 여부를 알려 줘요.'
+  - '값이 `0`이어도 키가 있으면 `ok`가 `true`예요. `v, ok := m["사과"]`를 넣어요.'
+explanation: |
+  빈칸에는 `v, ok := m["사과"]`가 들어가요.
+
+  `v, ok := m["사과"]`는 키가 있으므로 `v`에 값 `0`, `ok`에 `true`를 넣어요. 값만 받는 `v := m["사과"]`로는 키가 있는지 알 수 없고, 다음 줄의 `ok`도 없어서 컴파일되지 않아요. 이어서 없는 키 `"배"`를 읽으면 `0 false`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

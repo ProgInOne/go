@@ -1,0 +1,48 @@
+id: go-basics.structs.structs.predict-struct-literal
+type: predict_output
+difficulty: 1
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, literal, predict-output]
+estimatedSeconds: 55
+prompt: 구조체 리터럴과 필드 수정 결과를 예측해, 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func main() {
+    	p := Point{X: 3}
+    	fmt.Println(p.X, p.Y)
+    	q := Point{1, 2}
+    	q.Y = 7
+    	fmt.Println(q)
+    	fmt.Println(p.X + q.Y)
+    }
+  answerKind: output
+misconceptions: [go.mc.struct-missing-field-nonzero]
+hints:
+  - '`Point{X: 3}`은 적지 않은 `Y`를 제로 값으로 채워요.'
+  - '`q := Point{1, 2}`는 필드 순서대로 `X`에 `1`, `Y`에 `2`를 넣어요.'
+  - '`q.Y = 7` 뒤 `q`는 `{1 7}`이고 `p.X + q.Y`는 `3 + 7`이에요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  3 0
+  {1 7}
+  10
+  ```
+
+  `Point{X: 3}`은 `Y`를 적지 않았으므로 `Y`가 `0`이 되어 `3 0`을 출력해요. `Point{1, 2}`의 `Y`를 `7`로 바꾸면 `q`는 `{1 7}`이에요. `p.X`는 `3`, `q.Y`는 `7`이라서 합은 `10`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

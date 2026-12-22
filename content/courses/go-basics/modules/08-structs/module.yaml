@@ -1,0 +1,5 @@
+id: go-basics.structs
+title: 포인터와 구조체
+summary: 주소 연산자와 역참조, nil 포인터와 new, 구조체 정의·리터럴·값 복사, 값·포인터 수신자 메서드와 호출 규칙, 구조체 임베딩과 생성자 함수를 배웁니다.
+lessons: [pointers, structs, methods, embedding, structs-review]
+assessment: structs-review

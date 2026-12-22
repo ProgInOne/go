@@ -1,0 +1,42 @@
+id: go-basics.maps-strings.strings.predict-bytes-runes
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.string.bytes-runes, weight: 1 }
+tags: [string, rune, byte, predict-output]
+estimatedSeconds: 70
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"unicode/utf8"
+    )
+
+    func main() {
+    	s := "고퍼"
+    	fmt.Println(len(s), utf8.RuneCountInString(s))
+    	fmt.Println(s[0], string([]rune(s)[1]))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`"고퍼"`는 한글 두 글자라서 UTF-8 바이트 수는 `6`, 문자 수는 `2`예요.'
+  - '`s[0]`은 `"고"`의 첫 바이트 값이에요.'
+  - '`[]rune(s)[1]`은 두 번째 글자 `"퍼"`이고 `string(...)`으로 문자열이 돼요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  6 2
+  234 퍼
+  ```
+
+  `"고퍼"`는 한글 두 글자라서 UTF-8에서 6바이트이고, `utf8.RuneCountInString(s)`는 `2`예요. `s[0]`은 `"고"`의 첫 바이트 값 `0xEA`인 `234`이고, `[]rune(s)[1]`은 두 번째 글자 `"퍼"`라서 `string(...)`으로 바꾸면 `퍼`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

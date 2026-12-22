@@ -1,0 +1,71 @@
+id: go-basics.maps-strings.map-order.fix-range-key
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.map.iteration-order, weight: 1 }
+tags: [map, range, sort, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 맵 `roles`의 키를 정렬해 `[a b]`를 출력하려고 해요. 그런데 `[alpha beta]`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`[a b]`가 출력되어야 하는데 `[alpha beta]`가 출력돼요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"sort"
+    )
+
+    func main() {
+    	roles := map[string]string{"b": "beta", "a": "alpha"}
+    	keys := make([]string, 0, len(roles))
+    	for _, key := range roles {
+    		keys = append(keys, key)
+    	}
+    	sort.Strings(keys)
+    	fmt.Println(keys)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"sort"
+    )
+
+    func main() {
+    	roles := map[string]string{"b": "beta", "a": "alpha"}
+    	keys := make([]string, 0, len(roles))
+    	for key := range roles {
+    		keys = append(keys, key)
+    	}
+    	sort.Strings(keys)
+    	fmt.Println(keys)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "[a b]"
+      description: '`[a b]`가 출력됨'
+    - id: uses-range
+      kind: source
+      description: '맵을 `range`로 순회하고 `sort.Strings`로 키를 정렬함'
+      require:
+        - { range: true }
+        - { call: sort.Strings }
+  maxEditDistance: 4
+  bugMisconception: go.mc.map-range-first-is-index
+misconceptions: [go.mc.map-range-first-is-index]
+hints:
+  - '`for _, key := range roles`에서 `key`에는 무엇이 들어올까요?'
+  - '맵을 `range`로 순회하면 두 번째 변수는 값이에요.'
+  - '키를 얻으려면 `for key := range roles`처럼 첫 번째 변수만 받아요.'
+explanation: |
+  `for _, key := range roles`를 `for key := range roles`로 바꾸면 돼요.
+
+  맵을 `range`로 순회할 때 첫 번째 변수는 키, 두 번째 변수는 값이에요. `for _, key := range roles`는 키를 버리고 값 `"beta"`, `"alpha"`를 `keys`에 넣어서 `[alpha beta]`가 출력돼요. `for key := range roles`로 바꾸면 키 `"a"`, `"b"`를 모아 정렬해 `[a b]`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

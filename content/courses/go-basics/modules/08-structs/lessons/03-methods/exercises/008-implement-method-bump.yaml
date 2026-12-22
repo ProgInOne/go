@@ -1,0 +1,81 @@
+id: go-basics.structs.methods.implement-method-bump
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, call, implement]
+estimatedSeconds: 130
+prompt: |
+  값 `n`으로 `c := Counter{N: n}`을 만들고 `c.Inc()`를 두 번 불러 늘어난 값을 `c.Value()`로 돌려주는 `Bump` 함수를 완성하세요. `Counter`와 메서드는 주어져 있어요.
+spec:
+  entry: Bump
+  starter: |
+    package main
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Inc() {
+    	c.N++
+    }
+
+    func (c Counter) Value() int {
+    	return c.N
+    }
+
+    func Bump(n int) int {
+    	return n
+    }
+  solution: |
+    package main
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Inc() {
+    	c.N++
+    }
+
+    func (c Counter) Value() int {
+    	return c.N
+    }
+
+    func Bump(n int) int {
+    	c := Counter{N: n}
+    	c.Inc()
+    	c.Inc()
+    	return c.Value()
+    }
+  checks:
+    - id: three
+      kind: call
+      args: ['3']
+      want: ['5']
+      description: '`Bump(3)`은 `5`'
+    - id: calls-methods
+      kind: source
+      description: '`c.Inc()`와 `c.Value()`를 호출함'
+      require:
+        - { call: c.Inc }
+        - { call: c.Value }
+    - id: zero
+      kind: call
+      args: ['0']
+      want: ['2']
+      hidden: true
+misconceptions: []
+hints:
+  - '`c := Counter{N: n}`으로 `Counter` 변수를 만들어요.'
+  - '`c`는 변수라서 포인터 수신자 `Inc`를 `c.Inc()`로 바로 부를 수 있어요.'
+  - '`c.Inc()`를 두 번 부른 뒤 `c.Value()`를 반환해요.'
+explanation: |
+  `Counter` 변수를 만들고 포인터 수신자 `Inc`를 두 번 부른 뒤 `Value`로 값을 읽으면 돼요.
+
+  `c := Counter{N: n}`은 변수라서 `c.Inc()`가 `(&c).Inc()`로 자동 변환되어 원래 `c.N`을 1씩 늘려요. 두 번 부르면 `n + 2`가 되고, 값 수신자 `Value()`가 그 값을 읽어 돌려줘요. `Bump(3)`은 `5`, `Bump(0)`은 `2`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

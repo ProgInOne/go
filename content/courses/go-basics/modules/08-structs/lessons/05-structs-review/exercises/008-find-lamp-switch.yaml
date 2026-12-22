@@ -1,0 +1,68 @@
+id: go-basics.structs.structs-review.find-lamp-switch
+type: find_bug_line
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.method.receivers, weight: 1 }
+tags: [method, receiver, find-bug, assessment]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `lamp.Switch()`를 부른 뒤 `true`를 출력하려고 해요. 그런데 `false`가 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`lamp.Switch()`를 부른 뒤 `true`가 출력되어야 하는데 `false`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    type Lamp struct {
+    	On bool
+    }
+
+    func (l Lamp) Switch() {
+    	l.On = !l.On
+    }
+
+    func main() {
+    	lamp := Lamp{}
+    	lamp.Switch()
+    	fmt.Println(lamp.On)
+    }
+  bugLines: [9]
+  symptomCheck: { stdout: ['false'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    type Lamp struct {
+    	On bool
+    }
+
+    func (l *Lamp) Switch() {
+    	l.On = !l.On
+    }
+
+    func main() {
+    	lamp := Lamp{}
+    	lamp.Switch()
+    	fmt.Println(lamp.On)
+    }
+  causeOptions:
+    - { id: value, text: '`Switch`가 값 수신자로 복사본을 받아서요.', correct: true }
+    - { id: amp, text: '`lamp.Switch()`가 주소를 넘기지 않아서요.', misconception: go.mc.pointer-method-needs-amp }
+    - { id: toggle, text: '`!l.On`이 `bool` 값을 뒤집지 않아서요.' }
+misconceptions: [go.mc.value-receiver-mutates, go.mc.pointer-method-needs-amp]
+hints:
+  - '`lamp.Switch()`는 변수 `lamp`에 메서드를 부르므로 주소는 자동으로 전달돼요.'
+  - '`Switch` 안에서 바꾼 `l.On`이 호출한 쪽 `lamp`에 보이는지 확인해 보세요.'
+  - '값 수신자는 복사본을 받아서 필드를 바꿔도 원래 구조체가 바뀌지 않아요.'
+explanation: |
+  원인은 9번째 줄 `func (l Lamp) Switch() {`예요.
+
+  `Switch`가 값 수신자라서 `lamp`의 복사본을 받아요. `l.On = !l.On`은 복사본의 `On`만 `true`로 바꾸고 원래 `lamp.On`은 `false` 그대로라서 `false`가 출력돼요. `func (l *Lamp) Switch() {`처럼 포인터 수신자로 바꾸면 `lamp.Switch()`가 자동으로 `(&lamp).Switch()`로 변환되어 원래 `lamp.On`이 `true`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

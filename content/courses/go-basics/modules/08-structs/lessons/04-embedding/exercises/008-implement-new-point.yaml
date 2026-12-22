@@ -1,0 +1,63 @@
+id: go-basics.structs.embedding.implement-new-point
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, implement]
+estimatedSeconds: 120
+prompt: |
+  `Point`의 `X`, `Y`를 인수로 받아 그 값으로 채운 새 `*Point`를 돌려주는 `NewPoint` 함수를 완성하세요.
+spec:
+  entry: NewPoint
+  starter: |
+    package main
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func NewPoint(x, y int) *Point {
+    	return &Point{}
+    }
+  solution: |
+    package main
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func NewPoint(x, y int) *Point {
+    	return &Point{X: x, Y: y}
+    }
+  checks:
+    - id: basic
+      kind: call
+      args: ['3', '4']
+      want: ['&Point{X: 3, Y: 4}']
+      description: '`NewPoint(3, 4)`는 `&Point{X: 3, Y: 4}`'
+    - id: negative
+      kind: call
+      args: ['-1', '2']
+      want: ['&Point{X: -1, Y: 2}']
+      hidden: true
+    - id: zero
+      kind: call
+      args: ['0', '0']
+      want: ['&Point{X: 0, Y: 0}']
+      hidden: true
+misconceptions: [go.mc.new-sets-fields]
+hints:
+  - '생성자 함수는 인수로 받은 값을 필드에 채워야 해요.'
+  - '`&Point{X: x, Y: y}`처럼 리터럴로 필드를 지정하고 주소를 반환해요.'
+  - '`return &Point{X: x, Y: y}`를 써요.'
+explanation: |
+  인수로 받은 `x`, `y`를 필드에 채운 리터럴의 주소를 반환하면 돼요.
+
+  `&Point{X: x, Y: y}`는 `X`에 `x`, `Y`에 `y`를 넣은 `Point`를 만들고 그 주소를 돌려줘요. `NewPoint(3, 4)`는 `&Point{X: 3, Y: 4}`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

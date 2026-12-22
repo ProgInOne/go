@@ -1,0 +1,51 @@
+id: go-basics.maps-strings.maps.parsons-delete-len
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.map.delete-len, weight: 1 }
+tags: [map, delete, len, parsons]
+estimatedSeconds: 110
+prompt: |
+  맵에서 키를 지우고 길이를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  1
+  1
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: seen, code: 'seen := map[string]bool{"사과": true, "배": true}' }
+    - { id: del1, code: 'delete(seen, "배")' }
+    - { id: out1, code: 'fmt.Println(len(seen))' }
+    - { id: del2, code: 'delete(seen, "포도")' }
+    - { id: out2, code: 'fmt.Println(len(seen))' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: wrong-del
+      code: 'seen["배"] = false'
+      replaces: del1
+      misconception: go.mc.map-delete-keeps-key
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        1
+        1
+      description: '`1` 다음 줄에 `1`이 출력됨'
+misconceptions: [go.mc.map-delete-keeps-key, go.mc.map-delete-missing-panics]
+hints:
+  - Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓아요.
+  - '`"배"` 키를 지우려면 `delete(seen, "배")`를 써야 해요.'
+  - '`seen["배"] = false`는 키를 남기므로 `len(seen)`이 `2`가 되어 출력이 `2`로 나와요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → 맵 리터럴 → `delete(seen, "배")` → `len` 출력 → `delete(seen, "포도")` → `len` 출력 → `}` 순서예요.
+
+  `delete(seen, "배")`는 키와 값을 지워 `len(seen)`이 `1`이 돼요. 없는 키 `"포도"`를 지우는 `delete`는 panic 없이 아무 일도 하지 않아 `len(seen)`은 `1` 그대로예요. `seen["배"] = false`는 키를 남기므로 길이가 `2`가 되어 맞지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

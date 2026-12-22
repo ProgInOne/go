@@ -1,0 +1,81 @@
+id: go-basics.structs.structs.implement-top-score
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, field, apply, implement]
+estimatedSeconds: 220
+prompt: |
+  `Score` 슬라이스에서 `Points`가 가장 큰 `Score`를 돌려주는 `Top` 함수를 완성하세요. 슬라이스가 비어 있으면 `Score{}` 제로 값을 돌려주세요.
+
+  `len`으로 빈 슬라이스를 확인하고 `range`로 필드를 비교하세요.
+spec:
+  entry: Top
+  starter: |
+    package main
+
+    type Score struct {
+    	Name   string
+    	Points int
+    }
+
+    func Top(scores []Score) Score {
+    	return Score{}
+    }
+  solution: |
+    package main
+
+    type Score struct {
+    	Name   string
+    	Points int
+    }
+
+    func Top(scores []Score) Score {
+    	if len(scores) == 0 {
+    		return Score{}
+    	}
+    	best := scores[0]
+    	for _, s := range scores[1:] {
+    		if s.Points > best.Points {
+    			best = s
+    		}
+    	}
+    	return best
+    }
+  checks:
+    - id: best
+      kind: call
+      args: ['[]Score{{Name: "고퍼", Points: 80}, {Name: "지수", Points: 95}}']
+      want: ['Score{Name: "지수", Points: 95}']
+      description: '가장 큰 `Points`를 가진 `{지수 95}`를 돌려줌'
+    - id: single
+      kind: call
+      args: ['[]Score{{Name: "민수", Points: 0}}']
+      want: ['Score{Name: "민수", Points: 0}']
+      hidden: true
+    - id: uses-len-range
+      kind: source
+      description: '`len`으로 빈 슬라이스를 확인하고 `range`로 순회하며 `if`로 비교함'
+      require:
+        - { call: len }
+        - { range: true }
+        - { if: true }
+    - id: empty
+      kind: call
+      args: ['[]Score{}']
+      want: ['Score{}']
+      hidden: true
+misconceptions: []
+hints:
+  - '먼저 `len(scores) == 0`이면 빈 `Score{}`를 반환해요.'
+  - '비어 있지 않으면 `best := scores[0]`으로 가장 좋은 점수부터 시작해요.'
+  - '`for _, s := range scores`에서 `s.Points > best.Points`이면 `best = s`로 바꿔요.'
+explanation: |
+  빈 슬라이스부터 확인하고, 가장 큰 `Points`를 가진 원소를 찾으면 돼요.
+
+  `len(scores) == 0`이면 `Score{}` 제로 값을 반환해요. 그렇지 않으면 `best := scores[0]`으로 시작해 `range`로 각 `s`의 `Points`를 `best.Points`와 비교해 더 크면 `best`를 `s`로 바꿔요. 모든 점수가 `0`인 원소 하나만 있어도 `best`가 그 원소로 시작하므로 이름을 잃지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

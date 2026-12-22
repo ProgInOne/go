@@ -1,0 +1,43 @@
+id: go-basics.maps-strings.maps.mcq-multi-delete-len
+type: mcq_multi
+difficulty: 2
+concepts:
+  - { id: go.map.delete-len, weight: 1 }
+tags: [map, delete, len]
+estimatedSeconds: 70
+prompt: '`delete`와 `len`에 대한 설명으로 맞는 것을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`delete(m, k)`는 `k` 키와 그 값을 맵에서 지운다.'
+    - id: b
+      text: 맵에 없는 키를 `delete`해도 panic이 나지 않는다.
+    - id: c
+      text: '`delete(m, k)`는 키를 남기고 값만 `0`으로 바꾼다.'
+      misconception: go.mc.map-delete-keeps-key
+      rationale: '`delete`는 키와 값을 함께 맵에서 지워요.'
+    - id: d
+      text: 키가 있던 맵에서 `delete(m, k)`를 하면 `len(m)`이 1 줄어든다.
+    - id: e
+      text: 맵에 없는 키를 `delete`하면 panic이 난다.
+      misconception: go.mc.map-delete-missing-panics
+      rationale: '없는 키를 `delete`해도 panic 없이 아무 일도 하지 않아요.'
+  correct: [a, b, d]
+misconceptions: [go.mc.map-delete-missing-panics, go.mc.map-delete-keeps-key]
+hints:
+  - '`delete`는 맵에서 키를 지우는 함수예요. 없는 키를 지우면 어떻게 될까요?'
+  - '`delete` 뒤에 `len(m)`과 `m[k]`가 각각 어떻게 되는지 생각해 보세요.'
+  - '`delete`는 키와 값을 함께 지우고, 없는 키에는 아무 일도 하지 않아요.'
+explanation: |
+  맞는 설명은 세 가지예요.
+
+  - '`delete(m, k)`는 `k` 키와 그 값을 맵에서 지워요.'
+  - 맵에 없는 키를 `delete`해도 panic 없이 아무 일도 하지 않아요.
+  - 키가 있던 맵에서 `delete`하면 키가 하나 사라져서 `len(m)`이 1 줄어요.
+
+  `delete`는 키를 남기고 값만 바꾸는 것이 아니고, 없는 키를 지울 때 panic도 나지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

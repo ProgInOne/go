@@ -1,0 +1,39 @@
+id: go-basics.maps-strings.map-order.check-range-order
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.map.iteration-order, weight: 1 }
+tags: [map, range, check]
+estimatedSeconds: 30
+prompt: '맵 `m := map[string]int{"a": 1, "b": 2, "c": 3}`을 `for k, v := range m`로 순회했을 때 맞는 설명은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`k`에는 키가, `v`에는 값이 들어오고 순서는 실행마다 달라질 수 있어요.'
+    - id: b
+      text: '`k`에는 `0`부터 시작하는 인덱스가 들어와요.'
+      misconception: go.mc.map-range-first-is-index
+      rationale: '맵 range의 첫 번째 변수는 인덱스가 아니라 키예요.'
+    - id: c
+      text: 키는 항상 `a`, `b`, `c` 순서로 나와요.
+      misconception: go.mc.map-range-sorted-order
+      rationale: '맵 순회 순서는 정해져 있지 않아요.'
+    - id: d
+      text: 컴파일 오류가 나요. 맵은 `range`로 순회할 수 없어요.
+      rationale: '맵도 `range`로 순회할 수 있어요.'
+  correct: a
+misconceptions: [go.mc.map-range-first-is-index, go.mc.map-range-sorted-order]
+hints:
+  - '맵을 `range`로 순회할 때 첫 번째 변수와 두 번째 변수는 각각 무엇일까요?'
+  - '맵의 순회 순서는 정해져 있을까요?'
+  - '첫 변수는 키, 두 번째 변수는 값이고 순서는 실행마다 달라질 수 있어요.'
+explanation: |
+  정답은 "`k`에는 키가, `v`에는 값이 들어오고 순서는 실행마다 달라질 수 있어요"예요.
+
+  맵을 `range`로 순회하면 첫 번째 변수에 키, 두 번째 변수에 값이 들어와요. 그리고 맵의 순회 순서는 정해져 있지 않아서 키가 정렬된 순서나 넣은 순서로 나온다는 보장이 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,25 @@
+id: go-basics.maps-strings.map-order.tf-sort-mutates
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.map.sort-keys, weight: 1 }
+tags: [map, sort, keys]
+estimatedSeconds: 35
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`sort.Strings(keys)`는 `keys` 슬라이스만 정렬하고 맵의 순회 순서는 바꾸지 않아요.'
+  answer: true
+misconceptions: [go.mc.map-sort-keys-mutates-map]
+hints:
+  - '`sort.Strings`는 어떤 값을 인자로 받나요?'
+  - '맵에는 순서가 없어요. 정렬할 수 있는 것은 키를 모은 슬라이스예요.'
+  - '`sort.Strings(keys)`는 `keys`만 정렬하고 맵 자체는 그대로예요.'
+explanation: |
+  맞는 설명이에요.
+
+  `sort.Strings(keys)`는 넘긴 슬라이스 `keys`를 정렬해요. 맵에는 순서가 없으므로 `range m`의 순회 순서는 그대로 무작위예요. 그래서 정렬된 `keys`를 순서대로 돌며 `m[key]`로 값을 꺼내야 결정적인 순서가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,59 @@
+id: go-basics.structs.pointers.fix-pointer-inc
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `inc(n)`을 불러 `n`을 `6`으로 만들고 `6`을 출력하려고 해요. 그런데 `5`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`6`이 출력되어야 하는데 `5`가 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func inc(n int) {
+    	n = n + 1
+    }
+
+    func main() {
+    	n := 5
+    	inc(n)
+    	fmt.Println(n)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func inc(p *int) {
+    	*p = *p + 1
+    }
+
+    func main() {
+    	n := 5
+    	inc(&n)
+    	fmt.Println(n)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "6"
+      description: '`6`이 출력됨'
+  maxEditDistance: 12
+  bugMisconception: go.mc.pointer-arg-no-effect
+misconceptions: [go.mc.pointer-arg-no-effect]
+hints:
+  - '`inc`에 `n` 값을 넘기면 함수 안의 `n`은 호출한 쪽 `n`의 복사본이에요.'
+  - '`inc`가 호출한 쪽 `n`을 바꾸려면 매개변수를 포인터로 받아야 해요.'
+  - '`func inc(p *int)`로 바꾸고 `*p = *p + 1`을 한 뒤, `main`에서 `inc(&n)`을 불러요.'
+explanation: |
+  `inc`가 호출한 쪽 변수의 주소를 받도록 고치면 돼요.
+
+  지금은 `inc(n)`이 `n` 값을 복사해 넘기므로 함수 안에서 바꾼 값이 호출한 쪽에 반영되지 않아요. 매개변수를 `p *int`로 바꾸고 `*p = *p + 1`로 역참조해서 값을 늘린 뒤, `main`에서 `inc(&n)`으로 주소를 넘기면 `n`이 `6`이 되어 `6`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,43 @@
+id: go-basics.structs.methods.fill-method-call
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, call, fill-blank]
+estimatedSeconds: 60
+prompt: 빈칸에 `&`를 쓰지 않고 포인터 수신자 메서드 `Inc`를 호출하는 코드를 채워 `2`가 출력되도록 하세요.
+spec:
+  mode: text
+  template: |
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Inc() {
+    	c.N++
+    }
+
+    func main() {
+    	c := Counter{N: 1}
+    	{{blank:call}}
+    	fmt.Println(c.N)
+    }
+  blanks:
+    - id: call
+      accept: ['c.Inc()']
+      width: 10
+      misconceptionMap: { '(&c).Inc()': go.mc.pointer-method-needs-amp }
+misconceptions: [go.mc.pointer-method-needs-amp]
+hints:
+  - '`c`는 변수라서 주소가 있어요.'
+  - '주소가 있는 변수에서는 `&`를 쓰지 않고 포인터 수신자 메서드를 바로 불러요.'
+  - '컴파일러가 `c.Inc()`를 `(&c).Inc()`로 자동으로 바꿔 줘요.'
+explanation: |
+  빈칸에는 `c.Inc()`가 들어가요.
+
+  `c`는 변수라서 주소가 있어요. 그래서 포인터 수신자 메서드 `Inc`를 부를 때 `c.Inc()`라고 쓰면 Go가 `(&c).Inc()`로 자동으로 바꿔 줘요. `c.N`이 `2`가 되어 `2`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
