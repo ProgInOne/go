@@ -1,0 +1,70 @@
+id: go-basics.structs.structs-review.find-copy-map
+type: find_bug_line
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.map.reference-sharing, weight: 1 }
+tags: [map, sharing, find-bug, assessment]
+estimatedSeconds: 110
+prompt: |
+  아래 프로그램은 `clone`으로 `orig`의 독립 사본을 만들어 `c`를 바꿔도 `orig`는 그대로이길 원해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`orig`는 `1`, `c`는 `2`가 출력되어야 하는데 `orig`도 `2`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func clone(m map[string]int) map[string]int {
+    	out := make(map[string]int)
+    	for k, v := range m {
+    		out[k] = v
+    	}
+    	return m
+    }
+
+    func main() {
+    	orig := map[string]int{"a": 1}
+    	c := clone(orig)
+    	c["b"] = 2
+    	fmt.Println(len(orig), len(c))
+    }
+  bugLines: [10]
+  symptomCheck: { stdout: ['2 2'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func clone(m map[string]int) map[string]int {
+    	out := make(map[string]int)
+    	for k, v := range m {
+    		out[k] = v
+    	}
+    	return out
+    }
+
+    func main() {
+    	orig := map[string]int{"a": 1}
+    	c := clone(orig)
+    	c["b"] = 2
+    	fmt.Println(len(orig), len(c))
+    }
+  causeOptions:
+    - { id: returns-m, text: '새 맵 `out` 대신 인자 `m`을 돌려줘서 `orig`와 같은 맵을 가리켜요.', correct: true }
+    - { id: arg-copy, text: '함수에 맵을 넘기면 복사본이 전달되기 때문이에요.', misconception: go.mc.map-func-arg-copies }
+    - { id: assign-copy, text: '`c := clone(orig)`가 맵을 복사해 버리기 때문이에요.', misconception: go.mc.map-assign-copies }
+misconceptions: [go.mc.map-assign-copies, go.mc.map-func-arg-copies]
+hints:
+  - '`clone`은 새 맵 `out`에 `orig`의 원소를 하나씩 옮기고 있어요.'
+  - '함수가 어떤 맵을 돌려주는지 확인해 보세요.'
+  - '`return m`을 하면 `c`가 `orig`와 같은 맵을 가리켜 `c["b"] = 2`가 `orig`에도 보여요.'
+explanation: |
+  원인은 10번째 줄 `return m`이에요.
+
+  `clone`은 새 맵 `out`에 원소를 복사해 두고도 `return m`으로 원본 맵을 돌려줘요. 그래서 `c`는 `orig`와 같은 맵을 가리키고, `c["b"] = 2`를 하면 `orig`에도 `"b"`가 생겨 길이가 `2, 2`가 돼요. `return out`으로 바꾸면 `orig`는 길이 1 그대로, `c`는 길이 2가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,37 @@
+id: go-basics.structs.structs-review.mcq-packages
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.string.packages, weight: 1 }
+tags: [string, strings, strconv, assessment]
+estimatedSeconds: 50
+prompt: '`strings.TrimSpace(" go go ")`와 `strconv.Itoa(7)`에 대한 설명으로 옳은 것은?'
+spec:
+  options:
+    - id: a
+      text: '`TrimSpace`는 앞뒤 공백만 지워 `"go go"`를 돌려주고, `Itoa`는 `"7"` 하나를 돌려줘요.'
+      rationale: '`TrimSpace`는 앞뒤 공백만 다듬고, `Itoa`는 문자열 하나만 돌려줘요.'
+    - id: b
+      text: '`TrimSpace`는 가운데 공백까지 지워 `"gogo"`를 돌려줘요.'
+      misconception: go.mc.string-trimspace-removes-all
+      rationale: '`TrimSpace`는 앞과 뒤의 공백만 지우고 가운데 공백은 그대로 둬요.'
+    - id: c
+      text: '`s, err := strconv.Itoa(7)`처럼 `Itoa`는 문자열과 오류를 함께 돌려줘요.'
+      misconception: go.mc.string-strconv-itoa-error
+      rationale: '`Itoa`는 문자열 하나만 돌려줘요. 오류를 함께 돌려주는 것은 `Atoi`예요.'
+  correct: a
+misconceptions: [go.mc.string-trimspace-removes-all, go.mc.string-strconv-itoa-error]
+hints:
+  - '`TrimSpace`는 문자열의 어느 부분의 공백을 지울까요?'
+  - '`Itoa`와 `Atoi` 중 어느 쪽이 오류를 함께 돌려주는지 떠올려 보세요.'
+  - '`TrimSpace`는 앞뒤 공백만 다듬고, `Itoa`는 문자열 하나만 돌려줘요.'
+explanation: |
+  정답은 `TrimSpace`가 앞뒤 공백만 지워 `"go go"`를 돌려주고 `Itoa`가 `"7"` 하나를 돌려준다는 설명이에요.
+
+  `strings.TrimSpace`는 앞과 뒤의 공백만 지우므로 가운데 공백은 남아요. `strconv.Itoa`는 정수를 문자열로 바꿔 문자열 하나만 돌려주고, 오류를 함께 돌려주는 것은 문자열을 정수로 바꾸는 `strconv.Atoi`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

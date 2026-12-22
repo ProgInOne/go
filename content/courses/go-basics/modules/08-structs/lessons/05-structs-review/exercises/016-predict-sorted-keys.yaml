@@ -1,0 +1,50 @@
+id: go-basics.structs.structs-review.predict-sorted-keys
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.map.sort-keys, weight: 1 }
+tags: [map, sort, predict-output, assessment]
+estimatedSeconds: 80
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"sort"
+    )
+
+    func main() {
+    	scores := map[string]int{"kim": 70, "lee": 90, "park": 80}
+    	names := make([]string, 0, len(scores))
+    	for name := range scores {
+    		names = append(names, name)
+    	}
+    	sort.Strings(names)
+    	for _, name := range names {
+    		fmt.Println(name, scores[name])
+    	}
+    }
+  answerKind: output
+misconceptions: [go.mc.map-keys-make-len-append, go.mc.map-range-sorted-order]
+hints:
+  - '`names`에는 맵의 키가 모두 담긴 뒤 정렬돼요.'
+  - '`make([]string, 0, len(scores))`는 길이 0에 용량만 정해 둔 슬라이스예요.'
+  - '`sort.Strings(names)`로 키를 사전순으로 정렬한 뒤 그 순서대로 값을 출력해요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  kim 70
+  lee 90
+  park 80
+  ```
+
+  맵의 키를 `names`에 모아 `sort.Strings`로 사전순 정렬한 뒤, 정렬된 키 순서대로 `scores[name]`을 출력해요. 맵을 바로 `range`로 돌았다면 순서가 정해지지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

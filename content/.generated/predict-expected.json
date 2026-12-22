@@ -128,6 +128,37 @@
         ]
       }
     },
+    "go-basics.maps-strings.map-order.predict-sorted-ages": {
+      "inputHash": "1c921c3c60bf405b777f65a2cfca15c76c6427bd044a955d000d864860b3a5bb",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "민수 30",
+          "지영 25"
+        ]
+      }
+    },
+    "go-basics.maps-strings.maps.predict-stock": {
+      "inputHash": "9c220d08980747239fdd46f23e903ba34bc742d3f17e8159898a5b89b44245d6",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "3",
+          "4 5 2",
+          "0"
+        ]
+      }
+    },
+    "go-basics.maps-strings.strings.predict-bytes-runes": {
+      "inputHash": "b43ba577e6fe142a5214093c35e1870853a01b6fa25dd2d48e3e434890499741",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "6 2",
+          "234 퍼"
+        ]
+      }
+    },
     "go-basics.slices.arrays.predict-array-index": {
       "inputHash": "f6b64fc68edefa3979fbae03554dcdf3c4cb64e3ebc847bd84f7f5e7a32baba2",
       "expected": {
@@ -254,6 +285,90 @@
       "expected": {
         "kind": "choice",
         "choiceId": "d"
+      }
+    },
+    "go-basics.structs.embedding.predict-embedding": {
+      "inputHash": "6789a49413b4b0cf8bd8f7de95acb7c9f6491dbced91fb3c755a9b235b11ddd6",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "3 book",
+          "base-3",
+          "4"
+        ]
+      }
+    },
+    "go-basics.structs.methods.predict-receiver": {
+      "inputHash": "e2fdf1b21fca4b33006e7248134ac6ff21be383ee114f91a501291057c746342",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "2",
+          "3"
+        ]
+      }
+    },
+    "go-basics.structs.pointers.predict-pointer-deref": {
+      "inputHash": "b82a0e5b9ad36e4c8c10c386e94ffb20a305f560e2bf99499fe19e3b4683899b",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "15",
+          "30 30"
+        ]
+      }
+    },
+    "go-basics.structs.structs-review.predict-bytes-runes": {
+      "inputHash": "f5646573553f6a4b6290a96ce95d79ef00dbbd9a9a76b0b1003ba4e9b34c581f",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "8",
+          "71 237"
+        ]
+      }
+    },
+    "go-basics.structs.structs-review.predict-method-calls": {
+      "inputHash": "61abeaa02b99ebf9c7b92a3688f7d526a06a65ce107ed1875ff75f77d951afac",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "4 8",
+          "5"
+        ]
+      }
+    },
+    "go-basics.structs.structs-review.predict-sorted-keys": {
+      "inputHash": "33060f29190fafb67773a82953884c81622b6ebbec1c907feaecb1a689474e35",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "kim 70",
+          "lee 90",
+          "park 80"
+        ]
+      }
+    },
+    "go-basics.structs.structs-review.predict-struct-copy": {
+      "inputHash": "a6c1f91cfd88d88b5f320a98263c796a93a74d618e7fe2453ac7932773fa442a",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "{1 2}",
+          "{1 5}",
+          "{0 2}"
+        ]
+      }
+    },
+    "go-basics.structs.structs.predict-struct-literal": {
+      "inputHash": "14ed910038cd5463b160354a321d6f073c928796246fdaefcc6488b66355207e",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "3 0",
+          "{1 7}",
+          "10"
+        ]
       }
     },
     "go-basics.values.conversion.predict-conversion-truncate": {

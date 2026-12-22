@@ -1,6 +1,6 @@
 id: go-basics.structs.structs-review
 title: 포인터와 구조체 복습
-summary: 포인터와 구조체, 값·포인터 수신자 메서드, 임베딩과 생성자의 9가지 개념을 확인하는 모듈 평가입니다.
+summary: 맵과 문자열, 포인터와 구조체, 값·포인터 수신자 메서드, 임베딩과 생성자의 핵심 개념을 확인하는 모듈 평가입니다.
 kind: assessment
 importance: standard
 estimatedMinutes: { read: 3, practice: 25 }
@@ -15,6 +15,15 @@ concepts:
     - go.method.callability
     - go.struct.embedding
     - go.struct.constructor
+    - go.map.literal-make
+    - go.map.lookup
+    - go.map.delete-len
+    - go.map.iteration-order
+    - go.map.sort-keys
+    - go.map.reference-sharing
+    - go.string.bytes-runes
+    - go.string.range-rune
+    - go.string.packages
 assessment:
   passRatio: 0.7
 objectives:
@@ -22,3 +31,5 @@ objectives:
   - nil 포인터와 new의 동작을 구분해 설명할 수 있다.
   - 구조체 리터럴·제로 값과 값 복사를 예측할 수 있다.
   - 값·포인터 수신자 메서드, 임베딩과 생성자 함수를 활용할 수 있다.
+  - 맵 리터럴·조회·delete와 순회 순서, 정렬, 공유를 구분해 설명할 수 있다.
+  - 문자열의 바이트·rune·range와 strings·strconv 패키지 동작을 예측할 수 있다.

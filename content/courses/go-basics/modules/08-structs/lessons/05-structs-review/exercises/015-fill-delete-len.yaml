@@ -1,0 +1,38 @@
+id: go-basics.structs.structs-review.fill-delete-len
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.map.delete-len, weight: 1 }
+tags: [map, delete, len, assessment]
+estimatedSeconds: 60
+prompt: |
+  `fruit`에서 `"배"` 키를 맵에서 지워 첫 줄은 `1`, 둘째 줄은 `1`이 출력되도록 빈칸을 채우세요.
+spec:
+  mode: text
+  template: |
+    fruit := map[string]int{"사과": 1, "배": 2}
+    {{blank:del}}
+    fmt.Println(len(fruit))
+    delete(fruit, "포도")
+    fmt.Println(len(fruit))
+  blanks:
+    - id: del
+      accept: ['delete(fruit, "배")']
+      width: 22
+      misconceptionMap:
+        'fruit["배"] = 0': go.mc.map-delete-keeps-key
+misconceptions: [go.mc.map-delete-keeps-key, go.mc.map-delete-missing-panics]
+hints:
+  - '키를 맵에서 없애려면 `delete`를 써요.'
+  - '`delete(맵, 키)` 모양으로 `"배"` 키를 지워 보세요.'
+  - '`fruit["배"] = 0`은 키를 남기므로 길이가 `2`로 남아요.'
+explanation: |
+  빈칸에는 `delete(fruit, "배")`가 들어가요.
+
+  `delete(fruit, "배")`는 키와 값을 함께 맵에서 지워 길이가 `1`이 돼요. 이어서 없는 키 `"포도"`를 `delete`해도 panic 없이 아무 일도 하지 않아 둘째 줄도 `1`이에요. `fruit["배"] = 0`으로 쓰면 키가 남아 첫 줄이 `2`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
