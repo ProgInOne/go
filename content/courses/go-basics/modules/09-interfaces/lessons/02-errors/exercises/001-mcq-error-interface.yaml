@@ -1,0 +1,38 @@
+id: go-basics.interfaces.errors.mcq-error-interface
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.error.interface, weight: 1 }
+tags: [error, interface]
+estimatedSeconds: 40
+prompt: '`error` 타입에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`error`는 `Error() string` 메서드를 가진 인터페이스예요.'
+    - id: b
+      text: '`error`는 문자열의 별칭이라 `err == "실패"`처럼 비교할 수 있어요.'
+      misconception: go.mc.error-is-string
+      rationale: '`error`는 인터페이스라서 문자열과 비교하면 컴파일 오류가 나요. 오류 유무는 `err != nil`로 확인해요.'
+    - id: c
+      text: '`error` 값은 `fmt.Println(err)`로 출력할 수 없어요.'
+      rationale: '`error` 값은 `fmt.Println`으로 출력하면 `Error()`가 돌려주는 메시지가 나와요.'
+    - id: d
+      text: '`Error() string`을 구현한 사용자 정의 타입은 `error`로 쓸 수 없어요.'
+      misconception: go.mc.error-not-customizable
+      rationale: '`Error() string`을 구현한 타입이면 표준 라이브러리 타입이 아니어도 `error`를 만족해요.'
+  correct: a
+misconceptions: [go.mc.error-is-string, go.mc.error-not-customizable]
+hints:
+  - '`error`가 요구하는 메서드의 이름과 반환 타입을 떠올려 보세요.'
+  - '`error`는 문자열이 아니라 인터페이스예요.'
+  - '`Error() string`을 구현한 타입이면 직접 만든 타입도 `error`로 쓸 수 있어요.'
+explanation: |
+  정답은 "`error`는 `Error() string` 메서드를 가진 인터페이스예요"예요.
+
+  `error`는 메서드가 `Error() string` 하나인 인터페이스예요. 그래서 `Error() string`을 구현한 타입이면 어떤 타입이든 `error`로 쓸 수 있고, 문자열과 직접 비교할 수는 없어요. `fmt.Println(err)`은 `err.Error()`의 결과를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

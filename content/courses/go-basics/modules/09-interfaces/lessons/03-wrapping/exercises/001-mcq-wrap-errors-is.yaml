@@ -1,0 +1,39 @@
+id: go-basics.interfaces.wrapping.mcq-wrap-errors-is
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.error.wrap, weight: 1 }
+tags: [error, wrap, errors-is]
+estimatedSeconds: 40
+prompt: '`err := fmt.Errorf("설정 읽기: %w", ErrConfig)`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`errors.Is(err, ErrConfig)`는 `true`이고 `err.Error()`에는 두 메시지가 이어져 나와요.'
+    - id: b
+      text: '`errors.Is(err, ErrConfig)`는 `false`예요. `errors.Is`는 `==`로만 비교해요.'
+      misconception: go.mc.errors-is-ignores-unwrap
+      rationale: '`errors.Is`는 오류 체인의 `Unwrap`을 따라가며 원래 오류를 찾아요.'
+    - id: c
+      text: '`errors.Is(err, ErrConfig)`가 `true`가 되려면 `%w` 대신 `%v`를 써야 해요.'
+      misconception: go.mc.wrap-percent-v
+      rationale: '감싸는 것은 `%w`예요. `%v`는 메시지만 넣고 감싸지 않아요.'
+    - id: d
+      text: '`err.Error()`는 `설정 읽기`만 담고 `ErrConfig`의 메시지는 사라져요.'
+      misconception: go.mc.wrap-loses-inner-message
+      rationale: '`%w`로 감싼 오류의 `Error()`는 바깥 메시지와 안쪽 메시지를 `: `로 이어서 돌려줘요.'
+  correct: a
+misconceptions: [go.mc.errors-is-ignores-unwrap, go.mc.wrap-percent-v, go.mc.wrap-loses-inner-message]
+hints:
+  - '`%w`는 원래 오류를 감싸고 앞뒤에 메시지를 덧붙여요.'
+  - '`errors.Is`는 오류 체인을 따라가 원래 오류를 찾아요.'
+  - '`%w`로 감싼 오류의 `Error()`에는 바깥 메시지와 안쪽 메시지가 함께 나와요.'
+explanation: |
+  정답은 "`errors.Is(err, ErrConfig)`는 `true`이고 `err.Error()`에는 두 메시지가 이어져 나와요"예요.
+
+  `%w`로 `ErrConfig`를 감쌌으므로 `err`는 새 오류 값이지만 체인 안에 `ErrConfig`가 남아 있어요. 그래서 `errors.Is(err, ErrConfig)`는 `true`예요. `Error()`는 `설정 읽기: ` 뒤에 원래 오류 메시지를 이어서 돌려줘요. `%v`를 쓰면 메시지만 붙고 감싸지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,38 @@
+id: go-basics.interfaces.interfaces.mcq-implicit-satisfaction
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, implicit, method-set]
+estimatedSeconds: 40
+prompt: '`type Greeter interface { Greet() string }`를 만족하는 타입을 만드는 방법으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`Greet() string` 메서드를 타입에 구현하기만 하면 돼요.'
+    - id: b
+      text: '`type Worker struct implements Greeter`처럼 `implements`로 선언해야 해요.'
+      misconception: go.mc.interface-explicit-implementation
+      rationale: 'Go에는 `implements` 키워드가 없어요. 인터페이스는 메서드 집합만 맞으면 암묵적으로 구현돼요.'
+    - id: c
+      text: '`func (w Worker) Greet(name string) string`처럼 이름만 같으면 매개변수가 달라도 돼요.'
+      misconception: go.mc.interface-method-signature
+      rationale: '인터페이스를 만족하려면 메서드 이름과 매개변수·반환 타입까지 정확히 같아야 해요.'
+    - id: d
+      text: '`Greeter(Worker{})`처럼 인터페이스 변환을 먼저 불러야 해요.'
+      rationale: '인터페이스 변환을 부르지 않아도 인터페이스 변수에 대입하면 컴파일러가 만족 여부를 확인해요.'
+  correct: a
+misconceptions: [go.mc.interface-explicit-implementation, go.mc.interface-method-signature]
+hints:
+  - 인터페이스가 요구하는 메서드의 이름과 시그니처를 떠올려 보세요.
+  - Go에는 인터페이스 구현을 선언하는 `implements` 키워드가 없어요.
+  - 메서드 이름과 매개변수·반환 타입이 정확히 같으면 인터페이스를 만족해요.
+explanation: |
+  정답은 "`Greet() string` 메서드를 타입에 구현하기만 하면 돼요"예요.
+
+  Go 인터페이스는 암묵적으로 구현돼요. 타입에 인터페이스가 요구하는 메서드를 이름과 시그니처까지 똑같이 구현하면 `implements` 같은 선언 없이도 그 인터페이스를 만족해요. 매개변수나 반환 타입이 다르면 시그니처가 맞지 않아 인터페이스를 만족하지 못해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

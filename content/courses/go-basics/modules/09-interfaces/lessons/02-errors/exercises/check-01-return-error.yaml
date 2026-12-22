@@ -1,0 +1,46 @@
+id: go-basics.interfaces.errors.check-01-return-error
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.error.return, weight: 1 }
+tags: [error, return, check]
+estimatedSeconds: 45
+prompt: |
+  `divide(a, b int) (int, error)`는 `b`가 `0`이면 `0`과 `errors.New("0으로 나눌 수 없어요")`를 반환해요.
+
+  ```go
+  q, err := divide(6, 0)
+  ```
+
+  결과를 올바르게 다루는 코드는 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`if err != nil { fmt.Println("실패:", err) }`로 오류를 확인하고, `err == nil`일 때만 `q`를 출력해요.'
+    - id: b
+      text: '`q, _ := divide(6, 0)`로 오류를 버리고 `q`를 출력해요.'
+      misconception: go.mc.error-unchecked
+      rationale: '오류를 `_`로 버리면 오류가 있어도 `q`의 제로 값 `0`이 조용히 출력돼요.'
+    - id: c
+      text: '`if err == "0으로 나눌 수 없어요"`로 오류를 확인해요.'
+      misconception: go.mc.error-is-string
+      rationale: '`error`는 문자열과 직접 비교할 수 없어요. 오류 유무는 `err != nil`로 확인해요.'
+    - id: d
+      text: '`if err == nil`일 때 `"실패:"`와 `err`를 출력해요.'
+      rationale: '`err != nil`일 때 오류가 있어요. `err == nil`은 성공한 경우예요.'
+  correct: a
+misconceptions: [go.mc.error-unchecked, go.mc.error-is-string]
+hints:
+  - '`divide(6, 0)`은 `q`에 `0`, `err`에 `nil`이 아닌 오류를 반환해요.'
+  - '오류가 있는지 확인할 때는 `err != nil`을 써요.'
+  - '`error`는 문자열과 직접 비교할 수 없으니 `fmt.Println("실패:", err)`처럼 오류 값을 출력해요.'
+explanation: |
+  정답은 `if err != nil`로 오류를 먼저 확인하고, 오류가 있을 때만 실패 안내를 출력하는 코드예요.
+
+  `divide(6, 0)`은 `q`에 `0`, `err`에 오류를 반환해요. `if err != nil`로 확인해 처리하고, 오류가 없을 때만 `q`를 출력해요. 오류를 `_`로 버리면 조용히 `0`이 출력되고, `error`를 문자열과 `==`로 비교하면 컴파일 오류가 나요. `if err == nil`은 반대로 성공한 경우를 확인하는 조건이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

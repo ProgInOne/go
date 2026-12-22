@@ -1,0 +1,76 @@
+id: go-basics.interfaces.errors.implement-join-errors
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.error.interface, weight: 1 }
+tags: [error, interface, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  `errs`에서 `nil`이 아닌 오류들의 메시지를 모아 `" / "`로 이어 붙인 문자열을 돌려주는 `JoinErrors` 함수를 완성하세요.
+
+  - 오류가 하나도 없으면 `"오류 없음"`을 반환해요.
+  - 예: `[nil, errors.New("첫째"), nil, errors.New("둘째")]`는 `"첫째 / 둘째"`를 반환해요.
+spec:
+  entry: JoinErrors
+  starter: |
+    package main
+
+    func JoinErrors(errs []error) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    import "strings"
+
+    func JoinErrors(errs []error) string {
+    	var parts []string
+    	for _, err := range errs {
+    		if err != nil {
+    			parts = append(parts, err.Error())
+    		}
+    	}
+    	if len(parts) == 0 {
+    		return "오류 없음"
+    	}
+    	return strings.Join(parts, " / ")
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]error{nil, errors.New("첫째"), nil, errors.New("둘째")}']
+      want: ['"첫째 / 둘째"']
+      description: '`nil`은 건너뛰고 `"첫째 / 둘째"`를 반환'
+    - id: none
+      kind: call
+      args: ['[]error{nil, nil}']
+      want: ['"오류 없음"']
+    - id: uses-range
+      kind: source
+      description: '`range`로 오류 목록을 순회함'
+      require:
+        - { range: true }
+    - id: single
+      kind: call
+      args: ['[]error{errors.New("앗")}']
+      want: ['"앗"']
+      hidden: true
+    - id: empty
+      kind: call
+      args: ['[]error{}']
+      want: ['"오류 없음"']
+      hidden: true
+misconceptions: []
+hints:
+  - '`errs`의 각 원소를 확인해 `nil`이 아닌 오류만 모아요.'
+  - '`err != nil`일 때 `err.Error()`로 메시지를 꺼내 슬라이스에 모아요.'
+  - '모은 메시지가 없으면 `"오류 없음"`을, 있으면 `" / "`로 이어서 반환해요.'
+explanation: |
+  `errs`를 `range`로 순회하며 `nil`이 아닌 오류의 `Error()` 문자열만 모으면 돼요.
+
+  `var parts []string`을 만들고 `err != nil`일 때 `parts = append(parts, err.Error())`로 메시지를 모아요. 반복이 끝난 뒤 `parts`가 비어 있으면 `"오류 없음"`을 반환하고, 아니면 `strings.Join(parts, " / ")`로 이어 붙여요. `errors.New("앗")` 하나만 있으면 `"앗"`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

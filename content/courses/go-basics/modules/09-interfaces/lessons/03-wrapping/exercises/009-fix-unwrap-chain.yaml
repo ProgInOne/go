@@ -1,0 +1,69 @@
+id: go-basics.interfaces.wrapping.fix-unwrap-chain
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.error.unwrap, weight: 1 }
+tags: [error, unwrap, apply, fix-bug]
+estimatedSeconds: 240
+prompt: 아래 프로그램은 두 단계로 감싼 오류 체인에 `ErrRoot`가 있는지 확인해 `true`를 출력하려고 해요. 그런데 `false`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '두 단계로 감싼 체인에 `ErrRoot`가 있는데도 `false`가 출력돼요.'
+  buggy: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrRoot = errors.New("뿌리 원인")
+
+    func main() {
+    	inner := fmt.Errorf("안쪽: %w", ErrRoot)
+    	outer := fmt.Errorf("바깥: %w", inner)
+    	found := outer == ErrRoot || errors.Unwrap(outer) == ErrRoot
+    	fmt.Println(found)
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrRoot = errors.New("뿌리 원인")
+
+    func main() {
+    	inner := fmt.Errorf("안쪽: %w", ErrRoot)
+    	outer := fmt.Errorf("바깥: %w", inner)
+    	found := false
+    	for cur := outer; cur != nil; cur = errors.Unwrap(cur) {
+    		if cur == ErrRoot {
+    			found = true
+    			break
+    		}
+    	}
+    	fmt.Println(found)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "true"
+      description: '`true`가 출력됨'
+  maxEditDistance: 24
+  bugMisconception: go.mc.unwrap-only-one-level
+misconceptions: [go.mc.unwrap-only-one-level]
+hints:
+  - '`outer`는 `inner`를 감싸고, `inner`가 `ErrRoot`를 감싸요.'
+  - '`errors.Unwrap(outer)`는 한 단계 안쪽인 `inner`만 돌려줘요.'
+  - '`for cur := outer; cur != nil; cur = errors.Unwrap(cur)`처럼 반복하며 체인을 따라가요.'
+explanation: |
+  `errors.Unwrap`을 한 번만 부르면 한 단계만 벗겨지므로, 체인을 반복해서 따라가야 해요.
+
+  `outer`를 한 번 벗기면 `inner`가 나오는데, `inner`는 `ErrRoot`와 다르므로 `errors.Unwrap(outer) == ErrRoot`는 `false`예요. `for cur := outer; cur != nil; cur = errors.Unwrap(cur)`로 한 단계씩 안쪽으로 이동하며 `cur == ErrRoot`인지 확인하면 두 번째 단계에서 `ErrRoot`를 찾아 `true`가 출력돼요. `errors.Is(outer, ErrRoot)`를 쓰는 방법도 같은 결과를 내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

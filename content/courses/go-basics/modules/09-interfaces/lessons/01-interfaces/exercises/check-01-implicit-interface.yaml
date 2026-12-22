@@ -1,0 +1,56 @@
+id: go-basics.interfaces.interfaces.check-01-implicit-interface
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, implicit, check]
+estimatedSeconds: 45
+prompt: |
+  아래 코드에서 `Namer` 인터페이스를 만족하는 타입에 대한 설명으로 맞는 것은 무엇인가요?
+
+  ```go
+  type Namer interface {
+  	Name() string
+  }
+
+  type Robot struct {
+  	ID int
+  }
+
+  func (r Robot) Name() string {
+  	return "R2"
+  }
+
+  var n Namer = Robot{ID: 1}
+  ```
+spec:
+  options:
+    - id: a
+      text: '`Robot`에 `Name() string` 메서드가 있고 타입 선언에 `implements`를 쓰지 않았어도 `Namer`를 만족해요.'
+    - id: b
+      text: '`implements Namer`를 타입 선언에 적어야만 `Robot`을 `Namer`에 넣을 수 있어요.'
+      misconception: go.mc.interface-explicit-implementation
+      rationale: 'Go에는 `implements` 키워드가 없어요. 메서드 집합이 맞으면 암묵적으로 인터페이스를 만족해요.'
+    - id: c
+      text: '`Name` 메서드가 있으면 반환 타입이 `int`여도 `Namer`를 만족해요.'
+      misconception: go.mc.interface-method-signature
+      rationale: '인터페이스가 요구하는 `Name() string`과 반환 타입이 달라서 만족하지 못해요.'
+    - id: d
+      text: '`Robot`은 구조체라서 `var n Namer = Robot{ID: 1}`은 컴파일되지 않아요.'
+      rationale: '구조체인지와 상관없이 메서드 집합이 인터페이스와 맞으면 인터페이스 값으로 쓸 수 있어요.'
+  correct: a
+misconceptions: [go.mc.interface-explicit-implementation, go.mc.interface-method-signature]
+hints:
+  - '`Robot`에 어떤 메서드가 구현되어 있는지 확인해 보세요.'
+  - 'Go 인터페이스는 메서드 집합만 맞으면 별도 선언 없이 만족해요.'
+  - '`Name() string`이 `Namer`가 요구하는 메서드와 정확히 같아요.'
+explanation: |
+  정답은 "`Robot`에 `Name() string` 메서드가 있고 타입 선언에 `implements`를 쓰지 않았어도 `Namer`를 만족해요"예요.
+
+  `Namer`는 `Name() string` 메서드를 요구하고, `Robot`은 반환 타입이 `string`인 `Name` 메서드를 구현했어요. Go 인터페이스는 암묵적으로 구현되므로 별도 선언 없이 `Namer`를 만족해요. 반환 타입이 다른 메서드만 있으면 만족하지 못하고, 구조체라는 사실은 인터페이스 사용과 상관없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

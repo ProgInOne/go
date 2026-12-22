@@ -1,0 +1,75 @@
+id: go-basics.interfaces.wrapping.fix-wrap-percent-w
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.error.wrap, weight: 1 }
+tags: [error, wrap, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `login(false)`가 돌려준 오류가 `ErrAuth`를 감쌌는지 `errors.Is`로 확인해 `true`를 출력하려고 해요. 그런데 `false`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`errors.Is(err, ErrAuth)`가 `false`로 나와요. 원래 오류를 감싼 `true`가 나와야 해요.'
+  buggy: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrAuth = errors.New("인증 실패")
+
+    func login(ok bool) error {
+    	if !ok {
+    		return fmt.Errorf("로그인 오류: %v", ErrAuth)
+    	}
+    	return nil
+    }
+
+    func main() {
+    	err := login(false)
+    	fmt.Println(err)
+    	fmt.Println(errors.Is(err, ErrAuth))
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrAuth = errors.New("인증 실패")
+
+    func login(ok bool) error {
+    	if !ok {
+    		return fmt.Errorf("로그인 오류: %w", ErrAuth)
+    	}
+    	return nil
+    }
+
+    func main() {
+    	err := login(false)
+    	fmt.Println(err)
+    	fmt.Println(errors.Is(err, ErrAuth))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "로그인 오류: 인증 실패\ntrue"
+      description: '`로그인 오류: 인증 실패`와 `true`가 출력됨'
+  maxEditDistance: 4
+  bugMisconception: go.mc.wrap-percent-v
+misconceptions: [go.mc.wrap-percent-v]
+hints:
+  - '`errors.Is`가 원래 오류를 찾으려면 오류가 감싸져 있어야 해요.'
+  - '`%v`는 오류 메시지를 문자열로 넣기만 하고 오류를 감싸지 않아요.'
+  - '서식 `%v`를 `%w`로 바꾸면 `ErrAuth`가 체인에 남아요.'
+explanation: |
+  `fmt.Errorf`의 서식 `%v`를 `%w`로 바꾸면 돼요.
+
+  `%v`는 `ErrAuth`의 메시지를 문자열로 넣기만 해서 새 오류가 `ErrAuth`와 연결되지 않아요. 그래서 메시지는 같아 보여도 `errors.Is(err, ErrAuth)`가 `false`예요. `%w`로 바꾸면 `err`가 `ErrAuth`를 감싸서 `errors.Is(err, ErrAuth)`가 `true`가 되고, 메시지는 그대로 `로그인 오류: 인증 실패`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

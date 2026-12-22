@@ -1,0 +1,40 @@
+id: go-basics.interfaces.interfaces.mcq-multi-type-assertion
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.interface.assert, weight: 1 }
+tags: [interface, assertion, type-switch]
+estimatedSeconds: 90
+prompt: '인터페이스 변수 `x any`의 타입 단언과 타입 switch에 대한 설명으로 맞는 것을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`v, ok := x.(int)`에서 타입이 맞지 않으면 `ok`가 `false`이고 `v`는 `int`의 제로 값 `0`이에요.'
+    - id: b
+      text: '`v := x.(int)`처럼 `ok` 없이 단언했는데 타입이 맞지 않으면 panic이 나요.'
+    - id: c
+      text: '`v := x.(string)`은 `x`에 담긴 숫자 `42`를 `"42"`로 변환해요.'
+      misconception: go.mc.assert-converts-type
+      rationale: '타입 단언은 값을 변환하지 않아요. `x`의 동적 타입이 정확히 `string`인지만 확인해요.'
+    - id: d
+      text: '`v := x.(int)`처럼 `ok`를 받지 않으면 타입이 맞지 않아도 panic 없이 `v`에 `0`이 들어가요.'
+      misconception: go.mc.assert-without-ok-panics
+      rationale: '`ok` 없이 쓴 타입 단언은 타입이 맞지 않을 때 panic이 나요. 안전하게 꺼내려면 `v, ok := x.(int)`를 써요.'
+  correct: [a, b]
+misconceptions: [go.mc.assert-converts-type, go.mc.assert-without-ok-panics]
+hints:
+  - 타입 단언은 값을 다른 타입으로 바꾸는 변환이 아니라 동적 타입을 확인하는 문법이에요.
+  - '`v, ok := x.(T)` 모양은 실패해도 panic이 나지 않아요.'
+  - '`ok`를 빼고 `x.(T)`만 쓰면 타입이 맞지 않을 때 panic이 나요.'
+explanation: |
+  맞는 설명은 두 가지예요.
+
+  - '`v, ok := x.(int)`는 타입이 맞지 않을 때 `ok`에 `false`, `v`에 `int`의 제로 값 `0`을 줘요.'
+  - '`ok` 없이 쓴 `v := x.(int)`는 타입이 맞지 않으면 panic이 나요.'
+
+  타입 단언은 값을 변환하지 않아요. 숫자 `42`를 문자열로 바꾸려면 `strconv.Itoa` 같은 변환을 써야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

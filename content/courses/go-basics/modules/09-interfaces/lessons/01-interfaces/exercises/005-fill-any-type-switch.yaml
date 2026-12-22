@@ -1,0 +1,45 @@
+id: go-basics.interfaces.interfaces.fill-any-type-switch
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.interface.any, weight: 1 }
+tags: [interface, any, type-switch, fill-blank]
+estimatedSeconds: 60
+prompt: '빈칸에 `any`와 타입 switch의 `case` 타입을 채워 `int 3`과 `string go`가 차례로 출력되도록 하세요.'
+spec:
+  mode: text
+  template: |
+    func show(x {{blank:param}}) {
+    	switch v := x.(type) {
+    	case int:
+    		fmt.Println("int", v)
+    	case {{blank:case}}:
+    		fmt.Println("string", v)
+    	}
+    }
+
+    func main() {
+    	show(3)
+    	show("go")
+    }
+  blanks:
+    - id: param
+      accept: ['any']
+      width: 6
+    - id: case
+      accept: ['string']
+      width: 8
+misconceptions: []
+hints:
+  - 모든 타입의 값을 받을 수 있는 빈 인터페이스 타입은 `any`예요.
+  - 타입 switch의 `case`에는 그 case에서 처리할 타입 이름을 적어요.
+  - 두 번째 `show` 호출은 `"go"`를 넘기므로 `string` case에서 `string go`를 출력해요.
+explanation: |
+  첫째 빈칸은 `any`, 둘째 빈칸은 `string`이에요.
+
+  `show`가 어떤 타입의 값이든 받으려면 매개변수 타입을 빈 인터페이스 `any`로 적어요. `switch v := x.(type)`는 `x`의 동적 타입을 보고 맞는 `case`를 골라요. `show(3)`은 `int` case에서 `int 3`을, `show("go")`는 `string` case에서 `string go`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

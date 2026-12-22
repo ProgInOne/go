@@ -1,0 +1,49 @@
+id: go-basics.interfaces.interfaces.parsons-type-assertion
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.interface.assert, weight: 1 }
+tags: [interface, assertion, parsons]
+estimatedSeconds: 120
+prompt: |
+  `x any`에 담긴 문자열을 타입 단언으로 꺼내고, 숫자로 단언하면 `ok`가 `false`인지 확인하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  고퍼 true
+  0 false
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: x, code: 'var x any = "고퍼"' }
+    - { id: s-assert, code: 's, ok := x.(string)' }
+    - { id: print-s, code: 'fmt.Println(s, ok)' }
+    - { id: n-assert, code: 'n, ok := x.(int)' }
+    - { id: print-n, code: 'fmt.Println(n, ok)' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: bad-assert
+      code: 'n := x.(int)'
+      replaces: n-assert
+      misconception: go.mc.assert-without-ok-panics
+  checks:
+    - id: output
+      kind: stdout
+      text: "고퍼 true\n0 false"
+      description: '`고퍼 true`와 `0 false`가 출력됨'
+misconceptions: [go.mc.assert-without-ok-panics]
+hints:
+  - '`package`, `import`, `func main` 뼈대를 먼저 놓아요.'
+  - '`x`에는 문자열이 들어 있으니 문자열로 단언한 결과를 먼저 출력해요.'
+  - '숫자로 단언할 때는 `ok`를 함께 받아야 타입이 맞지 않아도 panic이 나지 않아요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `var x any = "고퍼"` → `s, ok := x.(string)` → `fmt.Println(s, ok)` → `n, ok := x.(int)` → `fmt.Println(n, ok)` → `}` 순서예요.
+
+  `x`에는 문자열이 들어 있어 `x.(string)`은 `고퍼 true`를 출력해요. 이어서 `x.(int)`는 타입이 맞지 않아 `n`에 `0`, `ok`에 `false`가 들어가 `0 false`를 출력해요. 방해 조각 `n := x.(int)`를 쓰면 `ok`를 받지 않아 타입이 맞지 않을 때 panic이 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

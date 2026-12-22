@@ -1,0 +1,26 @@
+id: go-basics.interfaces.wrapping.tf-custom-error
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.error.custom, weight: 1 }
+tags: [error, custom, interface]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`type MyErr struct{}`에 `func (e MyErr) String() string { return "문제" }`만 구현하면 `MyErr{}`를 `error` 값으로 쓸 수 있다.'
+  answer: false
+  misconceptionIfWrong: go.mc.custom-error-string-method
+misconceptions: [go.mc.custom-error-string-method]
+hints:
+  - '`error` 인터페이스가 요구하는 메서드 이름을 떠올려 보세요.'
+  - '`error`가 요구하는 메서드는 `String() string`이 아니라 `Error() string`이에요.'
+  - '`String() string`만 구현하면 `error`를 만족하지 못해요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  `error` 인터페이스가 요구하는 메서드는 `Error() string`이에요. `String() string`만 구현하면 `MyErr`는 `error`를 만족하지 못해요. `func (e MyErr) Error() string`을 구현해야 `error` 값으로 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

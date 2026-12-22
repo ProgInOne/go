@@ -1,0 +1,233 @@
+<Section kind="objectives">
+- `error`가 `Error() string` 메서드를 가진 인터페이스이고, 직접 만든 타입도 `error`를 만족할 수 있다는 것을 설명할 수 있어요.
+- `errors.New`와 `fmt.Errorf`로 오류 값을 만들고, 같은 메시지의 오류 값이 서로 다르다는 것을 구분할 수 있어요.
+- 함수에서 `(값, error)`로 오류를 반환하고 호출한 쪽에서 `if err != nil`로 확인할 수 있어요.
+- `error`를 무시하거나 panic으로 처리하는 코드의 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.interface.definition">인터페이스 정의와 암묵적 구현</ConceptLink>
+- <ConceptLink to="go.func.multiple-returns">여러 반환값</ConceptLink>
+- <ConceptLink to="go.if.branches">if 조건문</ConceptLink>
+</Section>
+
+<Section kind="intro">
+함수가 일을 하다가 실패할 때가 있어요. 나눗셈에서 0으로 나누거나, 문자열을 숫자로 바꾸지 못하거나, 조건에 맞지 않는 입력을 받은 경우예요. Go는 이런 실패를 **오류 값**으로 돌려줘요. 오류도 결국 값이라서 반환값으로 주고받고, 호출한 쪽이 확인해 처리해요.
+
+이 단원에서는 <ConceptLink to="go.error.interface">error 인터페이스와 Error() string</ConceptLink>, 오류 값을 만드는 <ConceptLink to="go.error.create">errors.New와 fmt.Errorf</ConceptLink>, 그리고 <ConceptLink to="go.error.return">오류 반환 관례</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### error 인터페이스와 Error() string
+
+`error`는 Go에 미리 정의된 인터페이스예요. 메서드를 하나만 요구해요.
+
+```go
+type error interface {
+	Error() string
+}
+```
+
+그래서 `Error() string` 메서드를 구현한 타입이면 무엇이든 `error` 값으로 쓸 수 있어요. 오류가 있는지는 `nil`과 비교하고, 메시지는 `err.Error()`나 `fmt.Println(err)`로 읽어요.
+
+```go
+var err error = errors.New("파일을 찾을 수 없어요")
+fmt.Println(err == nil, err.Error()) // false 파일을 찾을 수 없어요
+```
+
+`error`는 문자열 그 자체가 아니라 인터페이스 값이에요. 그래서 `err == "파일을 찾을 수 없어요"`처럼 문자열과 바로 비교하면 `mismatched types` 컴파일 오류가 나요. 오류를 확인할 때는 `err != nil`이나 다음 단원에서 배우는 `errors.Is`를 써요.
+
+### errors.New와 fmt.Errorf로 오류 만들기
+
+오류 값은 `errors` 패키지의 `errors.New`로 만들거나, `fmt.Errorf`로 서식을 적용해 만들 수 있어요.
+
+```go
+var ErrEmpty = errors.New("비어 있어요")
+err := fmt.Errorf("값 %d가 범위를 벗어났어요", 120)
+fmt.Println(ErrEmpty)
+fmt.Println(err)
+```
+
+- `errors.New("메시지")`는 메시지만 가진 `error` 값을 만들어요.
+- `fmt.Errorf("서식", 인수...)`는 `fmt.Sprintf`처럼 서식을 적용하지만 반환값은 문자열이 아니라 `error` 값이에요.
+- `errors.New`는 호출할 때마다 새 오류 값을 만들어요. 메시지가 같아도 `a == b`는 `false`이고, `a.Error() == b.Error()`는 `true`예요.
+
+### 오류 반환 관례
+
+실패할 수 있는 함수는 보통 마지막 반환값으로 `error`를 둬요. 성공하면 `nil`, 실패하면 오류 값을 돌려줘요.
+
+```go
+func half(n int) (int, error) {
+	if n < 0 {
+		return 0, errors.New("음수는 반으로 나눌 수 없어요")
+	}
+	return n / 2, nil
+}
+
+v, err := half(10)
+if err != nil {
+	fmt.Println("실패:", err)
+	return
+}
+fmt.Println("결과:", v)
+```
+
+호출한 쪽은 `if err != nil`로 오류가 있는지 확인해요. 오류가 있으면 호출자에게 그대로 `return err`로 넘기거나, 메시지를 남기고 쓸 수 있는 제로 값과 함께 돌려줘요. 오류를 확인하지 않고 `v`만 쓰면 오류일 때 제로 값이 조용히 쓰이고, `err`를 버리기 위해 `_`로 받아도 마찬가지예요. 오류 상황에서 보통은 `panic`을 내지 않고 `error`를 반환해요. `panic`은 프로그램이 계속 실행되기 어려운 예외적인 경우에만 써요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="error-interface" lang="go" predict>
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	err := errors.New("파일을 찾을 수 없어요")
+	fmt.Println(err)
+	fmt.Println(err.Error())
+	fmt.Println(err == nil)
+	fmt.Println(err.Error() == "파일을 찾을 수 없어요")
+}
+```
+
+</RunnableExample>
+
+다음 예제는 `errors.New`와 `fmt.Errorf`로 만든 오류 값을 비교해 봐요.
+
+<RunnableExample id="create-errors" lang="go" predict>
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	a := errors.New("같은 메시지")
+	b := errors.New("같은 메시지")
+	fmt.Println(a == b)
+	fmt.Println(a.Error() == b.Error())
+
+	err := fmt.Errorf("값 %d: 허용 범위를 벗어났어요", 120)
+	fmt.Println(err)
+	fmt.Println(err.Error())
+}
+```
+
+</RunnableExample>
+
+마지막으로 함수에서 오류를 반환하고 호출한 쪽에서 확인해 봐요.
+
+<RunnableExample id="return-errors" lang="go" predict>
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+var ErrNegative = errors.New("음수는 나눌 수 없어요")
+
+func half(n int) (int, error) {
+	if n < 0 {
+		return 0, ErrNegative
+	}
+	if n%2 != 0 {
+		return 0, fmt.Errorf("%d는 짝수가 아니에요", n)
+	}
+	return n / 2, nil
+}
+
+func main() {
+	v, err := half(10)
+	fmt.Println(v, err)
+
+	v, err = half(7)
+	fmt.Println(v, err != nil, err)
+
+	v, err = half(-4)
+	fmt.Println(v, err == ErrNegative)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`error-interface` 예제에서 `err`는 `errors.New`가 만든 `error` 값이에요. `fmt.Println(err)`은 `err.Error()`를 부르므로 같은 메시지를 출력해요. `err == nil`은 `false`이고, `err.Error()`를 문자열과 비교하면 `true`가 나와요. 출력은 `파일을 찾을 수 없어요` 두 줄, `false`, `true`예요.
+
+`create-errors` 예제에서 `a`와 `b`는 메시지가 같지만 `errors.New`를 각각 불렀으므로 서로 다른 값이에요. 그래서 `a == b`는 `false`, `a.Error() == b.Error()`는 `true`예요. `fmt.Errorf`는 `%d`에 `120`을 넣은 `error`를 만들어요. `fmt.Println(err)`과 `err.Error()` 모두 `값 120: 허용 범위를 벗어났어요`를 출력해요.
+
+`return-errors` 예제에서 `half(10)`은 `5`와 `nil`을 반환해 `5 <nil>`을 출력해요. `half(7)`은 짝수가 아니라 `0`과 새 오류를 돌려주고, `err != nil`이 `true`라서 `0 true 7는 짝수가 아니에요`가 출력돼요. `half(-4)`는 `ErrNegative`를 그대로 반환해 `err == ErrNegative`가 `true`이고 `0 true`가 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.error-is-string">
+<Wrong>`error`는 문자열이라서 `err == "파일을 찾을 수 없어요"`처럼 문자열과 바로 비교할 수 있다.</Wrong>
+<Actual>`error`는 `Error() string` 메서드를 가진 인터페이스예요. 문자열과 비교하면 `mismatched types` 컴파일 오류가 나요.</Actual>
+<Right>오류의 유무는 `err != nil`로 확인하고, 메시지를 비교해야 하면 `err.Error()`를 쓰거나 다음 단원에서 배우는 `errors.Is`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.error-not-customizable">
+<Wrong>`error`는 표준 라이브러리에서 만든 타입이라서 직접 만든 타입은 `error` 값으로 쓸 수 없다.</Wrong>
+<Actual>`Error() string` 메서드를 구현한 타입이면 어떤 타입이든 암묵적으로 `error` 인터페이스를 만족해요. 그래서 사용자 정의 오류 타입을 만들 수 있어요.</Actual>
+<Right>`error`가 필요하면 `Error() string` 메서드를 가진 타입을 만들고, 그 값을 `error` 변수나 반환값으로 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.errors-new-equal-by-message">
+<Wrong>`a := errors.New("실패")`와 `b := errors.New("실패")`는 메시지가 같으므로 `a == b`가 `true`다.</Wrong>
+<Actual>`errors.New`는 호출할 때마다 새 오류 값을 만들어요. 메시지가 같아도 서로 다른 값이라서 `a == b`는 `false`고, `a.Error() == b.Error()`는 `true`예요.</Actual>
+<Right>같은 오류를 여러 곳에서 비교해야 하면 package 수준 변수에 담아 두고 그 값을 돌려주거나, 다음 단원에서 배우는 `errors.Is`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.errorf-returns-string">
+<Wrong>`fmt.Errorf`는 `fmt.Sprintf`처럼 서식으로 만든 문자열을 반환한다.</Wrong>
+<Actual>`fmt.Errorf`는 서식을 적용한 `error` 값을 반환해요. 문자열이 필요하면 `fmt.Sprintf`를 쓰거나 오류를 `Error()`로 읽어요.</Actual>
+<Right>오류를 만들 때는 `fmt.Errorf`를 쓰고, 반환 타입이 `error`라는 점을 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.error-panic-instead">
+<Wrong>함수 안에서 문제를 발견하면 `error`를 반환하지 않고 `panic`으로 멈추는 것이 Go의 기본 관례다.</Wrong>
+<Actual>Go에서는 오류를 값으로 반환해 호출한 쪽이 처리하게 하는 것이 관례예요. `panic`은 프로그램이 계속 실행되기 어려운 예외적인 상황에만 써요.</Actual>
+<Right>실패할 수 있는 함수는 `(값, error)`로 반환하고, 문제가 있으면 쓸 수 있는 제로 값과 `error`를 돌려줘요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.error-unchecked">
+<Wrong>`v, err := f()`에서 `err`를 확인하지 않고 `v`만 쓰면, 오류일 때 Go가 자동으로 panic을 낸다.</Wrong>
+<Actual>`error`를 확인하지 않으면 오류가 있어도 프로그램은 제로 값과 함께 계속 실행돼요. 호출한 쪽이 `if err != nil`로 직접 확인해야 해요.</Actual>
+<Right>값과 `error`를 함께 받았으면 `err != nil`을 먼저 확인하고, 오류가 있으면 처리하거나 호출자에게 `return err`로 넘겨요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+Go 표준 라이브러리에는 `(값, error)`를 반환하는 함수가 아주 많아요. `strconv.Atoi`나 파일 열기처럼 실패할 수 있는 일은 호출한 뒤 바로 `if err != nil`로 확인해요. 라이브러리 함수를 감싸는 함수는 받은 오류를 그대로 `return err`로 넘기거나, 상황을 덧붙여 새 오류로 돌려줘요. 오류를 화면에 출력하고 `nil`을 반환하면 호출한 쪽은 성공으로 오해하니, 오류는 반환값으로 넘겨요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.interfaces.errors.check-01-return-error" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `error` 인터페이스, 오류 값 만들기, 오류 반환 관례를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `error`는 `Error() string` 메서드 하나를 가진 내장 인터페이스이고, 오류의 유무는 `nil`과 비교해 확인해요.
+- `errors.New`는 메시지만 가진 새 오류를, `fmt.Errorf`는 서식을 적용한 `error` 값을 만들어요. `errors.New`로 만든 오류는 메시지가 같아도 서로 다른 값이에요.
+- 실패할 수 있는 함수는 `(값, error)`로 `error`를 마지막에 두고, 호출한 쪽은 `if err != nil`로 확인해 처리하거나 `return err`로 넘겨요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 원래 오류를 보존하면서 메시지를 덧붙이는 <ConceptLink to="go.error.wrap">%w로 감싸기와 errors.Is</ConceptLink>, 추가 정보를 가진 <ConceptLink to="go.error.custom">사용자 정의 오류와 errors.As</ConceptLink>, 그리고 <ConceptLink to="go.error.unwrap">Unwrap과 오류 체인</ConceptLink>을 배워요.
+</Section>

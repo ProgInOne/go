@@ -1,0 +1,62 @@
+id: go-basics.interfaces.interfaces.predict-interface-values
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, implicit, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    type Animal interface {
+    	Sound() string
+    }
+
+    type Dog struct {
+    	Name string
+    }
+
+    func (d Dog) Sound() string {
+    	return d.Name + ": 멍멍"
+    }
+
+    type Cat struct {
+    	Name string
+    }
+
+    func (c Cat) Sound() string {
+    	return c.Name + ": 야옹"
+    }
+
+    func main() {
+    	animals := []Animal{Dog{Name: "초코"}, Cat{Name: "나비"}}
+    	for _, a := range animals {
+    		fmt.Println(a.Sound())
+    	}
+    	fmt.Println(animals[0].Sound())
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`Dog`과 `Cat`은 각각 `Sound() string` 메서드를 구현해서 `Animal`을 만족해요.'
+  - '`animals`를 순회하며 `a.Sound()`를 부르면 `a`에 담긴 값의 동적 타입이 메서드를 불러요.'
+  - '마지막 줄은 `animals[0]`에 담긴 `Dog`의 `Sound()`를 다시 부른 거예요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  초코: 멍멍
+  나비: 야옹
+  초코: 멍멍
+  ```
+
+  `Dog`과 `Cat`은 둘 다 `Sound() string` 메서드를 구현했으므로 인터페이스 이름을 따로 적지 않았어도 `Animal`을 만족해요. `animals`를 순회하며 각 원소에 `Sound()`를 부르면 첫째 줄 `초코: 멍멍`, 둘째 줄 `나비: 야옹`이 출력돼요. 마지막 `animals[0].Sound()`는 다시 `초코: 멍멍`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
