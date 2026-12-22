@@ -9,6 +9,8 @@ prompt: |
   맵 `m`의 키를 모아 사전순으로 정렬한 `[]string`을 돌려주는 `SortedKeys` 함수를 완성하세요.
 
   키가 없는 맵이라면 빈 슬라이스 `[]string{}`를 돌려주세요.
+
+  `make`로 키 슬라이스를 만들고, `range`로 키를 모은 뒤 `sort.Strings`로 정렬하세요.
 spec:
   entry: SortedKeys
   starter: |
@@ -43,7 +45,7 @@ spec:
       description: '빈 맵은 빈 슬라이스'
     - id: uses-make-sort
       kind: source
-      description: '`make`로 슬라이스를 만들고 `sort.Strings`로 정렬함'
+      description: '`make`로 슬라이스를 만들고 `range`로 키를 모은 뒤 `sort.Strings`로 정렬함'
       require:
         - { call: make }
         - { call: sort.Strings }

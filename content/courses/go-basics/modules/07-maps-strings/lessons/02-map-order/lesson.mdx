@@ -47,7 +47,7 @@ for _, name := range keys {
 }
 ```
 
-`keys := make([]string, len(ages))`처럼 길이를 `len(ages)`로 만들면 빈 문자열이 그 자리에 들어 있어요. 거기에 `append`를 하면 빈 문자열 앞뒤로 키가 붙어요. 길이는 `0`, 용량을 `len(ages)`로 만들어요. `sort.Strings(keys)`는 키 슬라이스만 정렬하고 맵 자체를 정렬하지는 않아요.
+`keys := make([]string, len(ages))`처럼 길이를 `len(ages)`로 만들면 빈 문자열이 그 자리에 들어 있어요. 거기에 `append`를 하면 빈 문자열들 뒤에 키가 붙어요. 길이는 `0`, 용량을 `len(ages)`로 만들어요. `sort.Strings(keys)`는 키 슬라이스만 정렬하고 맵 자체를 정렬하지는 않아요.
 
 ### 맵을 복사하면 같은 맵을 가리킴
 

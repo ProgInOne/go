@@ -158,7 +158,7 @@ func main() {
 
 `struct-copy` 예제에서는 `b := a`가 `a`의 필드 값을 복사해요. 그래서 `b.X = 10`은 `b`만 바꾸고 `a`는 `{1 2}`, `b`는 `{10 2}`를 출력해요. `move(a)`도 `a`의 복사본을 받아 `p.X`를 바꾸고 그 복사본을 반환해요. `a`는 `{1 2}` 그대로이고 `c`는 `{2 2}`라서 마지막 줄은 `{1 2} {2 2}`를 출력해요.
 
-`struct-type-error` 예제는 실행되지 않고 컴파일 오류가 나요. `Point`와 `Pair`는 필드 모양이 같아도 서로 다른 타입이라서 `var q Pair = p`에서 `cannot use p (variable of type Point) as Pair value` 같은 오류가 나요. 타입을 바꾸려면 `Pair(p)`처럼 변환해요.
+`struct-type-error` 예제는 실행되지 않고 컴파일 오류가 나요. `Point`와 `Pair`는 필드 모양이 같아도 서로 다른 타입이라서 `var q Pair = p`에서 `cannot use p (variable of struct type Point) as Pair value in variable declaration` 같은 오류가 나요. 타입을 바꾸려면 `Pair(p)`처럼 변환해요.
 </Section>
 
 <Section kind="pitfalls">

@@ -9,6 +9,8 @@ prompt: |
   맵 `m`의 항목을 키 사전순으로 정렬해 `"키=값"` 형태의 문자열 슬라이스로 돌려주는 `SortedEntries` 함수를 완성하세요.
 
   예를 들어 `map[string]int{"b": 2, "a": 1}`은 `[]string{"a=1", "b=2"}`를 돌려줘야 해요.
+
+  키를 모아 `sort.Strings`로 정렬하고, `range`로 돌며 `fmt.Sprintf`로 문자열을 만들어 `append`하세요.
 spec:
   entry: SortedEntries
   starter: |
@@ -50,7 +52,7 @@ spec:
       description: '빈 맵은 빈 슬라이스'
     - id: uses-sort-keys
       kind: source
-      description: '키를 모아 정렬하고 `range`로 결과를 만듦'
+      description: '키를 모아 정렬하고 `range`로 돌며 `fmt.Sprintf`와 `append`로 결과를 만듦'
       require:
         - { call: sort.Strings }
         - { call: fmt.Sprintf }

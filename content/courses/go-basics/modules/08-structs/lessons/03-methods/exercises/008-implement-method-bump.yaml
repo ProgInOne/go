@@ -6,7 +6,7 @@ concepts:
 tags: [method, call, implement]
 estimatedSeconds: 130
 prompt: |
-  값 `n`으로 `Counter`를 만들고 `Inc`를 두 번 불러 늘어난 값을 `Value`로 돌려주는 `Bump` 함수를 완성하세요. `Counter`와 메서드는 주어져 있어요.
+  값 `n`으로 `c := Counter{N: n}`을 만들고 `c.Inc()`를 두 번 불러 늘어난 값을 `c.Value()`로 돌려주는 `Bump` 함수를 완성하세요. `Counter`와 메서드는 주어져 있어요.
 spec:
   entry: Bump
   starter: |

@@ -8,7 +8,7 @@ estimatedSeconds: 220
 prompt: |
   문자열 슬라이스 `words`에서 각 단어가 몇 번 나왔는지 세어 맵으로 돌려주는 `CountWords` 함수를 완성하세요.
 
-  `make(map[string]int)`로 맵을 만들고, 단어를 키로 개수를 세세요.
+  `make(map[string]int)`로 맵을 만들고, `range`로 단어를 돌며 단어를 키로 개수를 세세요.
 spec:
   entry: CountWords
   starter: |

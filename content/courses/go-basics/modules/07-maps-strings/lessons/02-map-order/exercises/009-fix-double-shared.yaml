@@ -61,7 +61,7 @@ spec:
       require:
         - { call: make }
         - { range: true }
-  maxEditDistance: 10
+  maxEditDistance: 14
   bugMisconception: go.mc.map-assign-copies
 misconceptions: [go.mc.map-assign-copies]
 hints:

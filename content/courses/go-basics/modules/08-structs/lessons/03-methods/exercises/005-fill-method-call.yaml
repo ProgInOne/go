@@ -30,7 +30,7 @@ spec:
 misconceptions: [go.mc.pointer-method-needs-amp]
 hints:
   - '`c`는 변수라서 주소가 있어요.'
-  - '주소가 있는 변수에서는 포인터 수신자 메서드를 `c.Inc()`처럼 바로 불러요.'
+  - '주소가 있는 변수에서는 `&`를 쓰지 않고 포인터 수신자 메서드를 바로 불러요.'
   - '컴파일러가 `c.Inc()`를 `(&c).Inc()`로 자동으로 바꿔 줘요.'
 explanation: |
   빈칸에는 `c.Inc()`가 들어가요.
