@@ -1,0 +1,43 @@
+id: go-basics.structs.structs.fill-struct-copy
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, fill-blank]
+estimatedSeconds: 60
+prompt: 빈칸에 `bump`가 복사본 `c`의 `N`을 1 늘리는 코드를 채워 `1 2`가 출력되도록 하세요.
+spec:
+  mode: text
+  template: |
+    type Counter struct {
+    	N int
+    }
+
+    func bump(c Counter) Counter {
+    	{{blank:op}}
+    	return c
+    }
+
+    func main() {
+    	a := Counter{N: 1}
+    	b := bump(a)
+    	fmt.Println(a.N, b.N)
+    }
+  blanks:
+    - id: op
+      accept: ['c.N++', 'c.N += 1', 'c.N = c.N + 1']
+      width: 16
+misconceptions: [go.mc.struct-arg-modifies-caller]
+hints:
+  - '`bump`은 `Counter` 값을 복사해서 매개변수 `c`로 받아요.'
+  - '`c.N`을 1 늘리면 복사본 `c`만 바뀌고 `a`는 그대로예요.'
+  - '`c.N++`처럼 `c.N`을 1 늘리는 코드를 써요.'
+explanation: |
+  빈칸에는 `c.N++`(또는 같은 뜻의 `c.N += 1`, `c.N = c.N + 1`)이 들어가요.
+
+  `bump(a)`는 `a`의 복사본을 `c`로 받아요. `c.N`을 1 늘리면 복사본의 `N`만 `2`가 되고 원래 `a.N`은 `1` 그대로예요. `bump`는 바뀐 복사본을 반환하므로 `fmt.Println(a.N, b.N)`은 `1 2`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

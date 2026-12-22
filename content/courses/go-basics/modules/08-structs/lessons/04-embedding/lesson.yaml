@@ -1,0 +1,15 @@
+id: go-basics.structs.embedding
+title: 임베딩과 생성자
+summary: 구조체 임베딩과 승격된 필드·메서드, 생성자 함수 NewXxx와 초기화 관례를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.struct.embedding, go.struct.constructor]
+objectives:
+  - 구조체를 임베딩하고 승격된 필드와 메서드를 사용할 수 있다.
+  - 임베딩이 상속과 어떻게 다른지 설명할 수 있다.
+  - '`NewXxx` 생성자 함수와 `&T{...}` 반환 관례를 사용할 수 있다.'
+  - '`new`와 생성자 함수의 역할 차이를 설명하고 실수를 고칠 수 있다.'
+practice:
+  targetCount: 10

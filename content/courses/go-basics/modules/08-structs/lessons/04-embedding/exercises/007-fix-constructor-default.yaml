@@ -1,0 +1,69 @@
+id: go-basics.structs.embedding.fix-constructor-default
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, fix-bug]
+estimatedSeconds: 130
+prompt: |
+  아래 프로그램에서 `NewConfig`로 만든 설정의 기본 포트는 `8080`이어야 해요. `cfg.Port++` 뒤 `localhost 8081`이 출력되어야 하는데 `localhost 1`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`localhost 8081`이 출력되어야 하는데 `localhost 1`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Config struct {
+    	Host string
+    	Port int
+    }
+
+    func NewConfig(host string) *Config {
+    	return &Config{Host: host}
+    }
+
+    func main() {
+    	cfg := NewConfig("localhost")
+    	cfg.Port++
+    	fmt.Println(cfg.Host, cfg.Port)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Config struct {
+    	Host string
+    	Port int
+    }
+
+    func NewConfig(host string) *Config {
+    	return &Config{Host: host, Port: 8080}
+    }
+
+    func main() {
+    	cfg := NewConfig("localhost")
+    	cfg.Port++
+    	fmt.Println(cfg.Host, cfg.Port)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "localhost 8081"
+      description: '`localhost 8081`이 출력됨'
+  maxEditDistance: 6
+misconceptions: []
+hints:
+  - '`NewConfig`가 만든 `Config`의 `Port`는 적지 않았으므로 제로 값 `0`이에요.'
+  - '생성자 함수가 기본 포트 `8080`을 채우도록 해요.'
+  - '`return &Config{Host: host, Port: 8080}`처럼 `Port` 필드를 추가해요.'
+explanation: |
+  `NewConfig`가 기본 포트를 채우도록 고치면 돼요.
+
+  지금은 `Port`를 적지 않아서 제로 값 `0`이 들어가고, `cfg.Port++` 뒤에는 `1`이 출력돼요. 생성자 함수에서 `Port: 8080`을 채우면 `cfg.Port++` 뒤 `8081`이 되어 `localhost 8081`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

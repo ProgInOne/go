@@ -1,0 +1,26 @@
+id: go-basics.structs.embedding.tf-constructor-new
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, new]
+estimatedSeconds: 35
+prompt: '`new`와 구조체 초기화에 대한 다음 설명이 맞는지 판단하세요.'
+spec:
+  statement: '`p := new(Person)`을 하면 `p.Name`에 원하는 문자열을 함께 지정할 수 있다.'
+  answer: false
+  misconceptionIfWrong: go.mc.new-sets-fields
+misconceptions: [go.mc.new-sets-fields]
+hints:
+  - '`new(T)`가 돌려주는 값이 무엇인지 떠올려 보세요.'
+  - '`new(Person)`은 필드를 모두 제로 값으로 채운 `*Person`을 돌려줘요.'
+  - '필드 값을 지정하려면 `&Person{Name: "고퍼"}` 리터럴이나 `NewPerson` 생성자 함수를 써요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  `new(Person)`은 모든 필드를 제로 값으로 채운 `*Person`을 돌려줄 뿐, 필드 값을 인수로 받지 않아요. 필드를 지정하려면 `&Person{Name: "고퍼"}`처럼 리터럴을 쓰거나 값을 받아 채우는 `NewPerson(...)` 생성자 함수를 만들어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

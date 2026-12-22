@@ -1,0 +1,58 @@
+id: go-basics.structs.embedding.parsons-embedding
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding, parsons]
+estimatedSeconds: 130
+prompt: |
+  `Animal`을 `Dog`에 임베딩하고 승격된 필드와 메서드를 써서 두 줄을 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  고퍼
+  안녕 고퍼
+  ```
+spec:
+  lines:
+    - { id: pkg, code: 'package main' }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: animal-sig, code: 'type Animal struct {' }
+    - { id: name-field, code: 'Name string' }
+    - { id: close-animal, code: '}' }
+    - { id: hello-sig, code: 'func (a Animal) Hello() string {' }
+    - { id: hello-ret, code: 'return "안녕 " + a.Name' }
+    - { id: close-hello, code: '}' }
+    - { id: dog-sig, code: 'type Dog struct {' }
+    - { id: embed, code: 'Animal' }
+    - { id: close-dog, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: init, code: 'd := Dog{Animal: Animal{Name: "고퍼"}}' }
+    - { id: out-name, code: 'fmt.Println(d.Name)' }
+    - { id: out-hello, code: 'fmt.Println(d.Hello())' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: named-field
+      code: 'Animal Animal'
+      replaces: embed
+      misconception: go.mc.promoted-field-unavailable
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        고퍼
+        안녕 고퍼
+      description: '`고퍼`와 `안녕 고퍼`가 차례로 출력됨'
+misconceptions: [go.mc.promoted-field-unavailable]
+hints:
+  - '`type Dog struct { Animal }`처럼 타입 이름만 적으면 `Animal`이 임베딩돼요.'
+  - '`d := Dog{Animal: Animal{Name: "고퍼"}}`로 안쪽 `Animal`을 채워요.'
+  - '`d.Name`과 `d.Hello()`는 임베딩한 `Animal`의 필드와 메서드로 승격돼요.'
+explanation: |
+  `package main` → `import "fmt"` → `type Animal struct { ... }` → `func (a Animal) Hello() string { ... }` → `type Dog struct { Animal }` → `func main() { ... }` 순서예요.
+
+  `Dog` 안에 `Animal`을 이름 없이 적어 임베딩했어요. 그래서 `d.Name`은 `d.Animal.Name`으로 승격되고 `d.Hello()`는 `Animal`의 메서드 호출로 승격돼요. 방해 조각 `Animal Animal`을 쓰면 `Animal`이 이름 있는 필드가 되어 `d.Name`과 `d.Hello()`가 승격되지 않아 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

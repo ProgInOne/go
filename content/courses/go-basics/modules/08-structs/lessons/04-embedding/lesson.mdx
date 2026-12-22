@@ -1,0 +1,230 @@
+<Section kind="objectives">
+- 구조체를 임베딩하고 승격된 필드와 메서드를 사용할 수 있어요.
+- 임베딩이 상속과 어떻게 다른지 설명할 수 있어요.
+- `NewXxx` 생성자 함수와 `&T{...}` 반환 관례를 사용할 수 있어요.
+- `new`와 생성자 함수의 역할 차이를 설명하고 실수를 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.struct.type-literal">구조체 타입과 리터럴</ConceptLink>
+- <ConceptLink to="go.method.receivers">값 수신자와 포인터 수신자</ConceptLink>
+- <ConceptLink to="go.pointer.address-deref">주소 연산자와 역참조</ConceptLink>
+- <ConceptLink to="go.pointer.nil">`nil` 포인터와 `new`</ConceptLink>
+</Section>
+
+<Section kind="intro">
+비슷한 필드와 메서드를 여러 구조체가 함께 쓰고 싶을 때 모든 구조체에 같은 필드를 반복해서 적을 수는 없어요. Go에서는 구조체 안에 다른 구조체 타입을 **임베딩**해서 필드와 메서드를 재사용해요. 또 구조체를 만들 때 기본값을 채우거나 포인터로 돌려주는 **생성자 함수**를 자주 함께 써요.
+
+이 단원에서는 <ConceptLink to="go.struct.embedding">구조체 임베딩과 승격된 필드·메서드</ConceptLink>, <ConceptLink to="go.struct.constructor">생성자 함수 `NewXxx`와 초기화 관례</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 구조체 임베딩과 승격된 필드·메서드
+
+구조체 필드를 적을 때 이름을 생략하고 타입만 적으면 그 타입이 **임베딩**돼요. 임베딩한 타입의 필드와 메서드는 바깥 구조체로 **승격**되어 바로 접근할 수 있어요.
+
+```go
+type Animal struct {
+	Name string
+}
+
+func (a Animal) Speak() string {
+	return a.Name + " 소리"
+}
+
+type Dog struct {
+	Animal
+	Breed string
+}
+
+d := Dog{Animal: Animal{Name: "고퍼"}, Breed: "포메"}
+fmt.Println(d.Name)    // 고퍼
+fmt.Println(d.Speak()) // 고퍼 소리
+fmt.Println(d.Animal)  // {고퍼}
+```
+
+- `Dog` 안에 `Animal`을 필드 이름 없이 적었어요. 이것이 임베딩이에요. `Dog`에는 이름 없는 필드 `Animal`이 들어 있고, 타입 이름인 `Animal`로 접근할 수도 있어요.
+- `Animal`의 필드 `Name`이 `Dog`로 승격되어 `d.Name`으로 바로 읽고 쓸 수 있어요. `Animal`의 메서드 `Speak`도 `d.Speak()`로 바로 부를 수 있어요. `Animal`이 포인터 수신자 메서드를 가지면 `d`가 주소 있는 변수일 때 그 메서드도 승격돼요.
+- 임베딩은 상속이 아니에요. `Dog` 안에 `Animal` 값이 필드로 들어 있을 뿐이고, 같은 저장 공간의 필드를 승격된 이름으로 편하게 쓰는 거예요. 그래서 `d.Name = "지수"`는 `d.Animal.Name`을 바꿔요.
+- 바깥 구조체에 같은 이름의 필드가 있으면 바깥 필드가 우선하고, 안쪽 필드는 `d.Animal.Name`처럼 임베딩한 필드 이름으로 접근해요.
+
+### 생성자 함수 `NewXxx`와 초기화 관례
+
+Go에는 클래스나 생성자 문법이 없어요. 대신 `NewT`처럼 이름 붙인 일반 함수를 만들어 구조체를 초기화해요.
+
+```go
+type Config struct {
+	Host string
+	Port int
+}
+
+func NewConfig(host string) *Config {
+	return &Config{Host: host, Port: 8080}
+}
+
+cfg := NewConfig("localhost")
+fmt.Println(cfg.Host, cfg.Port) // localhost 8080
+```
+
+- `NewConfig`는 필드를 채운 `Config`를 만들고 `&Config{...}`로 그 주소를 반환해요. 포인터로 돌려주면 호출한 쪽에서 메서드나 대입으로 같은 구조체를 다룰 수 있어요.
+- 생성자 함수는 필수 값을 받아 넣거나, `""`·`0` 같은 입력을 기본값으로 바꾸거나, 포인터 반환이 필요한지를 한곳에 모아요.
+- `new(Config)`는 필드를 모두 제로 값으로 채운 `*Config`를 돌려줄 뿐 인수를 받아 필드를 채우지 못해요. 값을 지정하려면 `&Config{Host: "localhost", Port: 8080}`처럼 리터럴을 써요.
+- 구조체는 `var c Config`처럼 제로 값으로 만들어도 바로 쓸 수 있어요. 제로 값이 곧 기본값으로 괜찮다면 생성자 함수가 꼭 필요하지는 않아요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="embedding-basics" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+type Animal struct {
+	Name string
+}
+
+func (a Animal) Speak() string {
+	return a.Name + "이(가) 소리를 내요"
+}
+
+func (a *Animal) Rename(name string) {
+	a.Name = name
+}
+
+type Dog struct {
+	Animal
+	Breed string
+}
+
+func main() {
+	d := Dog{Animal: Animal{Name: "고퍼"}, Breed: "포메라니안"}
+	fmt.Println(d.Name, d.Breed)
+	fmt.Println(d.Speak())
+	d.Rename("지수")
+	fmt.Println(d.Name, d.Animal.Name)
+}
+```
+
+</RunnableExample>
+
+생성자 함수와 포인터 반환을 확인해 봐요.
+
+<RunnableExample id="constructor-basics" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+type User struct {
+	Name string
+	Age  int
+}
+
+func NewUser(name string) *User {
+	return &User{Name: name, Age: 1}
+}
+
+func (u *User) Birthday() {
+	u.Age++
+}
+
+func main() {
+	u := NewUser("고퍼")
+	fmt.Println(u.Name, u.Age)
+	u.Birthday()
+	fmt.Println(u.Name, u.Age)
+}
+```
+
+</RunnableExample>
+
+`new`는 제로 값 구조체를 가리키는 포인터를 돌려줘요.
+
+<RunnableExample id="new-zero" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+type Config struct {
+	Host string
+	Port int
+}
+
+func main() {
+	c := new(Config)
+	fmt.Printf("%q %d\n", c.Host, c.Port)
+	p := &Config{Host: "localhost", Port: 8080}
+	fmt.Println(p.Host, p.Port)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`embedding-basics` 예제부터 따라가 봐요.
+
+1. `type Dog struct { Animal; Breed string }`으로 `Animal`을 임베딩했어요. `Dog` 안에 `Animal`이 이름 없는 필드로 들어 있어요.
+1. `d := Dog{Animal: Animal{Name: "고퍼"}, Breed: "포메라니안"}`로 값을 만들어요. `Name`은 `Animal`의 필드지만 승격되어 `d.Name`으로 읽을 수 있어요. 첫 출력은 `고퍼 포메라니안`이에요.
+1. `d.Speak()`는 `Animal`의 메서드가 `Dog`로 승격되어 바로 부를 수 있어요. `a.Name`이 `고퍼`라서 `고퍼이(가) 소리를 내요`를 출력해요.
+1. `d.Rename("지수")`는 `Animal`의 포인터 수신자 메서드예요. `d`가 변수라서 `d.Animal`의 주소로 승격 호출되고, `d.Animal.Name`이 `지수`로 바뀌어요. 마지막 출력은 `지수 지수`예요.
+
+`constructor-basics` 예제에서 `NewUser("고퍼")`는 `Name`이 `고퍼`이고 `Age`가 기본값 `1`인 `*User`를 돌려줘요. 첫 출력은 `고퍼 1`이에요. `u.Birthday()`는 포인터 수신자 메서드라서 `u.Age`를 `2`로 바꾸고, 두 번째 출력은 `고퍼 2`예요.
+
+`new-zero` 예제에서 `new(Config)`는 모든 필드가 제로 값인 `*Config`를 돌려줘요. `Host`는 `""`, `Port`는 `0`이라서 첫 줄은 `"" 0`을 출력해요. `&Config{Host: "localhost", Port: 8080}`은 필드를 지정한 리터럴의 주소라서 두 번째 줄은 `localhost 8080`을 출력해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.embedding-inheritance">
+<Wrong>구조체 임베딩은 상속이라서 `Dog`가 `Animal`의 필드를 자기 것으로 복사해 가진다.</Wrong>
+<Actual>임베딩은 `Dog` 안에 `Animal` 값을 이름 없는 필드로 넣는 거예요. 필드와 메서드를 `d.Name`, `d.Speak()`처럼 바로 쓰도록 승격해 줄 뿐이고, `d.Animal`과 같은 저장 공간이에요.</Actual>
+<Right>임베딩은 안쪽 구조체를 품고 승격 이름을 제공한다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.promoted-field-unavailable">
+<Wrong>`Employee`에 `Person`을 임베딩하면 `e.Name`은 컴파일 오류라서 `e.Person.Name`으로만 접근해야 한다.</Wrong>
+<Actual>임베딩된 타입의 필드와 메서드는 바깥 구조체로 승격되어 `e.Name`처럼 바로 접근할 수 있어요. 이름이 겹칠 때만 `e.Person.Name`처럼 임베딩 필드 이름을 써요.</Actual>
+<Right>임베딩한 구조체의 필드와 메서드는 바깥 구조체에서 바로 부를 수 있어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.new-sets-fields">
+<Wrong>`new(Person)`처럼 쓰면 `Name`과 `Age`에 원하는 값을 함께 정할 수 있다.</Wrong>
+<Actual>`new(T)`는 필드를 모두 제로 값으로 채운 `*T`만 돌려줘요. 필드 값을 지정하려면 `&Person{...}` 리터럴을 쓰거나 값을 받는 `NewPerson(...)` 생성자 함수를 만들어요.</Actual>
+<Right>필드를 지정해서 만들 때는 `&T{...}` 리터럴이나 `NewT` 생성자 함수를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.struct-needs-constructor">
+<Wrong>구조체는 생성자 함수로만 만들 수 있고 `var p Person`처럼 제로 값으로 만들면 쓸 수 없다.</Wrong>
+<Actual>Go 구조체는 제로 값으로 만들어도 모든 필드가 제로 값으로 초기화되어 바로 쓸 수 있어요. 생성자 함수는 기본값이나 필수 값을 채워야 할 때 만들어요.</Actual>
+<Right>제로 값으로 충분하면 생성자 없이 `var p Person`이나 `Person{}`을 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+임베딩은 공통 정보를 여러 구조체에 재사용할 때 유용해요. 예를 들어 모든 데이터에 `ID`나 생성 시각을 담는 `Meta`를 임베딩하면 `item.ID`처럼 바로 쓸 수 있어요. 생성자 함수는 기본 포트, 기본 이름, 필수 값 검사처럼 객체를 만들 때 항상 같은 초기화가 필요할 때 만들어요. 여러 필드를 가진 구조체를 포인터로 다뤄야 하면 `NewT`가 `&T{...}`를 반환하게 해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.structs.embedding.check-constructor" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 구조체 임베딩과 승격된 필드·메서드, 생성자 함수와 초기화 관례를 확인해요.
+</Section>
+
+<Section kind="summary">
+- 구조체 안에 필드 이름 없이 타입만 적으면 임베딩이고, 안쪽 타입의 필드와 메서드가 바깥 구조체로 승격돼요.
+- 임베딩은 상속이 아니라 안쪽 구조체를 품고 승격 이름을 제공하는 거예요. 안쪽 필드는 `e.Animal.Name`처럼도 접근할 수 있어요.
+- `NewT` 생성자 함수는 `&T{...}`를 반환하거나 필수 값·기본값을 채우는 초기화를 모아요.
+- `new(T)`는 제로 값인 `T`를 가리키는 `*T`를 돌려줄 뿐 필드 값을 지정하지 못해요.
+</Section>
+
+<Section kind="next">
+다음 모듈에서는 구조체와 메서드가 함께 지켜야 할 약속을 나타내는 인터페이스와, 오류를 값으로 다루는 방법을 배워요.
+</Section>

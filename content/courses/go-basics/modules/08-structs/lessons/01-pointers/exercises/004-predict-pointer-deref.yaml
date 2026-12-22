@@ -1,0 +1,43 @@
+id: go-basics.structs.pointers.predict-pointer-deref
+type: predict_output
+difficulty: 1
+concepts:
+  - { id: go.pointer.address-deref, weight: 1 }
+tags: [pointer, deref, predict-output]
+estimatedSeconds: 50
+prompt: 아래 프로그램에서 `*p`와 `*q`가 `x`에 하는 일을 예측해 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	x := 10
+    	p := &x
+    	*p = x + 5
+    	fmt.Println(x)
+    	q := p
+    	*q = 30
+    	fmt.Println(x, *p)
+    }
+  answerKind: output
+misconceptions: [go.mc.amp-copies-value]
+hints:
+  - '`p := &x`는 `x`의 주소를 담아요.'
+  - '`*p = x + 5`는 `x`의 값을 `15`로 바꿔요.'
+  - '`q := p`는 같은 주소를 담으므로 `*q = 30`은 `x`도 `30`으로 바꿔요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  15
+  30 30
+  ```
+
+  `*p = x + 5`는 `p`가 가리키는 `x`에 `15`를 넣어요. `q := p`는 같은 주소를 복사해 담으므로 `*q = 30`은 `x`를 `30`으로 바꿔요. 그래서 `x`와 `*p`가 모두 `30`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,55 @@
+id: go-basics.structs.structs-review.parsons-embedding-log
+type: parsons
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding, parsons, assessment]
+estimatedSeconds: 130
+prompt: |
+  `Logger`를 `Service`에 임베딩하고 승격된 메서드로 `가입: auth`를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  가입: auth
+  ```
+spec:
+  lines:
+    - { id: pkg, code: 'package main' }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: logger-sig, code: 'type Logger struct {' }
+    - { id: prefix, code: 'Prefix string' }
+    - { id: close-logger, code: '}' }
+    - { id: log-sig, code: 'func (l Logger) Log(msg string) string {' }
+    - { id: log-ret, code: 'return l.Prefix + ": " + msg' }
+    - { id: close-log, code: '}' }
+    - { id: svc-sig, code: 'type Service struct {' }
+    - { id: embed, code: 'Logger' }
+    - { id: name, code: 'Name string' }
+    - { id: close-svc, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: init, code: 's := Service{Logger: Logger{Prefix: "가입"}, Name: "auth"}' }
+    - { id: out, code: 'fmt.Println(s.Log(s.Name))' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: no-space
+      code: 'return l.Prefix + msg'
+      replaces: log-ret
+  checks:
+    - id: output
+      kind: stdout
+      text: "가입: auth"
+      description: '`가입: auth`가 출력됨'
+misconceptions: []
+hints:
+  - '구조체 정의와 메서드 정의를 먼저 놓고 `main`을 마지막에 놓아요.'
+  - '`Logger`를 필드 이름 없이 `Service` 안에 적어 임베딩해요.'
+  - '`s.Log(s.Name)`은 임베딩한 `Logger`의 `Log` 메서드로 승격되어 호출돼요.'
+explanation: |
+  `package main` → `import "fmt"` → `type Logger struct { ... }` → `func (l Logger) Log(msg string) string { ... }` → `type Service struct { Logger; Name string }` → `func main() { ... }` 순서예요.
+
+  `Service`에 `Logger`를 임베딩했으므로 `s.Log(...)`가 `Logger`의 `Log` 메서드로 승격되어 호출돼요. `s.Name`은 `"auth"`, `Prefix`는 `"가입"`이라 `return l.Prefix + ": " + msg`가 `가입: auth`를 만들어요. 방해 조각 `return l.Prefix + msg`를 쓰면 `가입auth`가 출력되어 맞지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

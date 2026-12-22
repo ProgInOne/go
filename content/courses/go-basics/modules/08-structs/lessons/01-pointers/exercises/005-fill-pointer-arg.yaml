@@ -1,0 +1,42 @@
+id: go-basics.structs.pointers.fill-pointer-arg
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument, fill-blank]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 기호와 인수를 채워 `add`가 `n`의 값을 1 늘리도록 `n`이 `6`을 출력하게 하세요.
+spec:
+  mode: text
+  template: |
+    func add(p {{blank:param}}int) {
+    	*p = *p + 1
+    }
+
+    func main() {
+    	n := 5
+    	add({{blank:arg}})
+    	fmt.Println(n)
+    }
+  blanks:
+    - id: param
+      accept: ['*']
+      width: 2
+    - id: arg
+      accept: ['&n']
+      width: 4
+      misconceptionMap: { 'n': go.mc.pointer-arg-no-effect }
+misconceptions: [go.mc.pointer-arg-no-effect]
+hints:
+  - '함수 안에서 `*p`로 값을 바꾸려면 `p`가 포인터여야 해요.'
+  - '`int` 앞에 포인터를 뜻하는 기호를 붙여 `*int`를 만들어요.'
+  - '`n`의 주소를 넘겨야 하므로 `&n`을 써요.'
+explanation: |
+  빈칸은 차례대로 `*`, `&n`이에요.
+
+  `p`가 `n`의 값을 바꾸려면 매개변수 타입이 `*int`여야 해요. 호출할 때는 `n`의 주소인 `&n`을 넘겨요. 함수 안에서 `*p = *p + 1`을 하면 `n`이 `6`이 되어 `6`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

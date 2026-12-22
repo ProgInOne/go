@@ -1,0 +1,215 @@
+<Section kind="objectives">
+- 주소 연산자 `&`와 역참조 연산자 `*`의 역할을 설명할 수 있어요.
+- 포인터를 함수 인수로 넘겨 호출한 쪽 변수의 값을 바꿀 수 있어요.
+- `nil` 포인터의 위험과 `new`가 돌려주는 값을 설명할 수 있어요.
+- 포인터 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.vars.short-declaration">`:=`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.types.basic-types">기본 자료형</ConceptLink>
+- <ConceptLink to="go.types.zero-values">제로 값</ConceptLink>
+- <ConceptLink to="go.func.call-by-value">값에 의한 전달</ConceptLink>
+</Section>
+
+<Section kind="intro">
+지금까지 함수에 값을 넘기면 값이 복사되어 전달돼서, 함수 안에서 매개변수를 바꿔도 호출한 쪽 변수는 그대로였어요. 호출한 쪽 변수를 함수 안에서 바꾸고 싶을 때 **포인터**를 넘겨요. 포인터는 값 대신 그 값이 있는 곳의 **주소**를 담는 값이에요.
+
+이 단원에서는 <ConceptLink to="go.pointer.address-deref">주소 연산자 `&`와 역참조 `*`</ConceptLink>, <ConceptLink to="go.pointer.arg-mutation">포인터 인수로 원래 값 바꾸기</ConceptLink>, <ConceptLink to="go.pointer.nil">`nil` 포인터와 `new`</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 주소 연산자 `&`와 역참조 `*`
+
+변수 앞에 `&`를 붙이면 그 변수의 주소를 나타내는 포인터를 만들어요. 포인터를 담은 변수 앞에 `*`를 붙이면 포인터가 가리키는 값을 읽거나 바꿀 수 있어요.
+
+```go
+x := 10
+p := &x
+fmt.Println(x, *p) // 10 10
+*p = 20
+fmt.Println(x, *p) // 20 20
+```
+
+- `p := &x`에서 `p`의 타입은 `*int`이고, `x`가 있는 곳의 주소를 담아요. `&x`는 값 `10`의 복사본이 아니라 변수 `x` 자체를 가리켜요.
+- `*p`는 `p`가 가리키는 값이에요. 처음에는 `x`와 같은 값 `10`을 읽고, `*p = 20`처럼 쓰면 `x`가 있는 곳에 `20`을 넣어요. 그래서 `x`도 `20`이 돼요.
+- `p`와 `&x`는 같은 주소라서 `p == &x`가 참이에요. 반면 `p`는 주소 값이라서 `*` 없이 `p + 1`처럼 값처럼 쓰면 안 돼요. 주소 값을 직접 출력하면 실행 환경마다 달라요.
+
+### 포인터 인수로 원래 값 바꾸기
+
+함수 매개변수를 `*int`처럼 포인터 타입으로 받으면 호출한 쪽 변수의 주소가 복사되어 전달돼요. 함수 안에서 `*p`로 역참조해서 값을 바꾸면 호출한 쪽 변수가 바뀌어요.
+
+```go
+func addOne(p *int) {
+	*p = *p + 1
+}
+
+n := 5
+addOne(&n)
+fmt.Println(n) // 6
+```
+
+함수에 넘기는 것은 여전히 값의 복사본이지만, 그 값이 변수의 주소예요. 그래서 `p`를 통해 호출한 쪽 변수의 저장 공간에 직접 쓸 수 있어요. 다만 함수 안에서 `p = &other`처럼 매개변수 `p`에 다른 주소를 넣으면 함수 안의 복사본만 바뀌고, 호출한 쪽 포인터 변수는 그대로예요. 가리키는 값을 바꾸려면 `*p = ...`처럼 역참조해서 써야 해요.
+
+### `nil` 포인터와 `new`
+
+포인터를 선언만 하면 가리키는 대상이 없고, 제로 값인 `nil`이 들어가요. `nil` 포인터를 `*p`로 읽거나 쓰면 panic이 나요.
+
+```go
+var p *int
+fmt.Println(p == nil) // true
+
+p = new(int)
+fmt.Println(*p) // 0
+*p = 42
+fmt.Println(*p) // 42
+```
+
+- `var p *int`의 `p`는 `nil` 포인터예요. 역참조하기 전에 `p != nil`로 확인해야 해요.
+- `new(int)`는 `0`으로 초기화된 `int`를 만들고 그 주소를 돌려줘요. 반환값은 값 `0`이 아니라 `*int` 포인터예요. 그래서 `*p`가 `0`이고, `*p = 42`로 값을 바꿀 수 있어요.
+- 이미 있는 변수를 가리키고 싶으면 `&x`를, 새로 제로 값 저장 공간을 만들고 싶으면 `new(int)`를 써요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="pointer-basics" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	x := 10
+	p := &x
+	fmt.Println(x, *p)
+	*p = 20
+	fmt.Println(x, *p)
+
+	q := new(int)
+	*q = 7
+	fmt.Println(*q)
+}
+```
+
+</RunnableExample>
+
+포인터를 함수 인수로 넘기면 호출한 쪽 변수가 바뀌어요.
+
+<RunnableExample id="pointer-arg" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func addOne(p *int) {
+	*p = *p + 1
+}
+
+func main() {
+	n := 5
+	addOne(&n)
+	addOne(&n)
+	fmt.Println(n)
+}
+```
+
+</RunnableExample>
+
+`nil` 포인터와 `new`를 확인해 봐요.
+
+<RunnableExample id="nil-and-new" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var p *int
+	fmt.Println(p == nil)
+
+	p = new(int)
+	fmt.Println(*p)
+	*p = 42
+	fmt.Println(*p)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`pointer-basics` 예제부터 따라가 봐요.
+
+1. `x := 10`으로 정수 변수 `x`를 만들고, `p := &x`로 `x`의 주소를 `p`에 담아요. `p`의 타입은 `*int`예요.
+1. `fmt.Println(x, *p)`는 `x`의 값 `10`과 `p`가 가리키는 값 `10`을 출력해요.
+1. `*p = 20`은 `p`가 가리키는 `x`의 저장 공간에 `20`을 넣어요. 그래서 다음 줄은 `20 20`을 출력해요.
+1. `q := new(int)`는 `0`으로 초기화된 `int`를 가리키는 포인터를 만들어요. `*q = 7`로 값을 바꾸면 `fmt.Println(*q)`는 `7`을 출력해요.
+
+`pointer-arg` 예제에서는 `addOne(&n)`이 `n`의 주소를 `p`에 복사해 넘겨요. 함수 안의 `*p = *p + 1`이 `n`이 있는 곳의 값을 1 늘려요. 두 번 부르면 `n`은 `7`이 되어 `7`이 출력돼요.
+
+`nil-and-new` 예제에서는 `var p *int`가 `nil` 포인터라서 `p == nil`이 `true`를 출력해요. `new(int)`가 `0`으로 초기화된 `int`의 주소를 돌려주므로 `*p`는 `0`을 출력하고, `*p = 42` 뒤에는 `42`가 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.deref-without-star">
+<Wrong>포인터 `p`에 `*`를 붙이지 않고 `p = 20`처럼 쓰면 가리키는 값이 바뀐다.</Wrong>
+<Actual>`p`는 주소를 담은 포인터 값이에요. 가리키는 값을 읽거나 바꾸려면 `*p`처럼 역참조해야 하고, `p = 20`은 타입이 달라 컴파일 오류가 나요.</Actual>
+<Right>포인터가 가리키는 값을 다룰 때는 `*p`처럼 앞에 `*`를 붙여요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.amp-copies-value">
+<Wrong>`p := &x`는 `x` 값의 복사본을 만들어서 `*p = 20`을 해도 `x`는 `10` 그대로다.</Wrong>
+<Actual>`&x`는 변수 `x`가 있는 곳의 주소예요. `*p`는 `x`와 같은 저장 공간을 보므로 `*p = 20`을 하면 `x`도 `20`이 돼요.</Actual>
+<Right>`&x`는 변수 자체를 가리키는 포인터라고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.pointer-arg-no-effect">
+<Wrong>포인터를 함수에 넘겨도 함수 안에서 바꾼 값이 호출한 쪽 변수에 반영되지 않는다.</Wrong>
+<Actual>포인터 인수에는 호출한 쪽 변수의 주소가 복사되어 전달돼요. 함수 안에서 `*p`로 역참조해서 쓰면 호출한 쪽 변수의 값이 바뀌어요.</Actual>
+<Right>원래 값을 바꾸는 함수에는 `*int`처럼 포인터 매개변수를 받고 호출할 때 `&x`를 넘겨요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.pointer-reassign-caller">
+<Wrong>`func f(p *int) { p = &y }`처럼 함수 안에서 `p`에 새 주소를 넣으면 호출한 쪽 포인터도 `y`를 가리킨다.</Wrong>
+<Actual>함수 안의 `p`는 호출한 쪽 포인터의 복사본이에요. `p = &y`는 함수 안의 `p`만 바꾸고 호출한 쪽 포인터는 그대로예요.</Actual>
+<Right>가리키는 값을 바꾸려면 매개변수를 다시 대입하지 말고 `*p = y`처럼 역참조해서 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.nil-pointer-deref-ok">
+<Wrong>`var p *int`같은 `nil` 포인터를 `*p`로 읽으면 `0`이 나오고, `*p = 1`로 써도 괜찮다.</Wrong>
+<Actual>`nil` 포인터를 역참조하면 런타임 panic이 나요. `nil` 포인터는 아무 저장 공간도 가리키지 않아요.</Actual>
+<Right>포인터를 역참조하기 전에 `p != nil`을 확인하거나 `new(int)`·`&x`로 실제 대상을 가리키게 해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.new-returns-value">
+<Wrong>`p := new(int)`에서 `p`는 `int` 값 `0`이고, 타입도 `int`다.</Wrong>
+<Actual>`new(int)`는 `0`으로 초기화된 `int`를 가리키는 `*int` 포인터를 돌려줘요. `p`의 타입은 `*int`이고 `*p`가 `0`이에요.</Actual>
+<Right>`new(T)`는 제로 값인 `T`를 만들고 그 주소 `*T`를 돌려준다고 기억해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+포인터는 함수가 호출한 쪽 값을 바꿔야 할 때 자주 써요. 예를 들어 카운터를 늘리는 함수나 슬라이스 원소를 바꾸는 함수에 `&변수`를 넘겨요. 다만 포인터를 받았을 때 `nil`일 수 있는 함수라면 역참조 전에 `nil`을 확인해야 해요. 포인터를 쓰지 않고 바뀐 값을 돌려주는 방법이 더 읽기 쉬운 경우도 많으니, 꼭 필요한 곳에만 써요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.structs.pointers.check-pointer-step" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 주소 연산자와 역참조, 포인터 인수, `nil` 포인터와 `new`를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `&x`는 변수 `x`의 주소를 만들고, `*p`는 포인터 `p`가 가리키는 값을 읽거나 바꿔요.
+- 포인터를 함수 인수로 넘기면 함수 안에서 `*p = ...`로 호출한 쪽 변수의 값을 바꿀 수 있어요. 매개변수 `p`에 새 주소를 넣으면 복사본만 바뀌어요.
+- 포인터의 제로 값은 `nil`이고, `nil` 포인터를 역참조하면 panic이 나요. `new(T)`는 제로 값인 `T`를 가리키는 `*T`를 돌려줘요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 여러 필드를 한 이름으로 묶는 <ConceptLink to="go.struct.type-literal">구조체</ConceptLink>를 정의하고, 필드 접근과 값 복사를 배워요.
+</Section>

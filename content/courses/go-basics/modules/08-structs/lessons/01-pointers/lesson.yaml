@@ -1,0 +1,15 @@
+id: go-basics.structs.pointers
+title: 포인터 기초
+summary: 주소 연산자 &와 역참조 *, 포인터를 함수 인수로 넘겨 원래 값 바꾸기, nil 포인터와 new를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 12 }
+concepts:
+  primary: [go.pointer.address-deref, go.pointer.arg-mutation, go.pointer.nil]
+objectives:
+  - 주소 연산자 `&`와 역참조 연산자 `*`의 역할을 설명할 수 있다.
+  - 포인터를 함수 인수로 넘겨 호출한 쪽 변수의 값을 바꿀 수 있다.
+  - '`nil` 포인터의 위험과 `new`가 돌려주는 값을 설명할 수 있다.'
+  - 포인터 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

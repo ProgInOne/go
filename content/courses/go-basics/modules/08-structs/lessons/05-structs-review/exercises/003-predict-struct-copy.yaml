@@ -1,0 +1,55 @@
+id: go-basics.structs.structs-review.predict-struct-copy
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, predict-output, assessment]
+estimatedSeconds: 60
+prompt: 구조체 대입과 함수 전달의 복사 결과를 예측해, 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    type Pair struct {
+    	A int
+    	B int
+    }
+
+    func reset(p Pair) Pair {
+    	p.A = 0
+    	return p
+    }
+
+    func main() {
+    	p := Pair{A: 1, B: 2}
+    	q := p
+    	q.B = 5
+    	r := reset(p)
+    	fmt.Println(p)
+    	fmt.Println(q)
+    	fmt.Println(r)
+    }
+  answerKind: output
+misconceptions: [go.mc.struct-assign-shares, go.mc.struct-arg-modifies-caller]
+hints:
+  - '`q := p`는 구조체 필드 값을 모두 복사해요.'
+  - '`q.B = 5`는 `q`만 바꾸고 `p`는 바뀌지 않아요.'
+  - '`reset(p)`는 `p`의 복사본을 받아 `A`만 `0`으로 바꿔 반환해요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  {1 2}
+  {1 5}
+  {0 2}
+  ```
+
+  `q := p`는 `p`의 필드 값을 복사해요. `q.B = 5`는 `q`만 바꾸므로 `p`는 `{1 2}`, `q`는 `{1 5}`예요. `reset(p)`는 복사본의 `A`를 `0`으로 바꿔 `{0 2}`를 돌려주고 `p`는 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

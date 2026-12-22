@@ -1,2 +1,227 @@
-# 자리 표시자
-[]
+# Go 오개념
+# 모듈 8. 포인터와 구조체
+
+# ── pointers ──
+
+- id: go.mc.deref-without-star
+  concept: go.pointer.address-deref
+  title: 포인터를 역참조 없이 값처럼 쓴다고 생각함
+  statement: >-
+    포인터 변수 `p`를 `*` 없이 값처럼 쓰면 `p`가 가리키는 값을 읽거나 바꿀 수 있다고
+    생각한다.
+  reality: >-
+    `p`는 주소를 담은 포인터 값이라서 `*p`로 역참조해야 가리키는 값을 읽거나 쓸 수 있다.
+    `p`에 다른 주소를 넣으면 가리키는 대상 자체가 바뀐다.
+  remediation:
+    lessonSection: go-basics.structs.pointers#pitfalls
+
+- id: go.mc.amp-copies-value
+  concept: go.pointer.address-deref
+  title: '`&x`가 값의 복사본을 가리킨다고 생각함'
+  statement: >-
+    `p := &x`는 `x` 값의 복사본을 만들어 `p`가 그 복사본을 가리킨다고 생각한다.
+  reality: >-
+    `&x`는 변수 `x`의 주소를 가리키는 포인터다. 그래서 `*p`는 `x`와 같은 저장 공간을 보고,
+    `*p = 20`을 하면 `x`도 `20`이 된다.
+  remediation:
+    lessonSection: go-basics.structs.pointers#pitfalls
+
+- id: go.mc.pointer-arg-no-effect
+  concept: go.pointer.arg-mutation
+  title: 포인터를 넘겨도 함수 안의 변경이 호출한 쪽에 보이지 않는다고 생각함
+  statement: >-
+    `func inc(p *int) { *p = *p + 1 }`에 `&n`을 넘겨도 함수 안에서 바꾼 값이 `n`에
+    반영되지 않는다고 생각한다.
+  reality: >-
+    포인터 인수는 호출한 쪽 변수의 주소가 복사되어 전달된다. 함수 안에서 `*p = *p + 1`처럼
+    역참조한 곳에 쓰면 호출한 쪽 `n`의 값이 바뀐다.
+  remediation:
+    lessonSection: go-basics.structs.pointers#pitfalls
+
+- id: go.mc.pointer-reassign-caller
+  concept: go.pointer.arg-mutation
+  title: 함수 안에서 포인터 매개변수를 다른 주소로 바꾸면 호출한 쪽도 바뀐다고 생각함
+  statement: >-
+    `func f(p *int) { p = &y }`처럼 함수 안에서 매개변수 `p`에 새 주소를 넣으면 호출한 쪽
+    포인터 변수도 `y`를 가리킨다고 생각한다.
+  reality: >-
+    인수는 값으로 복사되어 전달되므로 함수 안의 `p`는 호출한 쪽 포인터의 복사본이다.
+    `p = &y`는 함수 안의 `p`만 바꾸고 호출한 쪽 포인터는 그대로다. 가리키는 값을 바꾸려면
+    `*p = y`처럼 역참조해서 쓴다.
+  remediation:
+    lessonSection: go-basics.structs.pointers#pitfalls
+
+- id: go.mc.nil-pointer-deref-ok
+  concept: go.pointer.nil
+  title: '`nil` 포인터를 역참조해도 안전하다고 생각함'
+  statement: >-
+    `var p *int`처럼 `nil` 포인터를 `*p`로 읽거나 `*p = 1`로 쓰면 제로 값이 들어가거나
+    오류 없이 지나간다고 생각한다.
+  reality: >-
+    `nil` 포인터를 역참조하면 런타임 panic(invalid memory address 또는 nil pointer
+    dereference)이 난다. 역참조하기 전에 `p != nil`을 확인하거나 `new(int)`·`&x`로 실제
+    대상을 가리키게 한다.
+  remediation:
+    lessonSection: go-basics.structs.pointers#pitfalls
+
+- id: go.mc.new-returns-value
+  concept: go.pointer.nil
+  title: '`new(int)`가 값을 돌려준다고 생각함'
+  statement: >-
+    `p := new(int)`에서 `p`의 타입은 `int`이고 값은 `0`이라고 생각한다.
+  reality: >-
+    `new(T)`는 제로 값으로 초기화된 `T`를 만들고 그 주소(`*T`)를 돌려준다. `p := new(int)`의
+    `p`는 `*int`이고 `*p`가 `0`이다.
+  remediation:
+    lessonSection: go-basics.structs.pointers#pitfalls
+
+# ── structs ──
+
+- id: go.mc.struct-missing-field-nonzero
+  concept: go.struct.type-literal
+  title: 구조체 리터럴에 적지 않은 필드가 비거나 오류가 난다고 생각함
+  statement: >-
+    `Person{Name: "고퍼"}`처럼 리터럴에 적지 않은 `Age` 필드는 비어 있거나 컴파일 오류가
+    난다고 생각한다.
+  reality: >-
+    구조체 리터럴에서 적지 않은 필드는 필드 타입의 제로 값으로 채워진다. `int`는 `0`,
+    `string`은 `""`, `bool`은 `false`다. 그래서 `Person{Name: "고퍼"}`의 `Age`는 `0`이다.
+  remediation:
+    lessonSection: go-basics.structs.structs#pitfalls
+
+- id: go.mc.struct-same-shape-same-type
+  concept: go.struct.type-literal
+  title: 필드가 같은 두 구조체를 같은 타입으로 생각함
+  statement: >-
+    `type Point struct { X, Y int }`와 `type Pair struct { X, Y int }`는 필드 모양이 같아서
+    서로 대입할 수 있다고 생각한다.
+  reality: >-
+    이름이 있는 두 구조체 타입은 필드 모양이 같아도 서로 다른 타입이다. `var q Pair = p`처럼
+    대입하면 컴파일 오류가 난다. 서로 바꾸려면 `Pair(p)`처럼 명시적으로 변환한다.
+  remediation:
+    lessonSection: go-basics.structs.structs#pitfalls
+
+- id: go.mc.struct-assign-shares
+  concept: go.struct.value-copy
+  title: 구조체를 대입하면 같은 구조체를 공유한다고 생각함
+  statement: >-
+    `b := a`로 구조체를 대입한 뒤 `b.Age = 20`을 하면 `a.Age`도 `20`이 된다고 생각한다.
+  reality: >-
+    구조체는 값 타입이라서 대입할 때 필드 값이 모두 복사된다. `b`의 필드를 바꿔도 `a`는
+    그대로다. 원래 구조체를 바꾸려면 `a.Age = 20`처럼 직접 쓰거나 `&a`로 주소를 넘긴다.
+  remediation:
+    lessonSection: go-basics.structs.structs#pitfalls
+
+- id: go.mc.struct-arg-modifies-caller
+  concept: go.struct.value-copy
+  title: 함수에 구조체를 넘기면 원래 구조체가 바뀐다고 생각함
+  statement: >-
+    `func birthday(p Person) { p.Age++ }`를 `birthday(p)`로 부르면 호출한 쪽 `p.Age`도
+    늘어난다고 생각한다.
+  reality: >-
+    구조체 인수는 값 전체가 복사되어 매개변수로 전달된다. 함수 안에서 필드를 바꿔도 호출한 쪽
+    구조체는 그대로다. 바뀐 값을 쓰려면 함수가 구조체를 반환하게 하거나 `*Person`을 넘긴다.
+  remediation:
+    lessonSection: go-basics.structs.structs#pitfalls
+
+# ── methods ──
+
+- id: go.mc.value-receiver-mutates
+  concept: go.method.receivers
+  title: 값 수신자 메서드가 원본 구조체를 바꾼다고 생각함
+  statement: >-
+    `func (p Person) Birthday() { p.Age++ }`를 `p.Birthday()`로 부르면 원래 `p.Age`도
+    늘어난다고 생각한다.
+  reality: >-
+    값 수신자는 구조체 복사본을 받는다. 메서드 안에서 필드를 바꿔도 호출한 쪽 구조체는
+    그대로다. 원본을 바꾸려면 포인터 수신자 `func (p *Person)`를 쓴다.
+  remediation:
+    lessonSection: go-basics.structs.methods#pitfalls
+
+- id: go.mc.mixed-receivers-not-allowed
+  concept: go.method.receivers
+  title: 한 타입에 값 수신자와 포인터 수신자를 함께 둘 수 없다고 생각함
+  statement: >-
+    같은 구조체 타입에 값 수신자 메서드와 포인터 수신자 메서드를 함께 정의할 수 없다고
+    생각한다.
+  reality: >-
+    같은 타입에 값 수신자 메서드와 포인터 수신자 메서드를 함께 정의할 수 있다. 읽기만 하는
+    메서드는 값 수신자로, 필드를 바꾸는 메서드는 포인터 수신자로 나누어 쓰는 경우가 많다.
+  remediation:
+    lessonSection: go-basics.structs.methods#pitfalls
+
+- id: go.mc.pointer-method-needs-amp
+  concept: go.method.callability
+  title: 포인터 수신자 메서드를 부를 때 항상 `&`를 써야 한다고 생각함
+  statement: >-
+    변수 `v`에서 포인터 수신자 메서드를 부르려면 `(&v).Method()`처럼 직접 `&`를 붙여야
+    컴파일된다고 생각한다.
+  reality: >-
+    주소가 있는 변수 `v`에 대해서는 `v.Method()`가 `(&v).Method()`로 자동으로 바뀐다.
+    다만 `T{}.Method()`처럼 주소가 없는 값에는 포인터 수신자 메서드를 바로 부를 수 없다.
+  remediation:
+    lessonSection: go-basics.structs.methods#pitfalls
+
+- id: go.mc.value-method-mutates-pointer
+  concept: go.method.callability
+  title: 포인터에서 값 수신자 메서드를 부르면 원본이 바뀐다고 생각함
+  statement: >-
+    `p := &Person{Age: 10}`일 때 값 수신자 메서드 `func (p Person) Birthday() { p.Age++ }`를
+    `p.Birthday()`로 부르면 `p.Age`가 `11`이 된다고 생각한다.
+  reality: >-
+    포인터에 값 수신자 메서드를 부르면 Go가 `(*p)`의 복사본을 값 수신자에 넘긴다. 메서드
+    안에서 바꾼 필드는 복사본에만 반영되고 `p`가 가리키는 원본은 그대로다.
+  remediation:
+    lessonSection: go-basics.structs.methods#pitfalls
+
+# ── embedding ──
+
+- id: go.mc.embedding-inheritance
+  concept: go.struct.embedding
+  title: 구조체 임베딩을 상속으로 생각함
+  statement: >-
+    구조체 임베딩은 상속과 같아서 바깥 구조체가 안쪽 구조체의 필드와 메서드를 복사해 가진다고
+    생각한다.
+  reality: >-
+    임베딩은 이름 없는 필드로 안쪽 타입을 품는 것이다. 바깥 구조체 안에 안쪽 구조체가 필드로
+    들어 있고, 그 필드와 메서드를 `e.Name`, `e.Method()`처럼 바로 쓰도록 승격해 준다. 같은
+    저장 공간이라 안쪽 필드를 바꾸면 바깥에서도 보인다.
+  remediation:
+    lessonSection: go-basics.structs.embedding#pitfalls
+
+- id: go.mc.promoted-field-unavailable
+  concept: go.struct.embedding
+  title: 승격된 필드에 바로 접근할 수 없다고 생각함
+  statement: >-
+    `Employee`에 `Person`을 임베딩하면 `e.Person.Name`으로만 접근할 수 있고 `e.Name`은
+    컴파일 오류라고 생각한다.
+  reality: >-
+    임베딩된 타입의 필드와 메서드는 바깥 구조체로 승격되어 `e.Name`처럼 바로 접근할 수 있다.
+    같은 이름이 겹치면 바깥 필드가 우선하고, 안쪽 필드는 `e.Person.Name`으로 접근한다.
+  remediation:
+    lessonSection: go-basics.structs.embedding#pitfalls
+
+- id: go.mc.new-sets-fields
+  concept: go.struct.constructor
+  title: '`new(T)`로 필드 값을 지정할 수 있다고 생각함'
+  statement: >-
+    `new(Person)`처럼 쓰면 `Person`의 `Name`과 `Age`에 원하는 값을 함께 정할 수 있다고
+    생각한다.
+  reality: >-
+    `new(T)`는 필드를 모두 제로 값으로 채운 `*T`만 돌려준다. 필드를 지정하려면 `&T{...}`
+    리터럴을 쓰거나 값을 받아 채우는 `NewT(...)` 생성자 함수를 만든다.
+  remediation:
+    lessonSection: go-basics.structs.embedding#pitfalls
+
+- id: go.mc.struct-needs-constructor
+  concept: go.struct.constructor
+  title: 구조체는 생성자 함수로만 만들 수 있다고 생각함
+  statement: >-
+    구조체는 `NewT` 같은 생성자 함수로만 만들 수 있고 `var p Person`처럼 제로 값으로 만들면
+    쓸 수 없다고 생각한다.
+  reality: >-
+    Go 구조체는 `var p Person`으로 만들어도 모든 필드가 제로 값으로 초기화되어 바로 쓸 수
+    있다. 생성자 함수는 포인터 반환, 필수 값 채우기, 기본값 설정처럼 제로 값만으로 부족할
+    때 만든다.
+  remediation:
+    lessonSection: go-basics.structs.embedding#pitfalls

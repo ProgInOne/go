@@ -1,0 +1,26 @@
+id: go-basics.structs.methods.tf-method-call
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, receiver, pointer]
+estimatedSeconds: 40
+prompt: 값 수신자 메서드와 포인터에 대한 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`p := &Counter{N: 1}`일 때 값 수신자 메서드 `func (c Counter) Inc() { c.N++ }`를 `p.Inc()`로 부르면 `p.N`은 `2`가 된다.'
+  answer: false
+  misconceptionIfWrong: go.mc.value-method-mutates-pointer
+misconceptions: [go.mc.value-method-mutates-pointer]
+hints:
+  - '`p`는 `Counter`를 가리키는 포인터예요.'
+  - '값 수신자 메서드에 넘어가는 것은 `(*p)`의 복사본이에요.'
+  - '메서드 안에서 바꾼 `c.N`은 복사본에만 반영되어 `p.N`은 `1` 그대로예요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  포인터 `p`에 값 수신자 메서드 `Inc`를 부르면 Go가 `(*p)`의 복사본을 만들어 값 수신자에 넘겨요. `c.N++`은 복사본의 `N`만 바꾸므로 `p`가 가리키는 원래 `N`은 `1` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

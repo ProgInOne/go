@@ -1,0 +1,38 @@
+id: go-basics.structs.structs-review.mcq-pointer-basics
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.pointer.address-deref, weight: 1 }
+tags: [pointer, deref, assessment]
+estimatedSeconds: 40
+prompt: '`x := 4`, `p := &x`, `*p = *p * 3`을 차례로 실행한 뒤 `x`의 값은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`12`'
+    - id: b
+      text: '`4`'
+      misconception: go.mc.amp-copies-value
+      rationale: '`&x`는 `x` 값의 복사본이 아니라 `x`의 주소예요. `*p = *p * 3`은 `x`도 바꿔요.'
+    - id: c
+      text: '`3`'
+      rationale: '`*p`는 `p`가 가리키는 `x`의 값 `4`이고, `4 * 3 = 12`예요.'
+    - id: d
+      text: '컴파일 오류가 나요.'
+      rationale: '`*p`는 `int` 값이라서 `*p * 3`을 계산해 `*p`에 대입할 수 있어요.'
+  correct: a
+misconceptions: [go.mc.amp-copies-value]
+hints:
+  - '`p := &x`는 `x`의 주소를 담아요.'
+  - '`*p`는 `x`와 같은 값을 보고, `*p = ...`는 `x`의 값을 바꿔요.'
+  - '`*p`가 `4`일 때 `4 * 3`인 `12`가 `x`에 들어가요.'
+explanation: |
+  정답은 `12`예요.
+
+  `p := &x`는 변수 `x`의 주소를 담아요. `*p = *p * 3`은 `p`가 가리키는 `x`의 값 `4`를 `12`로 바꿔요. 그래서 `x`는 `12`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,40 @@
+id: go-basics.structs.structs.mcq-multi-struct-copy
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy]
+estimatedSeconds: 90
+prompt: '`type Person struct { Name string; Age int }` 구조체 복사에 대한 설명으로 맞는 것을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`b := a`로 구조체를 대입하면 필드 값이 모두 복사돼요.'
+    - id: b
+      text: '함수에 구조체를 인자로 넘기면 값이 복사되어 전달돼요.'
+    - id: c
+      text: '`b := a` 뒤에 `b.Age = 20`을 하면 `a.Age`도 `20`이 돼요.'
+      misconception: go.mc.struct-assign-shares
+      rationale: '구조체는 값 타입이라서 `b`는 `a`의 복사본이에요. `b.Age`를 바꿔도 `a.Age`는 그대로예요.'
+    - id: d
+      text: '`func birthday(p Person) { p.Age++ }` 안에서 `p.Age`를 바꾸면 호출한 쪽 구조체의 `Age`도 늘어나요.'
+      misconception: go.mc.struct-arg-modifies-caller
+      rationale: '함수에 구조체를 넘기면 복사본이 전달되어 함수 안의 변경은 호출한 쪽에 보이지 않아요.'
+  correct: [a, b]
+misconceptions: [go.mc.struct-assign-shares, go.mc.struct-arg-modifies-caller]
+hints:
+  - '구조체가 값 타입인지 생각해 보세요.'
+  - '대입할 때와 함수에 인자로 넘길 때 모두 필드 값이 어떻게 되는지 떠올려 보세요.'
+  - '구조체를 대입하거나 넘기면 필드 값이 모두 복사돼요.'
+explanation: |
+  맞는 설명은 두 가지예요.
+
+  - `b := a`는 `a`의 필드 값을 모두 복사해 `b`에 담아요.
+  - 함수에 구조체를 인자로 넘길 때도 복사본이 전달돼요.
+
+  그래서 `b.Age = 20`을 해도 `a.Age`는 그대로이고, 함수 안에서 매개변수의 필드를 바꿔도 호출한 쪽 구조체는 바뀌지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

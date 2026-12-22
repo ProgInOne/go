@@ -1,0 +1,81 @@
+id: go-basics.structs.embedding.implement-new-server
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, apply, implement]
+estimatedSeconds: 230
+prompt: |
+  `host`와 `port`를 받아 `*Server`를 돌려주는 `NewServer` 생성자 함수를 완성하세요. `host`가 빈 문자열이면 `"localhost"`로, `port`가 `0` 이하이면 `8080`으로 채워요.
+
+  `if`로 기본값을 채운 뒤 `&Server{...}`를 반환하세요.
+spec:
+  entry: NewServer
+  starter: |
+    package main
+
+    type Server struct {
+    	Host string
+    	Port int
+    }
+
+    func NewServer(host string, port int) *Server {
+    	return &Server{Host: host, Port: port}
+    }
+  solution: |
+    package main
+
+    type Server struct {
+    	Host string
+    	Port int
+    }
+
+    func NewServer(host string, port int) *Server {
+    	if host == "" {
+    		host = "localhost"
+    	}
+    	if port <= 0 {
+    		port = 8080
+    	}
+    	return &Server{Host: host, Port: port}
+    }
+  checks:
+    - id: explicit
+      kind: call
+      args: ['"example.com"', '9000']
+      want: ['&Server{Host: "example.com", Port: 9000}']
+      description: '`NewServer("example.com", 9000)`는 넘긴 값을 그대로 사용함'
+    - id: defaults
+      kind: call
+      args: ['""', '0']
+      want: ['&Server{Host: "localhost", Port: 8080}']
+      description: '빈 호스트와 `0` 포트는 기본값 `localhost`, `8080`이 됨'
+    - id: checks-defaults
+      kind: source
+      description: '`if` 문으로 빈 호스트와 `0` 이하의 포트를 기본값으로 바꿈'
+      require:
+        - { if: true }
+    - id: negative
+      kind: call
+      args: ['""', '-1']
+      want: ['&Server{Host: "localhost", Port: 8080}']
+      hidden: true
+    - id: small-port
+      kind: call
+      args: ['"api.local"', '80']
+      want: ['&Server{Host: "api.local", Port: 80}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`host == ""`이면 `host = "localhost"`로 바꿔요.'
+  - '`port <= 0`이면 `port = 8080`으로 바꿔요.'
+  - '기본값을 채운 뒤 `return &Server{Host: host, Port: port}`로 포인터를 돌려줘요.'
+explanation: |
+  생성자 함수 안에서 기본값을 채운 뒤 리터럴의 주소를 반환하면 돼요.
+
+  `if host == "" { host = "localhost" }`와 `if port <= 0 { port = 8080 }`으로 빈 값과 0 이하의 포트를 기본값으로 바꿔요. 그다음 `return &Server{Host: host, Port: port}`로 필드를 채운 포인터를 돌려줘요. 그래서 `NewServer("", 0)`은 `localhost`와 `8080`을 가진 `*Server`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

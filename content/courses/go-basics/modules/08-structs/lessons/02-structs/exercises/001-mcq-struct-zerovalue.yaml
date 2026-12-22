@@ -1,0 +1,37 @@
+id: go-basics.structs.structs.mcq-struct-zerovalue
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, zero-value]
+estimatedSeconds: 40
+prompt: '`type Person struct { Name string; Age int }`가 있을 때 `var p Person`으로 선언만 하면 `p.Name`과 `p.Age`의 값은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`""`와 `0`'
+    - id: b
+      text: '`nil`과 `nil`'
+      rationale: '`string`과 `int`는 nil을 가질 수 없어요. 각 타입의 제로 값인 `""`와 `0`으로 채워져요.'
+    - id: c
+      text: '컴파일 오류가 나요. 구조체는 리터럴로 만들어야 해요.'
+      misconception: go.mc.struct-missing-field-nonzero
+      rationale: '`var p Person`으로 선언만 해도 모든 필드가 제로 값으로 초기화되어 바로 쓸 수 있어요.'
+    - id: d
+      text: '`"0"`과 `0`'
+      rationale: '문자열 `Name`의 제로 값은 빈 문자열 `""`이에요. `"0"`이 아니에요.'
+  correct: a
+misconceptions: [go.mc.struct-missing-field-nonzero]
+hints:
+  - '`var`로 구조체를 선언만 하면 모든 필드가 제로 값으로 채워져요.'
+  - '`string`의 제로 값은 빈 문자열 `""`이고, `int`의 제로 값은 `0`이에요.'
+  - '`p.Name`은 `""`, `p.Age`는 `0`이에요.'
+explanation: |
+  정답은 `""`와 `0`이에요.
+
+  `var p Person`은 구조체를 선언하고 모든 필드를 필드 타입의 제로 값으로 채워요. `Name`은 `string`이라서 `""`, `Age`는 `int`라서 `0`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

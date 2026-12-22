@@ -1,0 +1,211 @@
+<Section kind="objectives">
+- 구조체 타입을 정의하고 리터럴로 값을 만들어 필드에 접근할 수 있어요.
+- 구조체 리터럴에 적지 않은 필드가 제로 값으로 채워지는 것을 설명할 수 있어요.
+- 구조체를 대입하거나 함수에 넘기면 필드까지 복사된다는 것을 예측할 수 있어요.
+- 구조체 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.types.var-declaration">`var`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.types.zero-values">제로 값</ConceptLink>
+- <ConceptLink to="go.vars.short-declaration">`:=`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.func.call-by-value">값에 의한 전달</ConceptLink>
+</Section>
+
+<Section kind="intro">
+지금까지는 값을 하나씩 변수에 담았어요. 이름과 나이처럼 서로 관련된 값을 한 묶음으로 다니고 싶을 때 **구조체**를 써요. 구조체는 여러 필드를 이름으로 묶은 나만의 타입이에요.
+
+이 단원에서는 <ConceptLink to="go.struct.type-literal">구조체 타입·리터럴·필드 접근과 제로 값</ConceptLink>, <ConceptLink to="go.struct.value-copy">구조체 값 복사</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 구조체 타입·리터럴·필드 접근과 제로 값
+
+`type` 다음에 새 타입 이름을 쓰고 `struct { ... }` 안에 필드 이름과 타입을 적어 구조체 타입을 정의해요.
+
+```go
+type Person struct {
+	Name string
+	Age  int
+}
+
+p := Person{Name: "고퍼", Age: 12}
+fmt.Println(p.Name, p.Age) // 고퍼 12
+```
+
+- `Person{Name: "고퍼", Age: 12}`는 **구조체 리터럴**이에요. 필드 이름을 적어 값을 넣으면 순서를 기억하지 않아도 돼요. `Person{"고퍼", 12}`처럼 순서대로 적을 수도 있지만, 필드가 많아지면 이름을 적는 편이 읽기 쉬워요.
+- 구조체 값의 필드는 `.`으로 접근해요. `p.Name`으로 읽고 `p.Age = 13`처럼 쓸 수 있어요.
+- `var p Person`처럼 선언만 하거나 리터럴에 일부 필드만 적으면 적지 않은 필드는 필드 타입의 **제로 값**으로 채워져요. `string`은 `""`, `int`는 `0`, `bool`은 `false`예요. `Person{Name: "고퍼"}`의 `Age`는 `0`이에요.
+- 필드 모양이 같아도 타입 이름이 다르면 서로 다른 타입이에요. `type Point struct { X, Y int }`와 `type Pair struct { X, Y int }`는 서로 대입할 수 없고, 바꾸려면 `Pair(p)`처럼 명시적으로 변환해야 해요.
+
+### 구조체 값 복사
+
+구조체는 **값 타입**이에요. 배열과 마찬가지로 구조체를 다른 변수에 대입하거나 함수에 인자로 넘기면 필드 값이 모두 복사돼요.
+
+```go
+a := Person{Name: "고퍼", Age: 10}
+b := a
+b.Age = 11
+fmt.Println(a.Age, b.Age) // 10 11
+
+func birthday(p Person) Person {
+	p.Age++
+	return p
+}
+
+next := birthday(a)
+fmt.Println(a.Age, next.Age) // 10 11
+```
+
+`b := a`는 `a`와 같은 구조체를 공유하는 것이 아니라 그 순간의 필드 값을 모두 복사해 `b`에 담아요. 그래서 `b.Age`를 바꿔도 `a.Age`는 그대로예요. 함수에 구조체를 넘길 때도 복사본이 전달되어 함수 안에서 필드를 바꿔도 호출한 쪽 구조체는 바뀌지 않아요. 바뀐 구조체를 쓰려면 함수가 복사본을 반환하게 하고 반환값을 받아요. 원래 구조체를 함수 안에서 바꾸고 싶다면 다음 단원에서 배우는 포인터 수신자나 `*Person` 인수를 써요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="struct-basics" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+type Person struct {
+	Name string
+	Age  int
+}
+
+func main() {
+	var p Person
+	fmt.Println(p)
+
+	q := Person{Name: "고퍼"}
+	fmt.Println(q.Name, q.Age)
+
+	addr := Person{"지수", 13}
+	fmt.Println(addr)
+}
+```
+
+</RunnableExample>
+
+구조체를 대입하거나 함수에 넘기면 필드가 복사돼요.
+
+<RunnableExample id="struct-copy" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+type Point struct {
+	X int
+	Y int
+}
+
+func move(p Point) Point {
+	p.X++
+	return p
+}
+
+func main() {
+	a := Point{X: 1, Y: 2}
+	b := a
+	b.X = 10
+	fmt.Println(a)
+	fmt.Println(b)
+	c := move(a)
+	fmt.Println(a, c)
+}
+```
+
+</RunnableExample>
+
+필드 모양이 같아도 타입 이름이 다르면 대입할 수 없어요.
+
+<RunnableExample id="struct-type-error" lang="go" expectError>
+
+```go
+package main
+
+type Point struct {
+	X int
+	Y int
+}
+
+type Pair struct {
+	X int
+	Y int
+}
+
+func main() {
+	p := Point{1, 2}
+	var q Pair = p
+	_ = q
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`struct-basics` 예제부터 따라가 봐요.
+
+1. `type Person struct { Name string; Age int }`로 문자열 `Name`과 정수 `Age`를 필드로 가진 구조체 타입을 정의해요.
+1. `var p Person`은 모든 필드를 제로 값으로 채워요. `Name`은 `""`, `Age`는 `0`이라서 `fmt.Println(p)`는 `{ 0}`을 출력해요.
+1. `q := Person{Name: "고퍼"}`는 `Age`를 적지 않았으므로 `Age`가 `0`이 돼요. `fmt.Println(q.Name, q.Age)`는 `고퍼 0`을 출력해요.
+1. `addr := Person{"지수", 13}`은 필드 순서대로 값을 넣어 `fmt.Println(addr)`가 `{지수 13}`을 출력해요.
+
+`struct-copy` 예제에서는 `b := a`가 `a`의 필드 값을 복사해요. 그래서 `b.X = 10`은 `b`만 바꾸고 `a`는 `{1 2}`, `b`는 `{10 2}`를 출력해요. `move(a)`도 `a`의 복사본을 받아 `p.X`를 바꾸고 그 복사본을 반환해요. `a`는 `{1 2}` 그대로이고 `c`는 `{2 2}`라서 마지막 줄은 `{1 2} {2 2}`를 출력해요.
+
+`struct-type-error` 예제는 실행되지 않고 컴파일 오류가 나요. `Point`와 `Pair`는 필드 모양이 같아도 서로 다른 타입이라서 `var q Pair = p`에서 `cannot use p (variable of type Point) as Pair value` 같은 오류가 나요. 타입을 바꾸려면 `Pair(p)`처럼 변환해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.struct-missing-field-nonzero">
+<Wrong>`Person{Name: "고퍼"}`처럼 리터럴에 `Age`를 적지 않으면 비어 있거나 컴파일 오류가 난다.</Wrong>
+<Actual>리터럴에 적지 않은 필드는 필드 타입의 제로 값으로 채워져요. `Age`는 `int`의 제로 값 `0`이 돼요.</Actual>
+<Right>구조체 리터럴의 빠진 필드는 제로 값으로 채워진다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.struct-same-shape-same-type">
+<Wrong>필드가 같은 `Point`와 `Pair`는 서로 다른 이름이어도 대입할 수 있다.</Wrong>
+<Actual>이름이 있는 두 구조체 타입은 필드 모양이 같아도 서로 다른 타입이라서 대입하면 컴파일 오류가 나요.</Actual>
+<Right>구조체 타입을 바꾸려면 `Pair(p)`처럼 명시적으로 변환해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.struct-assign-shares">
+<Wrong>`b := a`로 구조체를 대입한 뒤 `b.Age = 20`을 하면 `a.Age`도 `20`이 된다.</Wrong>
+<Actual>구조체는 값 타입이라서 대입할 때 필드 값이 모두 복사돼요. `b.Age`를 바꿔도 `a.Age`는 그대로예요.</Actual>
+<Right>복사본을 바꾸지 않고 원래 구조체를 바꾸려면 `a.Age = 20`처럼 직접 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.struct-arg-modifies-caller">
+<Wrong>함수에 구조체를 넘기면 함수 안에서 바꾼 필드가 호출한 쪽 구조체에도 바뀐다.</Wrong>
+<Actual>구조체 인수는 값 전체가 복사되어 전달돼요. 함수 안에서 필드를 바꿔도 호출한 쪽 구조체는 그대로예요.</Actual>
+<Right>함수가 바꾼 구조체를 쓰려면 반환값을 받거나 `*Person` 인수를 넘겨요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+구조체는 이름·나이처럼 여러 필드가 함께 다니는 데이터를 다룰 때 써요. 구조체를 함수에 넘기면 값이 복사된다는 점을 기억하면, 함수 안에서 필드를 바꿔도 원래 구조체가 그대로인 이유를 이해할 수 있어요. 큰 구조체를 자주 넘겨야 하거나 함수가 원본을 바꿔야 하면 포인터를 함께 써요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.structs.structs.check-struct-copy" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 구조체 리터럴과 제로 값, 필드 접근, 구조체 값 복사를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `type T struct { ... }`로 구조체 타입을 정의하고, `T{필드: 값}` 리터럴로 만들며 `.`으로 필드에 접근해요.
+- 구조체를 선언만 하거나 리터럴에 적지 않은 필드는 해당 타입의 제로 값으로 채워져요.
+- 이름이 다른 두 구조체는 필드 모양이 같아도 서로 다른 타입이에요.
+- 구조체는 값 타입이라서 대입하거나 함수에 넘기면 필드까지 복사돼요. 복사본을 바꿔도 원래 구조체는 그대로예요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 구조체에 동작을 붙이는 <ConceptLink to="go.method.receivers">메서드와 수신자</ConceptLink>를 배워요. 값 수신자와 포인터 수신자가 원본을 바꾸는지 어떻게 다른지 확인해요.
+</Section>

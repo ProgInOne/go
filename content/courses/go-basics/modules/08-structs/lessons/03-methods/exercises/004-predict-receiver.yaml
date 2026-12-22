@@ -1,0 +1,53 @@
+id: go-basics.structs.methods.predict-receiver
+type: predict_output
+difficulty: 1
+concepts:
+  - { id: go.method.receivers, weight: 1 }
+tags: [method, receiver, predict-output]
+estimatedSeconds: 50
+prompt: 값 수신자와 포인터 수신자 메서드를 차례로 부른 결과를 예측해, 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    type Box struct {
+    	Size int
+    }
+
+    func (b Box) Grow() {
+    	b.Size++
+    }
+
+    func (b *Box) GrowReal() {
+    	b.Size++
+    }
+
+    func main() {
+    	b := Box{Size: 2}
+    	b.Grow()
+    	fmt.Println(b.Size)
+    	b.GrowReal()
+    	fmt.Println(b.Size)
+    }
+  answerKind: output
+misconceptions: [go.mc.value-receiver-mutates]
+hints:
+  - '`Grow`는 값 수신자라서 `b`의 복사본을 받아요.'
+  - '`GrowReal`은 포인터 수신자라서 원래 `b`를 바꿔요.'
+  - '첫 출력은 `2` 그대로이고, `GrowReal` 뒤에는 `3`이에요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  2
+  3
+  ```
+
+  `b.Grow()`는 값 수신자 메서드라서 복사본의 `Size`만 바뀌고 원래 `b.Size`는 `2` 그대로예요. `b.GrowReal()`은 포인터 수신자 메서드라서 원래 `b.Size`를 `3`으로 바꿔요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

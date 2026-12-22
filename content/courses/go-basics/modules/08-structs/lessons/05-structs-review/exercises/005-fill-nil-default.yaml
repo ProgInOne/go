@@ -1,0 +1,41 @@
+id: go-basics.structs.structs-review.fill-nil-default
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.pointer.nil, weight: 1 }
+tags: [pointer, nil, fill-blank, assessment]
+estimatedSeconds: 55
+prompt: 빈칸에 `nil` 포인터를 확인하는 비교 연산자를 채워 `valueOr(nil, 9)`가 panic 없이 `9`를 출력하게 하세요.
+spec:
+  mode: text
+  template: |
+    func valueOr(p *int, def int) int {
+    	if p {{blank:op}} nil {
+    		return def
+    	}
+    	return *p
+    }
+
+    func main() {
+    	fmt.Println(valueOr(nil, 9))
+    }
+  blanks:
+    - id: op
+      accept: ['==']
+      width: 3
+      misconceptionMap: { '!=': go.mc.nil-pointer-deref-ok }
+misconceptions: [go.mc.nil-pointer-deref-ok]
+hints:
+  - '`nil` 포인터를 역참조하지 않으려면 `p`가 `nil`인지 먼저 확인해야 해요.'
+  - '`p`가 `nil`과 같은지 비교하는 연산자를 써요.'
+  - '`p == nil`이 참이면 `def`를 반환해요.'
+explanation: |
+  빈칸에는 `==`가 들어가요.
+
+  `if p == nil`로 확인하면 `p`가 `nil`일 때 역참조하지 않고 `def`를 반환해요. 그래서 `valueOr(nil, 9)`는 panic 없이 `9`를 출력해요. `!=`를 쓰면 `nil`일 때 `return *p`로 가서 panic이 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

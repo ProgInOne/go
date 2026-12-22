@@ -1,0 +1,67 @@
+id: go-basics.structs.methods.fix-pointer-receiver
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.method.receivers, weight: 1 }
+tags: [method, receiver, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `c.Add(4)`로 `c.N`을 `5`로 만들고 `5`를 출력하려고 해요. 그런데 `1`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`5`가 출력되어야 하는데 `1`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c Counter) Add(n int) {
+    	c.N += n
+    }
+
+    func main() {
+    	c := Counter{N: 1}
+    	c.Add(4)
+    	fmt.Println(c.N)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Add(n int) {
+    	c.N += n
+    }
+
+    func main() {
+    	c := Counter{N: 1}
+    	c.Add(4)
+    	fmt.Println(c.N)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "5"
+      description: '`5`가 출력됨'
+  maxEditDistance: 4
+  bugMisconception: go.mc.value-receiver-mutates
+misconceptions: [go.mc.value-receiver-mutates]
+hints:
+  - '`Add`는 `Counter` 복사본을 받아서 `c.N`을 바꾸고 있어요.'
+  - '원래 `Counter`를 바꾸려면 메서드가 `Counter`의 주소를 받아야 해요.'
+  - '`func (c Counter) Add`를 `func (c *Counter) Add`로 바꿔요. `c`는 변수라서 호출 코드는 그대로 둬도 돼요.'
+explanation: |
+  `Add`의 수신자를 포인터로 바꾸면 돼요.
+
+  지금은 `Add`가 값 수신자라서 `c`의 복사본을 받아 `c.N`을 바꿔요. 그래서 호출한 쪽 `c.N`은 `1` 그대로예요. `func (c *Counter) Add(n int)`로 수신자를 포인터로 바꾸면 `c.Add(4)`가 `(&c).Add(4)`로 자동 변환되어 원래 `c.N`이 `5`가 되고 `5`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

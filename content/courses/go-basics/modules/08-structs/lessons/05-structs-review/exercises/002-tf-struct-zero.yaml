@@ -1,0 +1,27 @@
+id: go-basics.structs.structs-review.tf-struct-zero
+type: true_false
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, zero-value, assessment]
+estimatedSeconds: 35
+prompt: 구조체 제로 값에 대한 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`var p Point`처럼 구조체를 선언만 하면 필드는 모두 제로 값으로 채워진다.'
+  answer: true
+  misconceptionIfWrong: go.mc.struct-missing-field-nonzero
+misconceptions: [go.mc.struct-missing-field-nonzero]
+hints:
+  - '`var`로 구조체를 선언만 했을 때 필드는 어떻게 될까요?'
+  - '구조체의 각 필드는 필드 타입의 제로 값으로 초기화돼요.'
+  - '`string`은 `""`, `int`는 `0`, `bool`은 `false`로 채워져요.'
+explanation: |
+  맞는 설명이에요.
+
+  `var p Point`처럼 구조체를 선언만 하면 각 필드가 필드 타입의 제로 값으로 채워져요. `string` 필드는 `""`, `int` 필드는 `0`, `bool` 필드는 `false`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

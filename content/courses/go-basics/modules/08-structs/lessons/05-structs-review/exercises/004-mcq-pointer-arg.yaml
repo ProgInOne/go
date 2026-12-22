@@ -1,0 +1,51 @@
+id: go-basics.structs.structs-review.mcq-pointer-arg
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument, assessment]
+estimatedSeconds: 45
+prompt: |
+  아래 프로그램이 출력하는 값은 무엇인가요?
+
+  ```go
+  func swap(a, b *int) {
+  	*a, *b = *b, *a
+  }
+
+  func main() {
+  	x, y := 1, 2
+  	swap(&x, &y)
+  	fmt.Println(x, y)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`2 1`'
+    - id: b
+      text: '`1 2`'
+      misconception: go.mc.pointer-arg-no-effect
+      rationale: '`swap`은 `x`, `y`의 주소를 받아 역참조로 값을 맞바꿔서 `x`와 `y`가 모두 바뀌어요.'
+    - id: c
+      text: '`1 1`'
+      rationale: '`*a, *b = *b, *a`는 오른쪽 값을 먼저 계산해 두 변수의 값을 맞바꿔요.'
+    - id: d
+      text: '컴파일 오류가 나요.'
+      rationale: '`swap`은 `*int` 두 개를 받고 `&x`, `&y`도 `*int`라서 컴파일돼요.'
+  correct: a
+misconceptions: [go.mc.pointer-arg-no-effect]
+hints:
+  - '`&x`, `&y`는 `x`, `y`의 주소예요.'
+  - '`*a, *b = *b, *a`는 가리키는 두 값을 맞바꿔요.'
+  - '`x`는 `2`, `y`는 `1`이 되어 `2 1`이 출력돼요.'
+explanation: |
+  정답은 `2 1`이에요.
+
+  `swap(&x, &y)`는 `x`와 `y`의 주소를 넘겨요. 함수 안에서 `*a, *b = *b, *a`는 `a`와 `b`가 가리키는 값을 맞바꿔요. 그래서 `x`는 `2`, `y`는 `1`이 되어 `2 1`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

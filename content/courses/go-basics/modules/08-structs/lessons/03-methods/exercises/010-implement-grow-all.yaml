@@ -1,0 +1,82 @@
+id: go-basics.structs.methods.implement-grow-all
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, slice, apply, implement]
+estimatedSeconds: 230
+prompt: |
+  `Box` 슬라이스를 받아 각 상자의 `Size`를 1씩 늘린 **새 슬라이스**를 돌려주는 `GrowAll` 함수를 완성하세요. 입력 슬라이스의 상자는 바뀌면 안 돼요.
+
+  `make`로 새 슬라이스를 만들고 `range`로 순회하며 `Grow` 메서드를 불러요.
+spec:
+  entry: GrowAll
+  starter: |
+    package main
+
+    type Box struct {
+    	Size int
+    }
+
+    func (b *Box) Grow() {
+    	b.Size++
+    }
+
+    func GrowAll(boxes []Box) []Box {
+    	return boxes
+    }
+  solution: |
+    package main
+
+    type Box struct {
+    	Size int
+    }
+
+    func (b *Box) Grow() {
+    	b.Size++
+    }
+
+    func GrowAll(boxes []Box) []Box {
+    	out := make([]Box, len(boxes))
+    	for i, b := range boxes {
+    		b.Grow()
+    		out[i] = b
+    	}
+    	return out
+    }
+  checks:
+    - id: two
+      kind: call
+      args: ['[]Box{{Size: 1}, {Size: 2}}']
+      want: ['[]Box{{Size: 2}, {Size: 3}}']
+      description: '`GrowAll`이 각 `Size`를 1씩 늘린 새 슬라이스를 돌려줌'
+    - id: new-slice-loop
+      kind: source
+      description: '`make`로 새 슬라이스를 만들고 `range`로 순회함'
+      require:
+        - { call: make }
+        - { range: true }
+    - id: empty
+      kind: call
+      args: ['[]Box{}']
+      want: ['[]Box{}']
+      hidden: true
+    - id: zero
+      kind: call
+      args: ['[]Box{{Size: 0}}']
+      want: ['[]Box{{Size: 1}}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`out := make([]Box, len(boxes))`로 결과를 담을 새 슬라이스를 만들어요.'
+  - '`for i, b := range boxes`에서 `b`는 복사본이라서 `b.Grow()`가 원래 `boxes`를 바꾸지 않아요.'
+  - '`b.Grow()`로 늘린 `b`를 `out[i] = b`로 새 슬라이스에 넣고 `return out`을 해요.'
+explanation: |
+  새 슬라이스를 만들고 각 복사본에 `Grow`를 불러 넣으면 돼요.
+
+  `out := make([]Box, len(boxes))`로 같은 길이의 새 슬라이스를 만들어요. `for i, b := range boxes`에서 `b`는 `boxes[i]`의 복사본이에요. `b`는 변수라서 `b.Grow()`는 `(&b).Grow()`로 자동 변환되어 복사본의 `Size`만 늘려요. 늘린 `b`를 `out[i]`에 넣으면 입력 `boxes`는 그대로이고 각 `Size`가 1씩 늘어난 새 슬라이스가 만들어져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

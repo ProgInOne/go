@@ -1,0 +1,39 @@
+id: go-basics.structs.embedding.check-constructor
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, new]
+estimatedSeconds: 40
+prompt: '`type User struct { Name string; Age int }`가 있을 때 `new(User)`와 `&User{}`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '둘 다 모든 필드가 제로 값인 `*User`를 만들어요.'
+    - id: b
+      text: '`new(User)`는 `Name`과 `Age`를 인수로 받아 채워요.'
+      misconception: go.mc.new-sets-fields
+      rationale: '`new(User)`는 인수를 받지 않고 필드를 모두 제로 값으로 채운 `*User`만 돌려줘요.'
+    - id: c
+      text: '`&User{}`는 포인터가 아니라 `User` 값이에요.'
+      rationale: '`&User{}`는 `User` 리터럴의 주소라서 `*User` 포인터예요.'
+    - id: d
+      text: '`new(User)`는 `*User`가 아니라 `User` 값을 돌려줘요.'
+      misconception: go.mc.new-returns-value
+      rationale: '`new(T)`는 `T`를 가리키는 `*T`를 돌려줘요. `User` 값이 아니에요.'
+  correct: a
+misconceptions: [go.mc.new-sets-fields, go.mc.new-returns-value]
+hints:
+  - '`new(T)`가 돌려주는 것과 필드의 초기 값을 떠올려 보세요.'
+  - '`&User{}`의 `&`는 리터럴의 주소를 만든다는 뜻이에요.'
+  - '`new(User)`는 `*User`를, `&User{}`도 `*User`를 만들며 필드는 모두 제로 값이에요.'
+explanation: |
+  정답은 "둘 다 모든 필드가 제로 값인 `*User`를 만들어요"예요.
+
+  `new(User)`는 `User`를 만들고 모든 필드를 제로 값으로 채운 뒤 그 주소 `*User`를 돌려줘요. `&User{}`도 빈 리터럴의 주소를 만들어 `Name`은 `""`, `Age`는 `0`인 `*User`를 만들어요. `new(User)`는 필드 값을 인수로 받지 못해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
