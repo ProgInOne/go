@@ -36,7 +36,7 @@ spec:
       require:
         - { binaryOp: ">=" }
   maxEditDistance: 3
-misconceptions: [go.mc.equality-single-equals]
+misconceptions: []
 hints:
   - "`18`살도 성인에 포함되나요? 조건이 `18`을 포함하는지 확인해 보세요."
   - '`age > 18`은 18살을 포함하지 않아요. 18 이상은 `>=`로 비교해요.'

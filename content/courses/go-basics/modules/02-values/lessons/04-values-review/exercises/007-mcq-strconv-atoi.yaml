@@ -25,8 +25,8 @@ spec:
   correct: a
 misconceptions: [go.mc.string-int-convert, go.mc.implicit-conversion]
 hints:
-  - 문자열을 정수로 바꿀 때는 `strconv` 패키지의 `Atoi`를 써요.
-  - '`Atoi`는 정수와 오류 값 두 개를 돌려줘요.'
+  - 문자열을 정수로 바꾸는 `strconv` 함수가 무엇인지 떠올려 보세요.
+  - '`Atoi`는 정수와 오류 값 두 개를 돌려줘요. `Itoa`는 반대로 정수를 문자열로 바꿔요.'
   - '`string(65)`는 `"65"`가 아니라 문자 `A`를 만들어요.'
 explanation: |
   정답은 `num, err := strconv.Atoi(text)`예요.

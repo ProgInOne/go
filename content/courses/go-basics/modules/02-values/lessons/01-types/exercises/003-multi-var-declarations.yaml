@@ -25,7 +25,7 @@ spec:
   correct: [a, b, d]
 misconceptions: [go.mc.var-requires-type]
 hints:
-  - '`var` 뒤에 이름만 쓰고 타입이나 초기값을 빠뜨린 보기가 있는지 확인해 보세요.'
+  - '초기값만 있고 타입이 없는 `var` 선언도 맞는 선언인지 확인해 보세요.'
   - 초기값이 있으면 타입을 생략해도 돼요.
   - 선언한 타입과 오른쪽 값의 자료형이 같은지 하나씩 비교해 보세요.
 explanation: |

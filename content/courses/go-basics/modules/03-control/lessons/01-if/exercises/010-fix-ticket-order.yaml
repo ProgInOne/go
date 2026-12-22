@@ -48,7 +48,7 @@ spec:
     - { id: zero, kind: call, args: ['0'], want: ['"유아"'], hidden: true }
     - { id: nineteen, kind: call, args: ['19'], want: ['"청소년"'], hidden: true }
   maxEditDistance: 16
-misconceptions: [go.mc.deep-nesting-readable, go.mc.return-only-at-end]
+misconceptions: []
 hints:
   - '`return`을 만나면 함수가 바로 끝나요.'
   - 먼저 검사하는 조건이 뒤의 조건을 가려 버려요.

@@ -23,9 +23,9 @@ spec:
       width: 4
 misconceptions: [go.mc.implicit-conversion]
 hints:
-  - '`int` 값을 `float64`로 바꾸는 문법은 `T(값)` 형태예요.'
-  - 첫 빈칸에는 `float64(count)`를 쓰고, 둘째 빈칸에는 타입 이름 `int`만 쓰면 돼요.
   - '`int`와 `float64`는 자동으로 바뀌지 않아서 한쪽을 직접 변환해야 해요.'
+  - 첫 빈칸에는 `count`를 `float64`로 바꾸는 식을 쓰고, 둘째 빈칸에는 `back`의 타입 이름만 쓰면 돼요.
+  - '첫 빈칸은 `float64(count)`, 둘째 빈칸은 `int`예요.'
 explanation: |
   첫째 빈칸은 `float64(count)`, 둘째 빈칸은 `int`예요.
 

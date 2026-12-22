@@ -145,7 +145,7 @@ func main() {
 
 <Pitfall misconception="go.mc.number-as-condition">
 <Wrong>`count := 3`을 `count && ok`처럼 논리 연산에 쓰거나 조건 자리에 그대로 쓰면 0이 아니므로 참이 된다.</Wrong>
-<Actual>Go의 논리 연산자와 조건에는 `bool`만 쓸 수 있어요. `int`를 쓰면 `mismatched types` 컴파일 오류가 나요.</Actual>
+<Actual>Go의 논리 연산자와 조건에는 `bool`만 쓸 수 있어요. `count && ok`처럼 논리 연산에 `int`를 쓰면 `mismatched types`, `if count`처럼 조건 자리에 쓰면 `non-boolean condition in if statement` 컴파일 오류가 나요.</Actual>
 <Right>`count != 0`처럼 비교해서 `bool` 값을 만들어요.</Right>
 </Pitfall>
 

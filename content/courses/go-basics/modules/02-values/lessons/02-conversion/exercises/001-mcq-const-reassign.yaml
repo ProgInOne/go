@@ -30,7 +30,7 @@ hints:
 explanation: |
   정답은 컴파일 오류가 나서 실행되지 않는다는 거예요.
 
-  `const rate = 0.1`은 상수 선언이에요. 상수에 `rate = 0.2`처럼 다시 값을 넣으면 `cannot assign to rate (declared const)` 컴파일 오류가 나요. 값을 바꿔야 한다면 `var rate = 0.1`로 선언해요.
+  `const rate = 0.1`은 상수 선언이에요. 상수에 `rate = 0.2`처럼 다시 값을 넣으면 `cannot assign to rate` 컴파일 오류가 나요. 값을 바꿔야 한다면 `var rate = 0.1`로 선언해요.
 origin: authored
 review:
   status: approved

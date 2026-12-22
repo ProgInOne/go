@@ -30,8 +30,8 @@ spec:
 misconceptions: []
 hints:
   - 각 변수 오른쪽에 넣은 값의 종류를 먼저 보세요.
-  - 정수는 `int`, 소수는 `float64`, 글자는 `string`, 참·거짓은 `bool`이에요.
-  - '`90`은 정수, `19.99`는 소수, `"펜"`은 글자, `false`는 참·거짓이에요.'
+  - 오른쪽 값이 정수·소수·글자·참거짓 중 무엇인지 보고 그에 맞는 타입 이름을 떠올려요.
+  - '`90`은 `int`, `19.99`는 `float64`, `"펜"`은 `string`, `false`는 `bool`이에요.'
 explanation: |
   빈칸은 차례대로 `int`, `float64`, `string`, `bool`이에요.
 

@@ -7,7 +7,7 @@ concepts:
 tags: [types, var, apply]
 estimatedSeconds: 180
 prompt: |
-  아래 프로그램은 상품 정보를 출력해야 하지만 여러 군데에서 자료형이 맞지 않아 컴파일되지 않아요. 출력이 아래처럼 나오도록 버그를 고치세요.
+  아래 프로그램은 상품 정보를 출력해야 하지만 여러 군데에서 자료형이 맞지 않아 컴파일되지 않아요. 변수의 타입은 그대로 두고 값만 고쳐서 출력이 아래처럼 나오도록 고치세요.
 
   ```text
   상품: 펜
@@ -66,6 +66,9 @@ spec:
       require:
         - { stringLiteral: 펜 }
         - { numberLiteral: "500.5" }
+      forbid:
+        - { stringLiteral: "2" }
+        - { stringLiteral: "true" }
   maxEditDistance: 10
 misconceptions: []
 hints:
