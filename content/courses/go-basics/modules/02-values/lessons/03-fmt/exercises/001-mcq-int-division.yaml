@@ -1,0 +1,37 @@
+id: go-basics.values.fmt.mcq-int-division
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.fmt.arithmetic, weight: 1 }
+tags: [operators, division]
+estimatedSeconds: 40
+prompt: '`fmt.Println(10 / 4)`가 출력하는 값은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`2`'
+    - id: b
+      text: '`2.5`'
+      misconception: go.mc.int-division-fraction
+      rationale: '정수끼리 `/`는 몫만 남겨요. `2.5`를 얻으려면 `float64(10) / 4`처럼 실수로 변환해야 해요.'
+    - id: c
+      text: '`3`'
+      rationale: '정수 나눗셈은 반올림하지 않고 소수 부분을 버려요.'
+    - id: d
+      text: '`0`'
+      rationale: '10을 4로 나눈 몫은 2예요.'
+  correct: a
+misconceptions: [go.mc.int-division-fraction]
+hints:
+  - '`10`과 `4`는 둘 다 정수예요.'
+  - 정수끼리 `/`를 하면 몫만 남고 소수 부분은 버려져요.
+  - 10을 4로 나누면 몫이 2, 나머지가 2예요.
+explanation: |
+  정답은 `2`예요.
+
+  `10`과 `4`는 둘 다 `int`라서 `/`는 몫만 계산해요. 10을 4로 나누면 몫이 2, 나머지가 2이므로 `10 / 4`는 `2`예요. 소수 결과 `2.5`를 얻으려면 `float64(10) / 4`처럼 실수로 변환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

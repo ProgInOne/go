@@ -1,0 +1,5 @@
+id: go-basics.values
+title: 값과 연산
+summary: 기본 자료형과 제로 값, 상수와 형 변환, 연산자와 fmt 출력을 배웁니다.
+lessons: [types, conversion, fmt, values-review]
+assessment: values-review

@@ -1,0 +1,35 @@
+id: go-basics.values.fmt.tf-or-logic
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.fmt.comparison-logical, weight: 1 }
+tags: [operators, logical]
+estimatedSeconds: 60
+prompt: 다음 설명이 맞는지 판단하고, 이유도 고르세요.
+spec:
+  statement: '`5 > 3 || 1 == 2`의 결과는 `true`이다.'
+  answer: true
+  requireReason: true
+  reasons:
+    - id: one-true
+      text: '`5 > 3`이 참이라서 `||`는 한쪽만 참이어도 `true`예요.'
+      correct: true
+    - id: both-true
+      text: '`||`는 두 조건이 모두 참일 때만 `true`예요.'
+    - id: single-equals
+      text: '`1 = 2`처럼 써야 비교하므로 `1 == 2`는 오류예요.'
+      misconception: go.mc.equality-single-equals
+misconceptions: [go.mc.equality-single-equals]
+hints:
+  - '`5 > 3`과 `1 == 2`를 각각 먼저 계산해 보세요.'
+  - '`||`는 두 조건 중 하나라도 참이면 `true`예요.'
+  - 비교에는 `=`가 아니라 `==`를 써요. `1 == 2`는 올바른 비교식이고 결과는 `false`예요.
+explanation: |
+  맞는 설명이에요.
+
+  `5 > 3`은 `true`, `1 == 2`는 `false`예요. `||`는 한쪽만 참이어도 `true`라서 전체 결과는 `true`예요. `==`는 같은지 비교하는 올바른 연산자이고, `=`는 대입 연산자예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

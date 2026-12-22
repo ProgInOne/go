@@ -1,0 +1,46 @@
+id: go-basics.values.fmt.multi-fmt-verbs
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.fmt.printing, weight: 1 }
+tags: [fmt, printf, verbs]
+estimatedSeconds: 120
+prompt: '`fmt` 패키지의 출력 함수와 서식 동사에 대한 설명으로 맞는 것을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`fmt.Printf("%d", 42)`는 `42`를 출력한다.'
+    - id: b
+      text: '`fmt.Println("%d", 42)`는 `42`를 출력한다.'
+      misconception: go.mc.println-format-verbs
+      rationale: '`Println`은 서식 동사를 해석하지 않고 `%d 42`를 그대로 출력해요.'
+    - id: c
+      text: '`fmt.Sprintf("%q", "go")`는 큰따옴표까지 포함한 `"go"` 문자열을 돌려준다.'
+    - id: d
+      text: '`fmt.Printf("%s", true)`는 `true`를 출력한다.'
+      rationale: '`%s`는 문자열용 동사라서 `bool`에 쓰면 `%!s(bool=true)`처럼 출력돼요. `bool`에는 `%t`를 써요.'
+    - id: e
+      text: '`fmt.Printf("%t", true)`는 `true`를 출력한다.'
+    - id: f
+      text: '`fmt.Sprintf("%v", 7)`는 화면에 `7`을 바로 출력한다.'
+      misconception: go.mc.sprintf-prints
+      rationale: '`Sprintf`는 출력하지 않고 문자열 `"7"`을 돌려줘요. 출력하려면 그 결과를 `fmt.Println`에 넘겨야 해요.'
+  correct: [a, c, e]
+misconceptions: [go.mc.println-format-verbs, go.mc.sprintf-prints]
+hints:
+  - '`Printf`와 `Sprintf`는 서식 동사를 해석하고, `Println`은 해석하지 않아요.'
+  - '`Sprintf`는 화면에 출력하지 않고 문자열을 돌려줘요.'
+  - '`%d`는 정수, `%s`는 문자열, `%q`는 따옴표로 감싼 문자열, `%t`는 `bool`에 써요.'
+explanation: |
+  맞는 설명은 세 가지예요.
+
+  - `fmt.Printf("%d", 42)`는 `%d`를 정수 `42`로 채워 `42`를 출력해요.
+  - `fmt.Sprintf("%q", "go")`는 문자열을 큰따옴표로 감싼 `"go"`를 돌려줘요.
+  - `fmt.Printf("%t", true)`는 `bool` 값을 `true`로 출력해요.
+
+  `Println`은 서식 동사를 해석하지 않아서 `%d 42`를 출력하고, `%s`는 `bool`과 맞지 않아 `%!s(bool=true)`가 나와요. `Sprintf`는 출력하지 않고 문자열을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

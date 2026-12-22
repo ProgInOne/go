@@ -1,0 +1,49 @@
+id: go-basics.control.switch.check-tagless-default
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.switch.tagless, weight: 1 }
+tags: [switch, tagless]
+estimatedSeconds: 40
+prompt: |
+  아래 코드를 실행하면 무엇이 출력되나요?
+
+  ```go
+  n := 0
+  switch {
+  case n > 0:
+  	fmt.Println("양수")
+  case n < 0:
+  	fmt.Println("음수")
+  default:
+  	fmt.Println("영")
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`영`'
+    - id: b
+      text: '`양수`'
+      rationale: '`0 > 0`은 거짓이에요.'
+    - id: c
+      text: '`음수`'
+      rationale: '`0 < 0`은 거짓이에요.'
+    - id: d
+      text: 아무것도 출력되지 않는다
+      rationale: '`n > 0`도 `n < 0`도 거짓이라 `default`가 실행돼요.'
+  correct: a
+hints:
+  - 태그 없는 switch는 각 `case`의 조건을 위에서부터 검사해요.
+  - '`0 > 0`과 `0 < 0`은 참인가요, 거짓인가요?'
+  - 두 조건이 모두 거짓이면 어느 블록이 실행되나요?
+explanation: |
+  정답은 `영`이에요.
+
+  태그 없는 switch는 `case`의 조건을 위에서부터 검사해요. `0 > 0`은 거짓, `0 < 0`도 거짓이라서 `default` 블록이 실행되고 `영`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

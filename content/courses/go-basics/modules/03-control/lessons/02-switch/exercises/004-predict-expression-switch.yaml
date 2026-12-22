@@ -1,0 +1,45 @@
+id: go-basics.control.switch.predict-expression-switch
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.switch.expression, weight: 1 }
+tags: [switch, predict]
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	month := 4
+    	switch month {
+    	case 12, 1, 2:
+    		fmt.Println("겨울")
+    	case 3, 4, 5:
+    		fmt.Println("봄")
+    	case 6, 7, 8:
+    		fmt.Println("여름")
+    	default:
+    		fmt.Println("가을")
+    	}
+    }
+  answerKind: output
+hints:
+  - '`month`의 값은 `4`예요.'
+  - 여러 값이 적힌 `case`는 그중 하나와 같으면 실행돼요.
+  - 맞는 `case`를 실행한 뒤에도 `default`까지 실행될까요?
+explanation: |
+  출력은 한 줄이에요.
+
+  ```text
+  봄
+  ```
+
+  `month`는 `4`이고, `case 3, 4, 5`에 `4`가 들어 있어서 `봄`을 출력해요. `case` 하나를 실행하면 자동으로 `switch` 문을 빠져나와 `default`는 실행되지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

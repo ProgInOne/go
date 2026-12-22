@@ -1,0 +1,45 @@
+id: go-basics.control.switch.parsons-weekend
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.switch.cases, weight: 1 }
+  - { id: go.switch.expression, weight: 0.5 }
+tags: [switch, parsons]
+estimatedSeconds: 120
+prompt: '`day`가 `"토"`일 때 `주말`을, 그 밖에는 `평일`을 출력하는 프로그램이 되도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.'
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: day, code: 'day := "토"' }
+    - { id: sw, code: 'switch day {' }
+    - { id: weekend, code: 'case "토", "일":' }
+    - { id: out-weekend, code: 'fmt.Println("주말")' }
+    - { id: def, code: 'default:' }
+    - { id: out-weekday, code: 'fmt.Println("평일")' }
+    - { id: end-sw, code: '}' }
+    - { id: end-fn, code: '}' }
+  distractors:
+    - id: sw-tagless
+      code: 'switch {'
+      replaces: sw
+    - id: weekend-unquoted
+      code: 'case 토, 일:'
+      replaces: weekend
+  checks:
+    - { id: output, kind: stdout, text: 주말, description: '`주말`이 출력됨' }
+hints:
+  - '`package`, `import`, `func main` 뼈대를 먼저 놓아요.'
+  - '`switch day` 다음에 `case`와 `default`가 오고, 마지막에 중괄호를 닫아요.'
+  - 문자열 `case` 값은 큰따옴표로 감싸요. `switch {`는 조건식이 아닌 문자열 case와 맞지 않아요.
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `day := "토"` → `switch day {` → `case "토", "일":` → `fmt.Println("주말")` → `default:` → `fmt.Println("평일")` → `}` → `}` 순서예요.
+
+  - `switch {`는 태그 없는 switch라서 `case "토", "일":`처럼 문자열 상수를 조건으로 쓸 수 없어 컴파일되지 않아요.
+  - `case 토, 일:`은 `토`, `일`을 이름으로 찾아서 정의되지 않은 이름 오류가 나요. 문자열 값은 큰따옴표로 감싸요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

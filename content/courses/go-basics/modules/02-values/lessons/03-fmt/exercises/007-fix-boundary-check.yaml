@@ -1,0 +1,52 @@
+id: go-basics.values.fmt.fix-boundary-check
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.fmt.comparison-logical, weight: 1 }
+tags: [operators, comparison]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 나이가 `18` 이상이면 성인(`true`)으로 출력하려고 해요. 그런데 `18`살인데도 `false`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`18`살은 성인이어야 하는데 `false`가 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	age := 18
+    	adult := age > 18
+    	fmt.Println(adult)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	age := 18
+    	adult := age >= 18
+    	fmt.Println(adult)
+    }
+  checks:
+    - { id: output, kind: stdout, text: "true", description: '`true`가 출력됨' }
+    - id: operator
+      kind: source
+      description: '`>=` 비교 연산자를 씀'
+      require:
+        - { binaryOp: ">=" }
+  maxEditDistance: 3
+misconceptions: []
+hints:
+  - "`18`살도 성인에 포함되나요? 조건이 `18`을 포함하는지 확인해 보세요."
+  - '`age > 18`은 18살을 포함하지 않아요. 18 이상은 `>=`로 비교해요.'
+  - '`age > 18`을 `age >= 18`로 바꿔 보세요.'
+explanation: |
+  `adult := age > 18`을 `adult := age >= 18`로 고치면 돼요.
+
+  `>`는 오른쪽 값보다 클 때만 참이라서 `18 > 18`은 `false`예요. "18 이상"은 18을 포함하므로 `>=`를 써야 `18 >= 18`이 `true`가 돼요. 같은지 비교할 때는 `==`, 크거나 같은지 비교할 때는 `>=`를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

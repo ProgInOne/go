@@ -1,0 +1,50 @@
+id: go-basics.start.variables.mcq-assign-twice
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.vars.short-declaration, weight: 1 }
+tags: [short-declaration, assignment, trace]
+estimatedSeconds: 40
+prompt: |
+  `main` 함수 안의 아래 코드는 무엇을 출력하나요? (`fmt`는 import되어 있어요.)
+
+  ```go
+  count := 3
+  count = count + 2
+  count = 10
+  fmt.Println(count)
+  ```
+spec:
+  options:
+    - id: a
+      text: '`10`'
+    - id: b
+      text: '`3`'
+      misconception: go.mc.assign-cannot-change
+      rationale: '`=`로 새 값을 넣으면 그 줄부터 변수의 값이 바뀌어요. `count = count + 2`에서 `5`가 되고, `count = 10`에서 `10`이 돼요.'
+    - id: c
+      text: '`5`'
+      rationale: 마지막 `count = 10`도 값을 바꾸는 대입이라서 `5`가 아니라 `10`이 남아요.
+    - id: d
+      text: 컴파일 오류가 난다
+      rationale: 이미 있는 `count`에 `=`로 값을 넣는 것은 정상적인 대입이에요. 새 변수를 만드는 `:=`를 다시 쓴 것이 아니에요.
+  correct: a
+misconceptions: [go.mc.assign-cannot-change]
+hints:
+  - 한 줄씩 실행하면서 `count`의 값을 적어 보세요.
+  - '`=`는 이미 있는 변수에 새 값을 넣는 대입이에요.'
+  - 마지막에 `count`에 들어가는 값은 얼마인가요?
+explanation: |
+  정답은 `10`이에요.
+
+  1. `count := 3`: 새 변수 `count`를 만들고 `3`을 넣어요.
+  1. `count = count + 2`: `3 + 2`를 계산한 `5`를 `count`에 넣어요.
+  1. `count = 10`: `count`에 `10`을 다시 넣어요.
+  1. `fmt.Println(count)`: 마지막 값 `10`을 출력해요.
+
+  `=`는 이미 있는 변수의 값을 바꾸고, 같은 범위에서 `:=`를 다시 쓰지 않았으므로 컴파일 오류도 나지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

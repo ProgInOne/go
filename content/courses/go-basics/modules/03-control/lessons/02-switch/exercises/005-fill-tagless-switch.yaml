@@ -1,0 +1,41 @@
+id: go-basics.control.switch.fill-tagless-switch
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.switch.tagless, weight: 1 }
+tags: [switch, tagless, fill-blank]
+estimatedSeconds: 60
+prompt: 빈칸을 채워 점수에 따라 결과를 출력하는 태그 없는 switch 문을 완성하세요. `score`가 `72`일 때 `통과`가 출력되어야 해요.
+spec:
+  mode: text
+  template: |
+    score := 72
+    {{blank:kw}} {
+    case score >= 90:
+    	fmt.Println("우수")
+    {{blank:casekw}} score >= 60:
+    	fmt.Println("통과")
+    default:
+    	fmt.Println("노력 필요")
+    }
+  blanks:
+    - id: kw
+      accept: [switch]
+      width: 6
+    - id: casekw
+      accept: [case]
+      width: 4
+misconceptions: [go.mc.tagless-needs-tag]
+hints:
+  - 태그 없는 switch는 `switch` 뒤에 값을 쓰지 않고 바로 중괄호를 열어요.
+  - 각 조건 앞에는 어떤 키워드가 붙나요?
+  - 첫 빈칸은 `switch`, 둘째 빈칸은 `case`예요.
+explanation: |
+  첫째 빈칸은 `switch`, 둘째 빈칸은 `case`예요.
+
+  `switch {`로 값을 쓰지 않고 시작하면 태그 없는 switch예요. 각 `case`에는 조건식(`score >= 90`, `score >= 60`)을 쓰고, `72`는 `score >= 60`에 처음 걸려서 `통과`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

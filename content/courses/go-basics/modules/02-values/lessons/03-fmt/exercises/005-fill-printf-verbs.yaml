@@ -1,0 +1,35 @@
+id: go-basics.values.fmt.fill-printf-verbs
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.fmt.printing, weight: 1 }
+tags: [fmt, printf, verbs]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 서식 동사를 채워 `고퍼 95`가 출력되는 코드를 완성하세요.
+spec:
+  mode: text
+  template: |
+    name := "고퍼"
+    score := 95
+    fmt.Printf("{{blank:str}} {{blank:num}}\n", name, score)
+  blanks:
+    - id: str
+      accept: ['%s']
+      width: 2
+    - id: num
+      accept: ['%d']
+      width: 2
+misconceptions: []
+hints:
+  - '`name`은 문자열이라서 문자열을 출력하는 동사가 필요해요.'
+  - '`score`는 정수라서 정수를 출력하는 동사가 필요해요.'
+  - 문자열에는 `%s`, 정수에는 `%d`를 써요.
+explanation: |
+  첫째 빈칸은 `%s`, 둘째 빈칸은 `%d`예요.
+
+  `name`은 `string`이라서 `%s`, `score`는 `int`라서 `%d`를 써야 해요. `fmt.Printf("%s %d\n", name, score)`는 `고퍼 95`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

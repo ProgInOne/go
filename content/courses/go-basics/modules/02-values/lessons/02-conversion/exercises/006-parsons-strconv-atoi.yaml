@@ -1,0 +1,53 @@
+id: go-basics.values.conversion.parsons-strconv-atoi
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.convert.strconv, weight: 1 }
+tags: [strconv, atoi, parsons]
+estimatedSeconds: 120
+prompt: |
+  문자열 `"42"`를 정수로 바꿔 `8`을 더한 뒤 오류도 함께 출력해서 아래처럼 나오는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  50 <nil>
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp-open, code: 'import (' }
+    - { id: imp-fmt, code: '"fmt"' }
+    - { id: imp-strconv, code: '"strconv"' }
+    - { id: imp-close, code: ')' }
+    - { id: fn, code: 'func main() {' }
+    - { id: text, code: 'text := "42"' }
+    - { id: parse, code: 'n, err := strconv.Atoi(text)' }
+    - { id: out, code: 'fmt.Println(n+8, err)' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: ignore-err
+      code: 'n, _ := strconv.Atoi(text)'
+      replaces: parse
+      misconception: go.mc.atoi-ignore-error
+    - id: parse-int
+      code: 'n, err := strconv.Atoi(42)'
+      replaces: parse
+  checks:
+    - id: output
+      kind: stdout
+      text: "50 <nil>"
+      description: '`50 <nil>`이 출력됨'
+misconceptions: [go.mc.atoi-ignore-error]
+hints:
+  - '`strconv.Atoi`는 문자열을 정수로 바꾸고 `(int, error)` 두 값을 돌려줘요.'
+  - '`n`과 `err`를 둘 다 받아야 `fmt.Println(n+8, err)`에서 `err`를 쓸 수 있어요.'
+  - '`Atoi`에는 문자열 `"42"`를 넘겨야 해요. 오류를 `_`로 버리면 뒤에서 `err`가 없어서 컴파일되지 않아요.'
+explanation: |
+  `package main` → `import (` → `"fmt"` → `"strconv"` → `)` → `func main() {` → `text := "42"` → `n, err := strconv.Atoi(text)` → `fmt.Println(n+8, err)` → `}` 순서예요.
+
+  - `n, _ := strconv.Atoi(text)`로 오류를 버리면 다음 줄에서 `err`가 정의되지 않아 컴파일 오류가 나요. 오류 값을 함께 받아 출력하는 것이 맞아요.
+  - `strconv.Atoi(42)`는 정수 `42`를 넘겨서 `cannot use 42 (untyped int constant) as string` 컴파일 오류가 나요. `Atoi`는 문자열을 받아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,23 @@
+id: go-basics.values.values-review
+title: 값과 연산 복습
+summary: 자료형과 제로 값, var 선언, 상수와 형 변환, strconv, 산술·비교·논리 연산자, fmt 출력을 확인하는 모듈 평가입니다.
+kind: assessment
+importance: standard
+estimatedMinutes: { read: 3, practice: 25 }
+concepts:
+  reviewed:
+    - go.types.basic-types
+    - go.types.zero-values
+    - go.types.var-declaration
+    - go.convert.constants
+    - go.convert.type-conversion
+    - go.convert.strconv
+    - go.fmt.arithmetic
+    - go.fmt.comparison-logical
+    - go.fmt.printing
+assessment:
+  passRatio: 0.7
+objectives:
+  - 기본 자료형과 제로 값, var 선언을 구분해 설명할 수 있다.
+  - 상수와 형 변환, strconv로 값을 바꾸고 오류를 확인할 수 있다.
+  - 산술·비교·논리 연산자와 fmt 서식 동사를 사용해 결과를 예측할 수 있다.

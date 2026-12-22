@@ -1,0 +1,60 @@
+id: go-basics.values.values-review.fix-arithmetic-precedence
+type: fix_bug
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.fmt.arithmetic, weight: 1 }
+tags: [operators, precedence, apply, assessment]
+estimatedSeconds: 180
+prompt: 아래 프로그램은 기본 요금 `300`원에 개당 `250`원인 상품 `3`개의 요금을 더해 `1050`을 출력하려고 해요. 그런데 `1650`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`1050`이 출력되어야 하는데 `1650`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	base := 300
+    	price := 250
+    	count := 3
+    	total := (base + price) * count
+    	fmt.Println(total)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	base := 300
+    	price := 250
+    	count := 3
+    	total := base + price*count
+    	fmt.Println(total)
+    }
+  checks:
+    - { id: output, kind: stdout, text: "1050", description: '`1050`이 출력됨' }
+    - id: precedence
+      kind: source
+      description: '기본 요금에 상품 요금 `price * count`를 더함(`*`를 먼저 계산)'
+      require:
+        - { binaryOp: "+" }
+        - { binaryOp: "*" }
+      forbid:
+        - { numberLiteral: "1050" }
+  maxEditDistance: 4
+misconceptions: [go.mc.precedence-left-to-right]
+hints:
+  - 기본 요금 `300`은 한 번만 더해야 하고, 상품 요금은 `250`원을 `3`개 곱해야 해요.
+  - 지금은 `(base + price)`를 먼저 계산한 뒤 `count`를 곱하고 있어요.
+  - 괄호를 빼고 `base + price*count`로 쓰면 `*`가 먼저 계산돼요.
+explanation: |
+  `total := (base + price) * count`를 `total := base + price*count`로 고치면 돼요.
+
+  원래 식은 `(300 + 250) * 3 = 550 * 3 = 1650`이 돼요. 기본 요금은 한 번만 더하고 상품 요금만 개수만큼 곱해야 하므로 `base + price*count`로 써야 `300 + 250*3 = 300 + 750 = 1050`이 돼요. Go는 `*`를 `+`보다 먼저 계산해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,59 @@
+id: go-basics.control.if.fix-boundary
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.if.branches, weight: 1 }
+tags: [if, boundary, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 점수가 60점 이상이면 `합격`을 출력해야 하는데, 60점일 때 `불합격`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`score`가 `60`일 때 `불합격`이 출력돼요. `60`점은 합격이어야 해요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score := 60
+    	if score > 60 {
+    		fmt.Println("합격")
+    	} else {
+    		fmt.Println("불합격")
+    	}
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score := 60
+    	if score >= 60 {
+    		fmt.Println("합격")
+    	} else {
+    		fmt.Println("불합격")
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: 합격
+      description: '`합격`이 출력됨'
+    - id: includes
+      kind: source
+      description: '`>=`로 `60`점을 포함함'
+      require: [{ binaryOp: '>=' }]
+  maxEditDistance: 2
+hints:
+  - 경계값인 60점이 조건을 통과하는지 확인해 보세요.
+  - '`>`는 60을 포함할까요?'
+  - 60점도 합격이 되려면 `>` 대신 어떤 기호를 써야 할까요?
+explanation: |
+  `if score > 60`을 `if score >= 60`으로 고치면 돼요.
+
+  `>`는 오른쪽 값보다 클 때만 참이라서 `60 > 60`은 거짓이에요. 60점을 합격에 포함하려면 같거나 클 때 참이 되는 `>=`를 써야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

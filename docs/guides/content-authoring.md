@@ -240,8 +240,8 @@ spec:
 ```text
 content/
 ├── pack.yaml                   # 콘텐츠 팩: 트랙과 과정 순서
-├── concepts/go.yaml            # 개념 목록
-├── misconceptions/go.yaml      # 오개념 목록
+├── concepts/go.yaml            # 개념 목록(모듈 1). 모듈이 늘면 go-02-values.yaml처럼 모듈별 파일에 나눠 씀
+├── misconceptions/go.yaml      # 오개념 목록(모듈 1), 모듈별 파일로 나눔
 └── courses/go-basics/
     ├── course.yaml             # language: go
     └── modules/01-start/

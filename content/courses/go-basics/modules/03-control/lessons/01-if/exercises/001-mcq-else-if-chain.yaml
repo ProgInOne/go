@@ -1,0 +1,49 @@
+id: go-basics.control.if.mcq-else-if-chain
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.if.branches, weight: 1 }
+tags: [if, else-if, trace]
+estimatedSeconds: 45
+prompt: |
+  아래 코드를 실행하면 무엇이 출력되나요?
+
+  ```go
+  n := 5
+  if n > 10 {
+  	fmt.Println("큼")
+  } else if n > 3 {
+  	fmt.Println("중간")
+  } else {
+  	fmt.Println("작음")
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`중간`'
+    - id: b
+      text: '`큼`'
+      rationale: '`5 > 10`은 거짓이라서 첫 블록은 실행되지 않아요.'
+    - id: c
+      text: '`중간`과 `작음`이 차례로 출력된다'
+      misconception: go.mc.else-if-all-run
+      rationale: 처음 참이 된 `else if` 블록 하나만 실행하고, `else`는 건너뛰어요.
+    - id: d
+      text: '`작음`'
+      rationale: '`5 > 3`이 참이라서 `else`까지 가지 않아요.'
+  correct: a
+misconceptions: [go.mc.else-if-all-run]
+hints:
+  - 조건을 위에서부터 하나씩 확인해 보세요.
+  - '`5 > 10`은 참인가요, 거짓인가요?'
+  - 처음 참이 된 블록을 실행한 뒤 나머지 블록도 실행될까요?
+explanation: |
+  정답은 `중간`이에요.
+
+  `n`은 `5`예요. 첫 조건 `5 > 10`은 거짓이라서 `큼` 블록은 건너뛰고, 다음 조건 `5 > 3`이 참이라서 `중간`을 출력해요. 처음 참이 된 블록 하나만 실행하고 `else`는 건너뛰어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

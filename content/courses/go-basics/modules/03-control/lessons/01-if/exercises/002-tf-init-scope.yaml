@@ -1,0 +1,26 @@
+id: go-basics.control.if.tf-init-scope
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.if.initializer, weight: 1 }
+tags: [if, initializer, scope]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`if n := 4; n > 0 { fmt.Println(n) }`에서 만든 `n`은 `if` 문이 끝난 뒤에도 쓸 수 있다.'
+  answer: false
+  misconceptionIfWrong: go.mc.if-init-outside-scope
+misconceptions: [go.mc.if-init-outside-scope]
+hints:
+  - '`n`은 어디에서 만들었나요?'
+  - 초기화 문에서 만든 변수의 범위는 어디까지인가요?
+  - '`if` 문이 끝난 뒤에 `n`을 쓰면 컴파일러가 `n`을 알까요?'
+explanation: |
+  틀린 설명이에요.
+
+  `if n := 4; n > 0 { ... }`에서 만든 `n`은 그 `if` 문 블록 안에서만 쓸 수 있어요. `if` 문이 끝난 뒤에 `fmt.Println(n)`처럼 쓰면 `undefined: n` 컴파일 오류가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

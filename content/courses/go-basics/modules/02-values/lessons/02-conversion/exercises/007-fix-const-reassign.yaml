@@ -1,0 +1,57 @@
+id: go-basics.values.conversion.fix-const-reassign
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.convert.constants, weight: 1 }
+tags: [const, compile-error]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 최대 개수를 `5`로 시작해 `8`로 바꾼 뒤 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '컴파일하면 `cannot assign to maxItems` 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	const maxItems = 5
+    	maxItems = 8
+    	fmt.Println(maxItems)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var maxItems = 5
+    	maxItems = 8
+    	fmt.Println(maxItems)
+    }
+  checks:
+    - { id: builds, kind: compile }
+    - { id: output, kind: stdout, text: "8", description: '`8`이 출력됨' }
+    - id: variable
+      kind: source
+      description: '`maxItems`를 `const`가 아니라 `var`로 선언한 뒤 `=`로 값을 바꿈'
+      require:
+        - { varDecl: maxItems }
+        - { assign: maxItems }
+      forbid:
+        - { constDecl: maxItems }
+  maxEditDistance: 4
+  bugMisconception: go.mc.const-reassign
+misconceptions: [go.mc.const-reassign]
+hints:
+  - 오류 메시지는 `maxItems`에 대입할 수 없다는 뜻이에요.
+  - 값이 바뀔 변수는 `const`가 아니라 `var`로 선언해야 해요.
+  - '`const maxItems = 5`를 `var maxItems = 5`로 바꿔 보세요.'
+explanation: |
+  `const maxItems = 5`를 `var maxItems = 5`로 고치면 돼요.
+
+  `const`로 만든 상수에는 새 값을 넣을 수 없어요. 값을 바꿀 수 있는 변수는 `var`로 선언해요. 그러면 `maxItems = 8`이 정상으로 실행되고 `8`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

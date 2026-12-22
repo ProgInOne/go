@@ -1,0 +1,36 @@
+id: go-basics.values.conversion.predict-conversion-truncate
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.convert.type-conversion, weight: 1 }
+tags: [type-conversion, predict-output]
+estimatedSeconds: 75
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var whole int = 7
+    	var part float64 = 2.5
+    	var sum float64 = float64(whole) + part
+    	var back int = int(sum)
+    	fmt.Println(sum, back)
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`float64(whole)`은 `whole`의 값 `7`을 `float64`로 바꿔요.'
+  - '`sum`은 `float64`라서 `7 + 2.5`를 그대로 계산해요.'
+  - '`int(sum)`은 소수 부분을 버려요. `9.5`를 `int`로 바꾸면 `9`가 돼요.'
+explanation: |
+  출력은 `9.5 9`예요.
+
+  `float64(whole)`로 `7`을 `float64`로 바꿔 `2.5`와 더하면 `sum`은 `9.5`예요. `int(sum)`은 `float64`를 `int`로 바꾸면서 소수 부분을 버려서 `9`가 돼요. 그래서 `fmt.Println(sum, back)`은 `9.5 9`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

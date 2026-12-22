@@ -1,0 +1,45 @@
+id: go-basics.control.logic.predict-logic
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.logic.operators, weight: 1 }
+tags: [logic, operators, predict]
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	age := 20
+    	member := false
+    	if age >= 18 && !member {
+    		fmt.Println("일반 성인")
+    	}
+    	if member || age < 18 {
+    		fmt.Println("할인 대상")
+    	} else {
+    		fmt.Println("할인 아님")
+    	}
+    }
+  answerKind: output
+hints:
+  - '`!member`는 `false`를 뒤집어 `true`가 돼요.'
+  - '`age >= 18`은 `true`, `age < 18`은 `false`예요.'
+  - 두 번째 `if`의 조건 `false || false`는 참인가요, 거짓인가요?
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  일반 성인
+  할인 아님
+  ```
+
+  첫 번째 `if`는 `20 >= 18`이 `true`이고 `!false`도 `true`라서 `일반 성인`을 출력해요. 두 번째 `if`는 `false || false`가 거짓이라서 `else` 블록의 `할인 아님`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

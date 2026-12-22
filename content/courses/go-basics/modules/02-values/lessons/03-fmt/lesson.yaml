@@ -1,0 +1,14 @@
+id: go-basics.values.fmt
+title: 연산자와 fmt 출력
+summary: 산술 연산자와 정수 나눗셈, 비교·논리 연산자, fmt 출력 함수와 서식 동사를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 12 }
+concepts:
+  primary: [go.fmt.arithmetic, go.fmt.comparison-logical, go.fmt.printing]
+objectives:
+  - 산술 연산자와 우선순위를 적용해 식을 계산하고, 정수 나눗셈의 몫과 나머지를 구할 수 있다.
+  - 비교 연산자와 논리 연산자로 bool 결과를 만들고 예측할 수 있다.
+  - fmt.Print, fmt.Println, fmt.Printf, fmt.Sprintf와 서식 동사로 값을 원하는 모양으로 출력할 수 있다.
+practice:
+  targetCount: 10

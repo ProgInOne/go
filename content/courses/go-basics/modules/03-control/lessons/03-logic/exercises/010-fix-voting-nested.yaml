@@ -1,0 +1,64 @@
+id: go-basics.control.logic.fix-voting-nested
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.logic.comparison, weight: 1 }
+  - { id: go.logic.operators, weight: 0.5 }
+tags: [logic, nested, fix-bug]
+estimatedSeconds: 240
+prompt: 아래 함수는 18세 이상이고 시민이며 등록한 사람만 투표할 수 있어야 하는데, 등록하지 않은 사람에게도 `true`가 나와요. 버그를 고치세요.
+spec:
+  entry: CanVote
+  bugDescription: '시민이고 20살이지만 등록하지 않은 사람에게 `true`가 나와요. 등록하지 않았으면 `false`여야 해요.'
+  buggy: |
+    package main
+
+    func CanVote(age int, citizen bool, registered bool) bool {
+    	if age < 18 {
+    		return false
+    	}
+    	if !citizen {
+    		return false
+    	}
+    	if registered || age >= 18 {
+    		return true
+    	}
+    	return false
+    }
+  solution: |
+    package main
+
+    func CanVote(age int, citizen bool, registered bool) bool {
+    	if age < 18 {
+    		return false
+    	}
+    	if !citizen {
+    		return false
+    	}
+    	if registered {
+    		return true
+    	}
+    	return false
+    }
+  checks:
+    - { id: all-ok, kind: call, args: ['20', 'true', 'true'], want: ['true'] }
+    - { id: not-registered, kind: call, args: ['20', 'true', 'false'], want: ['false'] }
+    - { id: too-young, kind: call, args: ['17', 'true', 'true'], want: ['false'] }
+    - { id: not-citizen, kind: call, args: ['20', 'false', 'true'], want: ['false'] }
+    - { id: hidden-18-no-reg, kind: call, args: ['18', 'true', 'false'], want: ['false'], hidden: true }
+    - { id: hidden-18-ok, kind: call, args: ['18', 'true', 'true'], want: ['true'], hidden: true }
+    - { id: hidden-minor-citizen, kind: call, args: ['17', 'false', 'true'], want: ['false'], hidden: true }
+  maxEditDistance: 6
+hints:
+  - 나이와 시민권을 통과했으면 마지막에 남은 조건은 무엇인가요?
+  - '`age >= 18`은 이미 앞에서 확인했어요.'
+  - 등록 여부만 확인하도록 마지막 조건을 고쳐 보세요.
+explanation: |
+  마지막 조건을 `if registered {`로 고치면 돼요.
+
+  앞에서 `age < 18`이면 이미 `false`를 반환했어요. 그래서 마지막 조건에 도달했을 때는 `age >= 18`이 항상 참이에요. `registered || age >= 18`은 왼쪽이 무엇이든 오른쪽이 항상 참이라서 늘 `true`가 돼요. `if registered {`로 바꾸면 등록 여부만 확인해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

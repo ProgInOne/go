@@ -1,0 +1,57 @@
+id: go-basics.values.fmt.find-bug-comparison
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.fmt.comparison-logical, weight: 1 }
+tags: [operators, comparison, find-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 점수 `75`가 `70` 이상이면 `true`를 출력해야 해요. 증상의 원인이 되는 줄을 고르고, 이유도 고르세요.
+spec:
+  symptom: '`true`가 출력되어야 하는데 `false`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score := 75
+    	passed := score > 80
+    	fmt.Println(passed)
+    }
+  bugLines: [7]
+  acceptLines: []
+  symptomCheck: { stdout: ['false'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score := 75
+    	passed := score >= 70
+    	fmt.Println(passed)
+    }
+  causeOptions:
+    - id: wrong-bound
+      text: '비교 기준이 `80`이고 `>`라서 `75`는 거짓이 돼요. `>= 70`으로 비교해야 해요.'
+      correct: true
+    - id: int-condition
+      text: '`score`는 `bool`이 아니라 `int`라서 비교 결과가 늘 `false`가 돼요.'
+      misconception: go.mc.number-as-condition
+    - id: single-equals
+      text: '비교에는 `=`가 아니라 `==`를 써야 해서 `score > 80`이 거짓이 돼요.'
+      misconception: go.mc.equality-single-equals
+misconceptions: [go.mc.number-as-condition, go.mc.equality-single-equals]
+hints:
+  - '`score`의 값은 `75`인데 비교식이 `75`를 참으로 만드는지 확인해 보세요.'
+  - '`75 > 80`은 거짓이에요. `75 >= 70`은 참이에요.'
+  - '`score`는 정수지만 `score >= 70`처럼 비교하면 그 결과는 `bool`이라서 `passed`에 담을 수 있어요.'
+explanation: |
+  원인은 `passed := score > 80` 줄이에요.
+
+  `score`는 `75`라서 `75 > 80`은 `false`예요. 문제의 조건은 `70` 이상이므로 `passed := score >= 70`으로 고쳐야 `75 >= 70`이 참이 되어 `true`가 출력돼요. `score`는 `int`지만 비교 연산자의 결과는 `bool`이라서 `passed`에 넣을 수 있고, 같은지 비교할 때만 `==`를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

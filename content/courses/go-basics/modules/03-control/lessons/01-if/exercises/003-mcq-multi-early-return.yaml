@@ -1,0 +1,40 @@
+id: go-basics.control.if.mcq-multi-early-return
+type: mcq_multi
+difficulty: 2
+concepts:
+  - { id: go.if.early-return, weight: 1 }
+tags: [if, early-return, return]
+estimatedSeconds: 60
+prompt: 함수에서 이른 반환(`return`)과 중첩 조건에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: 함수에서 `return`을 만나면 그 아래 문장은 실행하지 않고 함수가 끝난다.
+    - id: b
+      text: 실패하는 경우를 먼저 `return`으로 빼면 정상 흐름의 중첩이 줄어든다.
+    - id: c
+      text: '`return`은 함수의 마지막 줄에만 쓸 수 있다.'
+      misconception: go.mc.return-only-at-end
+      rationale: '`return`은 함수 어디에서든 쓸 수 있고, 실행되는 순간 함수가 바로 끝나요.'
+    - id: d
+      text: '`if` 안에 `if`를 깊게 중첩할수록 항상 읽기 쉽다.'
+      misconception: go.mc.deep-nesting-readable
+      rationale: 실패 조건을 먼저 `return`으로 빼면 중첩이 줄어 읽기 쉬워져요.
+  correct: [a, b]
+misconceptions: [go.mc.return-only-at-end, go.mc.deep-nesting-readable]
+hints:
+  - '`return`을 만난 뒤 아래 줄이 실행될까요?'
+  - 실패하는 경우를 함수 앞쪽에서 먼저 처리하면 들여쓰기는 어떻게 될까요?
+  - '`if` 안에 `if`가 여러 겹 들어가면 읽기 쉬운가요, 어려운가요?'
+explanation: |
+  맞는 설명은 두 가지예요.
+
+  - `return`을 만나면 그 아래 문장은 실행하지 않고 함수가 바로 끝나요.
+  - 실패하는 경우를 먼저 `return`으로 빼면 본 흐름이 중첩되지 않아 읽기 쉬워요.
+
+  `return`은 마지막 줄에만 쓰는 것이 아니고, 중첩이 깊을수록 읽기 어려워요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

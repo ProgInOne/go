@@ -1,0 +1,46 @@
+id: go-basics.values.values-review.predict-printf
+type: predict_output
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.fmt.printing, weight: 1 }
+tags: [fmt, printf, predict-output, assessment]
+estimatedSeconds: 100
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	name := "고퍼"
+    	score := 7
+    	ok := true
+    	fmt.Printf("%s %d %t\n", name, score, ok)
+    	fmt.Println(fmt.Sprintf("%q %v", name, score))
+    	fmt.Printf("%.2f\n", 3.14159)
+    }
+  answerKind: output
+misconceptions: [go.mc.println-format-verbs, go.mc.sprintf-prints]
+hints:
+  - '`fmt.Printf`는 `%s`, `%d`, `%t`, `%.2f`를 차례대로 해석해요.'
+  - '`fmt.Sprintf`는 문자열을 돌려주고, 그 문자열을 `fmt.Println`이 출력해요.'
+  - '`%q`는 문자열을 큰따옴표로 감싸고, `%.2f`는 소수 둘째 자리까지 출력해요.'
+explanation: |
+  출력은 세 줄이에요.
+
+  ```text
+  고퍼 7 true
+  "고퍼" 7
+  3.14
+  ```
+
+  - 첫 줄은 `%s`에 `"고퍼"`, `%d`에 `7`, `%t`에 `true`가 들어가요.
+  - 둘째 줄은 `fmt.Sprintf("%q %v", name, score)`가 `"고퍼" 7`이라는 문자열을 돌려주고, `fmt.Println`이 그 문자열을 출력해요. `%q`가 `고퍼`를 큰따옴표로 감쌌어요.
+  - 셋째 줄은 `%.2f`가 `3.14159`를 소수 둘째 자리까지 반올림해 `3.14`로 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

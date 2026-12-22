@@ -1,0 +1,37 @@
+id: go-basics.values.conversion.tf-untyped-const
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.convert.constants, weight: 1 }
+tags: [const, untyped-const]
+estimatedSeconds: 60
+prompt: 다음 설명이 맞는지 판단하고, 이유도 고르세요.
+spec:
+  statement: '`const limit = 10`처럼 타입 없이 만든 상수는 `var ratio float64 = limit`처럼 `float64` 변수에 그대로 넣을 수 있다.'
+  answer: true
+  requireReason: true
+  misconceptionIfWrong: go.mc.const-untyped-is-int
+  reasons:
+    - id: context
+      text: '타입 없는 상수는 쓰이는 자리의 타입에 맞춰져 `float64`로 변환돼요.'
+      correct: true
+    - id: always-int
+      text: '상수는 타입을 적지 않아도 언제나 `int`로 정해져요.'
+      misconception: go.mc.const-untyped-is-int
+    - id: implicit
+      text: 'Go가 `int` 값을 `float64` 변수에 자동으로 바꿔 넣기 때문이에요.'
+      misconception: go.mc.implicit-conversion
+misconceptions: [go.mc.const-untyped-is-int, go.mc.implicit-conversion]
+hints:
+  - 타입 없는 상수는 선언할 때 타입이 정해질까요, 쓰일 때 정해질까요?
+  - Go가 서로 다른 타입을 자동으로 바꿔 주는 것은 아니에요.
+  - '`const limit = 10`은 타입이 없어서 `float64` 자리에서도 쓸 수 있어요.'
+explanation: |
+  맞는 설명이에요.
+
+  타입 없는 상수 `const limit = 10`은 선언만으로 `int`가 되는 것이 아니라, 쓰이는 자리의 타입에 맞춰져요. `var ratio float64 = limit`에서는 `float64` 맥락으로 쓰여 `ratio`에 `10`이 들어가요. `int` 변수에 자동으로 변환되는 규칙이 아니라 타입 없는 상수만의 성질이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

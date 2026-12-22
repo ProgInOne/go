@@ -1,0 +1,65 @@
+id: go-basics.values.values-review.implement-item-summary
+type: implement_function
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.fmt.printing, weight: 1 }
+  - { id: go.fmt.arithmetic, weight: 0.5 }
+tags: [fmt, sprintf, operators, apply, assessment]
+estimatedSeconds: 240
+prompt: |
+  상품 이름, 개수, 가격을 받아 아래처럼 문자열로 돌려주는 `Summary` 함수를 완성하세요.
+
+  ```text
+  "연필": 3개 x 500원 = 1500원
+  ```
+
+  합계는 `count * price`로 계산하고 `fmt.Sprintf`와 `%q`, `%d` 동사를 사용하세요.
+spec:
+  entry: Summary
+  starter: |
+    package main
+
+    func Summary(name string, count, price int) string {
+    	return name
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func Summary(name string, count, price int) string {
+    	return fmt.Sprintf("%q: %d개 x %d원 = %d원", name, count, price, count*price)
+    }
+  checks:
+    - id: pencil
+      kind: call
+      args: ['"연필"', '3', '500']
+      want: ['"\"연필\": 3개 x 500원 = 1500원"']
+      description: '`Summary("연필", 3, 500)`이 `"연필": 3개 x 500원 = 1500원`을 돌려줌'
+    - id: eraser
+      kind: call
+      args: ['"지우개"', '4', '250']
+      want: ['"\"지우개\": 4개 x 250원 = 1000원"']
+      hidden: true
+    - id: uses-fmt
+      kind: source
+      description: '`fmt.Sprintf`와 `*` 연산을 사용함'
+      require:
+        - { import: fmt }
+        - { call: fmt.Sprintf }
+        - { binaryOp: "*" }
+misconceptions: []
+hints:
+  - '`name`은 `%q`로 이름을 감싸고, `count`와 `price`는 `%d`로 출력해요.'
+  - 합계는 `count * price`를 계산해 마지막 `%d` 자리에 넣어요.
+  - '`fmt.Sprintf("%q: %d개 x %d원 = %d원", name, count, price, count*price)`를 반환해 보세요.'
+explanation: |
+  `Summary`는 `fmt.Sprintf`로 문자열을 만들어 반환해요.
+
+  `fmt.Sprintf("%q: %d개 x %d원 = %d원", name, count, price, count*price)`는 `name`을 큰따옴표로 감싸고, 개수, 가격, 계산한 합계 `count * price`를 순서대로 채워요. `"연필"`, `3`, `500`을 넣으면 `"연필": 3개 x 500원 = 1500원`이 돼요. `fmt` 패키지를 import하고 `*` 연산으로 합계를 계산해야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,53 @@
+id: go-basics.control.if.implement-parity-initializer
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.if.initializer, weight: 1 }
+  - { id: go.if.early-return, weight: 0.5 }
+tags: [if, initializer, implement]
+estimatedSeconds: 180
+prompt: |
+  `Describe(n int) string` 함수를 완성하세요.
+
+  `if` 초기화 문으로 `n % 2`의 결과를 변수 `r`에 담고, `r`이 `0`이면 `"짝수"`, 아니면 `"홀수"`를 반환하세요.
+spec:
+  entry: Describe
+  starter: |
+    package main
+
+    func Describe(n int) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    func Describe(n int) string {
+    	if r := n % 2; r == 0 {
+    		return "짝수"
+    	}
+    	return "홀수"
+    }
+  checks:
+    - { id: even, kind: call, args: ['4'], want: ['"짝수"'] }
+    - { id: odd, kind: call, args: ['3'], want: ['"홀수"'] }
+    - { id: zero, kind: call, args: ['0'], want: ['"짝수"'] }
+    - { id: negative, kind: call, args: ['-7'], want: ['"홀수"'], hidden: true }
+    - { id: big, kind: call, args: ['100'], want: ['"짝수"'], hidden: true }
+    - id: uses-if-init
+      kind: source
+      description: '`if r := n % 2; ...` 초기화 문으로 `r`을 만듦'
+      require: [{ shortVarDecl: r }, { if: true }]
+misconceptions: [go.mc.if-init-outside-scope]
+hints:
+  - '`n % 2`는 나머지를 구해요. 짝수면 `0`, 홀수면 `1`이에요.'
+  - 조건 앞에 `r := n % 2;`를 두고 조건에는 `r == 0`을 써 보세요.
+  - 조건이 거짓이면 `if` 블록 아래의 `return "홀수"`가 실행돼요.
+explanation: |
+  `if r := n % 2; r == 0 { return "짝수" }`를 쓰고, 아래에 `return "홀수"`를 둬요.
+
+  초기화 문에서 `n % 2`를 `r`에 담고 조건 `r == 0`을 검사해요. 짝수면 `"짝수"`를 바로 반환하고, 아니면 아래 줄에서 `"홀수"`를 반환해요. `r`은 이 `if` 문 안에서만 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,59 @@
+id: go-basics.values.conversion.fix-string-of-int
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.convert.type-conversion, weight: 1 }
+  - { id: go.convert.strconv, weight: 0.5 }
+tags: [type-conversion, strconv, apply]
+estimatedSeconds: 180
+prompt: 아래 프로그램은 정수 `65`를 문자열 `"65"`로 바꿔 출력하려고 해요. 그런데 실행하면 `65`가 아니라 `A`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '실행하면 `65`가 출력되어야 하는데 `A`가 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var code int = 65
+    	var text string = string(code)
+    	fmt.Println(text)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    )
+
+    func main() {
+    	var code int = 65
+    	var text string = strconv.Itoa(code)
+    	fmt.Println(text)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "65"
+      description: '`65`가 출력됨'
+    - id: uses-itoa
+      kind: source
+      description: '`strconv.Itoa`로 정수 65를 문자열로 바꿈'
+      require:
+        - { import: strconv }
+        - { call: strconv.Itoa }
+  maxEditDistance: 10
+  bugMisconception: go.mc.string-int-convert
+misconceptions: [go.mc.string-int-convert]
+hints:
+  - '`string(65)`는 숫자 65를 문자로 바꾸지 않고 유니코드 코드 포인트 65에 해당하는 문자 `A`를 만들어요.'
+  - 정수를 십진 문자열로 바꿀 때는 `strconv` 패키지의 `Itoa`를 써요.
+  - '`import`에 `"strconv"`를 더하고, `string(code)`를 `strconv.Itoa(code)`로 바꿔 보세요.'
+explanation: |
+  `string(code)`는 정수를 십진 문자열로 바꾸는 변환이 아니라 코드 포인트 65에 해당하는 문자 `A`를 만들어요. 정수 `65`를 문자열 `"65"`로 바꾸려면 `strconv.Itoa(code)`를 써야 해요. `"strconv"`를 import하고 그 결과를 `text`에 넣으면 `65`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

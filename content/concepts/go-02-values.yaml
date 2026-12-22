@@ -1,0 +1,77 @@
+# ── 모듈 2. 값과 연산: types ──
+
+- id: go.types.basic-types
+  title: 기본 자료형 (int, float64, string, bool)
+  importance: standard
+  summary: int는 정수, float64는 소수, string은 글자, bool은 참과 거짓을 담아요. 변수의 자료형은 선언할 때 정해지고, 같은 변수에는 같은 자료형의 값만 넣을 수 있어요.
+  prerequisites: [go.vars.short-declaration]
+  misconceptions: [go.mc.string-plus-number, go.mc.bool-arithmetic]
+  doc: https://go.dev/ref/spec#Types
+
+- id: go.types.zero-values
+  title: 제로 값
+  importance: standard
+  summary: 초기값 없이 선언한 변수에는 자료형마다 정해진 제로 값이 들어가요. int와 float64는 0, string은 빈 문자열 "", bool은 false예요.
+  prerequisites: [go.types.basic-types]
+  misconceptions: [go.mc.zero-value-uninitialized]
+  doc: https://go.dev/ref/spec#The_zero_value
+
+- id: go.types.var-declaration
+  title: var 선언과 타입 추론
+  importance: standard
+  summary: var 이름 타입 = 값으로 변수를 선언하고, 초기값이 있으면 타입을 생략할 수 있어요. 변수의 타입은 초기값에서 정해지거나 적은 타입으로 고정돼요.
+  prerequisites: [go.types.basic-types, go.vars.short-declaration]
+  misconceptions: [go.mc.var-requires-type, go.mc.type-can-change]
+  doc: https://go.dev/ref/spec#Variable_declarations
+
+# ── 모듈 2. 값과 연산: conversion ──
+
+- id: go.convert.constants
+  title: 상수와 타입 있는 상수
+  importance: standard
+  summary: const로 선언한 값은 바꿀 수 없어요. 타입 없는 상수는 쓰이는 자리의 타입에 맞춰지고, 타입을 적은 상수는 그 타입으로 고정돼요.
+  prerequisites: [go.types.var-declaration]
+  misconceptions: [go.mc.const-reassign, go.mc.const-untyped-is-int]
+  doc: https://go.dev/ref/spec#Constants
+
+- id: go.convert.type-conversion
+  title: 명시적 형 변환
+  importance: standard
+  summary: 자료형이 다른 값끼리는 자동으로 바뀌지 않아요. int(x), float64(x), string(x)처럼 T(값) 형태로 직접 변환해요.
+  prerequisites: [go.types.basic-types]
+  misconceptions: [go.mc.implicit-conversion, go.mc.string-int-convert]
+  doc: https://go.dev/ref/spec#Conversions
+
+- id: go.convert.strconv
+  title: strconv로 문자열과 숫자 변환
+  importance: standard
+  summary: 문자열을 정수로 바꿀 때는 strconv.Atoi, 소수로 바꿀 때는 strconv.ParseFloat, 숫자를 문자열로 바꿀 때는 strconv.Itoa를 써요. Atoi와 ParseFloat은 오류 값도 함께 돌려줘요.
+  prerequisites: [go.convert.type-conversion]
+  misconceptions: [go.mc.atoi-ignore-error]
+  doc: https://pkg.go.dev/strconv
+
+# ── 모듈 2. 값과 연산: fmt ──
+
+- id: go.fmt.arithmetic
+  title: 산술 연산자와 정수 나눗셈
+  importance: standard
+  summary: +, -, *, /, %로 수를 계산해요. 정수끼리 /는 몫만 남기고 %는 나머지를 구하며, *, /, %가 +, -보다 먼저 계산돼요.
+  prerequisites: [go.types.basic-types]
+  misconceptions: [go.mc.int-division-fraction, go.mc.precedence-left-to-right]
+  doc: https://go.dev/ref/spec#Arithmetic_operators
+
+- id: go.fmt.comparison-logical
+  title: 비교 연산자와 논리 연산자
+  importance: standard
+  summary: ==, !=, <, <=, >, >=는 두 값을 비교해 bool을 돌려주고, &&(그리고), ||(또는), !(아니다)로 조건을 조합해요. 조건과 논리 연산에는 bool 값만 써요.
+  prerequisites: [go.types.basic-types]
+  misconceptions: [go.mc.equality-single-equals, go.mc.number-as-condition]
+  doc: https://go.dev/ref/spec#Comparison_operators
+
+- id: go.fmt.printing
+  title: fmt 출력과 서식 동사
+  importance: standard
+  summary: fmt.Print와 Println은 값을 그대로 출력하고, Printf와 Sprintf는 %d, %s, %v, %q, %f, %t 같은 서식 동사로 모양을 정해요. Sprintf는 출력하지 않고 문자열로 돌려줘요.
+  prerequisites: [go.basics.println, go.types.basic-types]
+  misconceptions: [go.mc.println-format-verbs, go.mc.sprintf-prints]
+  doc: https://pkg.go.dev/fmt
