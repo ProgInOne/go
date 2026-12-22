@@ -224,7 +224,10 @@ export const predictOutput: ExerciseTypeDef<
   specSchema: predictOutputSpecSchema,
   publicSpecSchema: predictOutputPublicSpecSchema,
   answerSchema: predictOutputAnswerSchema,
-  requiresRun: () => false,
+  // Grading compares with the stored answer key and needs no run. A generated candidate has no
+  // key yet: execution verification computes it from a run (D-104), so an unkeyed spec asks for
+  // one (the mock exam verification handshake selects candidates by `requiresRun`).
+  requiresRun: (spec) => spec.expected === null || spec.expected === undefined,
 
   redact(spec) {
     const out: PredictOutputPublicSpec = { code: spec.code, answerKind: spec.answerKind };

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { checkSpec, gradeSubmission, leakFingerprints, redactSpec } from '../index.ts';
-import { expectedFromObservation, predictOutputSpecSchema } from './predict-output.ts';
+import {
+  expectedFromObservation,
+  predictOutput,
+  predictOutputSpecSchema,
+} from './predict-output.ts';
 
 const CODE = 'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("합계:", 3+4)\n}';
 
@@ -55,9 +59,14 @@ describe('predict_output', () => {
 
   it('refuses an answer of the other kind and a spec without its run', () => {
     expect(() => grade(choice, { output: '합계: 7' })).toThrow(/answerKind/);
-    expect(() => grade({ ...output, expected: undefined }, { output: 'x' })).toThrow(
-      /expected value/,
-    );
+    expect(() => grade({ ...output, expected: undefined }, { output: 'x' })).toThrow(/sandbox run/);
+  });
+
+  it('asks for a run to grade only when the answer key is not stored yet (generated candidates)', () => {
+    const keyed = predictOutputSpecSchema.parse(output);
+    const unkeyed = predictOutputSpecSchema.parse({ code: CODE, answerKind: 'output' });
+    expect(predictOutput.requiresRun(keyed)).toBe(false);
+    expect(predictOutput.requiresRun(unkeyed)).toBe(true);
   });
 
   it('keeps the answer key and choice outcomes out of the public spec', () => {

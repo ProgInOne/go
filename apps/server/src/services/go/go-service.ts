@@ -208,6 +208,11 @@ export class GoService {
     return run;
   }
 
+  /** The Go runner for mock exam candidate verification; null while Go is unavailable. */
+  verificationRunner(): GoRunner | null {
+    return this.runner;
+  }
+
   async format(source: string): Promise<FormatResult> {
     const result = await this.requireRunner().format(source);
     if (!result.ok && result.reason !== 'syntax-error') {
