@@ -1,0 +1,38 @@
+id: go-basics.concurrency.select.mcq-select
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, default]
+estimatedSeconds: 40
+prompt: '`select` 문에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '준비된 `case`가 없으면 `default`가 있어도 다른 `case`가 준비될 때까지 기다린다.'
+      misconception: go.mc.select-default-blocks
+      rationale: '준비된 `case`가 없으면 기다리지 않고 바로 `default`를 실행해요.'
+    - id: b
+      text: '준비된 `case`가 여러 개면 위에 쓴 `case`부터 순서대로 고른다.'
+      misconception: go.mc.select-picks-in-order
+      rationale: '준비된 `case`가 여러 개면 그중 하나를 무작위로 골라요.'
+    - id: c
+      text: '준비된 `case`가 있으면 그 `case`를 실행하고, 하나도 준비되지 않았을 때 `default`가 있으면 바로 `default`를 실행한다.'
+    - id: d
+      text: '`select`의 `case`에는 채널 수신만 쓸 수 있고 송신은 쓸 수 없다.'
+      rationale: '`select`의 `case`에는 채널 송신 `ch <- v`도 쓸 수 있어요.'
+  correct: c
+misconceptions: [go.mc.select-default-blocks, go.mc.select-picks-in-order]
+hints:
+  - '`select`가 `case` 중 준비된 것을 고르는지, 위에서부터 순서대로 보는지 떠올려 보세요.'
+  - '`default`는 다른 `case`가 준비되지 않았을 때 바로 실행돼요.'
+  - '준비된 `case`가 있으면 `default`보다 그 `case`를 실행하고, 여러 개면 무작위로 골라요.'
+explanation: |
+  정답은 "준비된 `case`가 있으면 그 `case`를 실행하고, 하나도 준비되지 않았을 때 `default`가 있으면 바로 `default`를 실행한다"예요.
+
+  `select`는 채널 송신과 수신 `case` 중 지금 준비된 것을 실행해요. 준비된 `case`가 여럿이면 그중 하나를 무작위로 고르고, 하나도 없을 때 `default`가 있으면 기다리지 않고 바로 실행해요. `case`에는 송신도 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,53 @@
+id: go-basics.concurrency.channels.fix-len-cap-order
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered, len-cap, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 용량 3인 채널에 값을 두 개 넣은 뒤 현재 값 수와 용량을 `2 3`으로 출력하려고 해요. 그런데 `3 2`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`2 3`이 출력되어야 하는데 `3 2`가 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 3)
+    	ch <- 10
+    	ch <- 20
+    	fmt.Println(cap(ch), len(ch))
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 3)
+    	ch <- 10
+    	ch <- 20
+    	fmt.Println(len(ch), cap(ch))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "2 3"
+      description: '`2 3`이 출력됨'
+  maxEditDistance: 4
+  bugMisconception: go.mc.channel-len-is-cap
+misconceptions: [go.mc.channel-len-is-cap]
+hints:
+  - '버퍼에 들어 있는 값의 개수는 `len`이고, 채널을 만들 때 정한 용량은 `cap`이에요.'
+  - '값을 두 개 넣었으니 현재 값 수는 `2`, 용량은 `3`이에요.'
+  - '`fmt.Println(len(ch), cap(ch))` 순서로 바꾸세요.'
+explanation: |
+  `len(ch)`와 `cap(ch)`를 바꿔 출력해야 해요.
+
+  `len(ch)`는 버퍼에 현재 들어 있는 값의 수이고 `cap(ch)`는 채널의 용량이에요. 값을 두 개 보냈으니 `len(ch)`는 `2`, 용량은 `3`이라서 `2 3`이 출력돼야 해요. `cap(ch), len(ch)` 순서로 출력해서 `3 2`가 나왔으니 `len(ch), cap(ch)`로 고치면 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

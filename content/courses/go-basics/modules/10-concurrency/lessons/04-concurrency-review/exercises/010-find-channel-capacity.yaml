@@ -1,0 +1,62 @@
+id: go-basics.concurrency.concurrency-review.find-channel-capacity
+type: find_bug_line
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered, find-bug, assessment]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 채널 용량이 3이고 값이 두 개 들어 있을 때 첫 줄에 `2 3`을 출력하려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '첫 줄이 `2 3`이어야 하는데 `2 2`가 출력되고, 그 뒤에 `1`, `2`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 2)
+    	ch <- 1
+    	ch <- 2
+    	fmt.Println(len(ch), cap(ch))
+    	close(ch)
+    	for v := range ch {
+    		fmt.Println(v)
+    	}
+    }
+  bugLines: [6]
+  symptomCheck: { stdout: ['2 2', '1', '2'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 3)
+    	ch <- 1
+    	ch <- 2
+    	fmt.Println(len(ch), cap(ch))
+    	close(ch)
+    	for v := range ch {
+    		fmt.Println(v)
+    	}
+    }
+  causeOptions:
+    - { id: capacity, text: '채널을 만들 때 용량을 `2`로 정해서 `cap(ch)`가 `2`로 출력돼요.', correct: true }
+    - { id: swapped, text: '`len(ch)`가 용량이고 `cap(ch)`가 현재 값 수라고 생각해서 출력이 뒤바뀌었어요.', misconception: go.mc.channel-len-is-cap }
+    - { id: close-early, text: '`close(ch)`를 값을 넣은 뒤에 불러서 남은 값을 받지 못해요.' }
+misconceptions: [go.mc.channel-len-is-cap]
+hints:
+  - '`fmt.Println(len(ch), cap(ch))`는 `len`을 먼저, `cap`을 두 번째로 출력해요.'
+  - '값이 두 개 들어 있으면 `len(ch)`는 `2`이고, `cap(ch)`는 채널을 만들 때 정한 값이에요.'
+  - '6번째 줄 `make(chan int, 2)`의 용량을 `3`으로 바꾸면 `2 3`이 출력돼요.'
+explanation: |
+  원인은 6번째 줄 `ch := make(chan int, 2)`예요.
+
+  값이 두 개 들어 있으면 `len(ch)`는 `2`이고 `cap(ch)`는 채널을 만들 때 정한 용량이에요. 용량을 `2`로 만들었으니 `2 2`가 출력돼요. `make(chan int, 3)`으로 고치면 `len(ch)`는 그대로 `2`, `cap(ch)`는 `3`이 되어 `2 3`이 출력되고, 그 뒤 `range`가 `1`, `2`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,81 @@
+id: go-basics.concurrency.channels.implement-double-indexed
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered, waitgroup, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  슬라이스 `nums`의 모든 원소를 두 배로 만든 새 슬라이스를 원래 순서대로 돌려주는 `DoubleIndexed` 함수를 완성하세요.
+
+  `make(chan [2]int)`로 비버퍼 채널을 만들고, 원소마다 고루틴을 띄워 `[2]int{인덱스, 두 배 값}`을 보내게 하세요. 모든 고루틴이 보낸 뒤 `close`하고, 받는 쪽에서 `range`로 받아 해당 인덱스 자리에 넣으세요.
+spec:
+  entry: DoubleIndexed
+  starter: |
+    package main
+
+    func DoubleIndexed(nums []int) []int {
+    	out := make([]int, len(nums))
+    	return out
+    }
+  solution: |
+    package main
+
+    import "sync"
+
+    func DoubleIndexed(nums []int) []int {
+    	out := make([]int, len(nums))
+    	ch := make(chan [2]int)
+    	var wg sync.WaitGroup
+    	for i, n := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			ch <- [2]int{idx, val * 2}
+    		}(i, n)
+    	}
+    	go func() {
+    		wg.Wait()
+    		close(ch)
+    	}()
+    	for pair := range ch {
+    		out[pair[0]] = pair[1]
+    	}
+    	return out
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['[]int{2, 4, 6}']
+      description: '`DoubleIndexed([]int{1, 2, 3})`은 `[]int{2, 4, 6}`'
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['[]int{}']
+    - id: uses-channel
+      kind: source
+      description: '채널을 `make`로 만들고 `close`한 뒤 `range`로 받음'
+      require:
+        - { call: make }
+        - { call: close }
+        - { range: true }
+    - id: negative
+      kind: call
+      args: ['[]int{-5, 0, 7}']
+      want: ['[]int{-10, 0, 14}']
+      hidden: true
+misconceptions: []
+hints:
+  - '원소마다 결과와 그 인덱스를 함께 보내야 원래 순서대로 채울 수 있어요.'
+  - '`ch := make(chan [2]int)`로 만든 비버퍼 채널에 `[2]int{idx, val * 2}`를 보내고, 모든 송신이 끝나면 `close(ch)`하세요.'
+  - '`for pair := range ch`로 받은 값의 `pair[0]` 자리에 `pair[1]`을 넣으면 돼요.'
+explanation: |
+  인덱스와 두 배 값을 함께 채널로 보내고, 받는 쪽에서 원래 자리에 넣으면 돼요.
+
+  `ch := make(chan [2]int)`로 비버퍼 채널을 만들고, `for i, n := range nums`에서 원소마다 고루틴을 띄워 `[2]int{idx, val * 2}`를 보내게 해요. `wg.Wait()`로 모든 고루틴이 끝나면 `close(ch)`하는 고루틴을 하나 더 띄우고, 받는 쪽에서는 `for pair := range ch`로 받아 `out[pair[0]] = pair[1]`을 저장해요. 인덱스를 함께 받으니 고루틴이 어떤 순서로 보내도 `out`은 원래 순서대로 채워져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

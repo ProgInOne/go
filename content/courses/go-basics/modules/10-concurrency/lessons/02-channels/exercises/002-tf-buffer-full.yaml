@@ -1,0 +1,26 @@
+id: go-basics.concurrency.channels.tf-buffer-full
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered]
+estimatedSeconds: 30
+prompt: '용량 2인 버퍼 채널에 세 번째 값을 보낼 때의 동작을 설명한 문장이 맞는지 판단하세요.'
+spec:
+  statement: '버퍼 채널 `ch := make(chan int, 2)`에 두 값을 보낸 뒤 세 번째 값을 보내면, 받는 고루틴이 생길 때까지 송신이 멈춘다.'
+  answer: true
+  misconceptionIfWrong: go.mc.buffered-unlimited
+misconceptions: [go.mc.buffered-unlimited]
+hints:
+  - '`make(chan int, 2)`에서 `2`가 무엇을 뜻하는지 떠올려 보세요.'
+  - '버퍼에 값을 두 개 넣으면 버퍼가 어떤 상태가 되는지 생각해 보세요.'
+  - '버퍼가 가득 찬 뒤의 송신은 수신자가 생길 때까지 기다려요.'
+explanation: |
+  맞는 설명이에요.
+
+  `make(chan int, 2)`는 용량이 2인 버퍼 채널이에요. 두 값을 보내면 버퍼가 가득 차고, 세 번째 `ch <- 3`은 값이 꺼내져 자리가 생길 때까지 멈춰서 기다려요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

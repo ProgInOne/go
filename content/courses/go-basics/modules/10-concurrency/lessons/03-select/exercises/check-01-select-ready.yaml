@@ -1,0 +1,49 @@
+id: go-basics.concurrency.select.check-select-ready
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, default]
+estimatedSeconds: 40
+prompt: |
+  ```go
+  ready := make(chan string, 1)
+  ready <- "go"
+  select {
+  case msg := <-ready:
+  	fmt.Println("받음:", msg)
+  default:
+  	fmt.Println("없음")
+  }
+  ```
+  위 코드가 출력하는 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`받음: go`'
+    - id: b
+      text: '`없음`'
+      misconception: go.mc.select-default-blocks
+      rationale: '`default`는 준비된 `case`가 없을 때만 실행돼요. `ready`에 값이 있어서 받는 `case`가 준비됐어요.'
+    - id: c
+      text: '컴파일 오류가 난다.'
+      rationale: '`select` 문법은 올바르고, `ready`도 버퍼 채널이라 잘 컴파일돼요.'
+    - id: d
+      text: '아무것도 출력하지 않고 멈춘다.'
+      rationale: '준비된 `case`가 있어서 기다리지 않고 바로 실행돼요.'
+  correct: a
+misconceptions: [go.mc.select-default-blocks]
+hints:
+  - '`ready`에 `"go"`가 들어 있어서 어떤 `case`가 준비됐는지 확인해 보세요.'
+  - '`default`는 준비된 `case`가 하나도 없을 때만 실행돼요.'
+  - '`ready`에서 받는 `case`가 준비됐으므로 `받음: go`가 출력돼요.'
+explanation: |
+  정답은 `받음: go`예요.
+
+  `ready`는 용량 1인 버퍼 채널이고 `"go"`가 이미 들어 있어서 `case msg := <-ready`가 준비됐어요. 준비된 `case`가 있으면 `select`는 `default`를 고르지 않고 그 `case`를 실행해서 `받음: go`를 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

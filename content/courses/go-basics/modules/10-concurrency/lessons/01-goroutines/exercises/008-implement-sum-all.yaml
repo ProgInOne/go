@@ -1,0 +1,77 @@
+id: go-basics.concurrency.goroutines.implement-sum-all
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.goroutine.shared-variable, weight: 1 }
+tags: [goroutine, waitgroup, implement]
+estimatedSeconds: 150
+prompt: |
+  슬라이스 `nums`의 모든 원소의 합을 고루틴으로 나눠 계산해 돌려주는 `SumAll` 함수를 완성하세요.
+
+  `wg`라는 이름의 `sync.WaitGroup`을 쓰고, 원소마다 고루틴을 띄워 각자 자기 인덱스 자리에 값을 저장한 뒤 `wg.Wait()`로 기다린 뒤 합을 구하세요.
+spec:
+  entry: SumAll
+  starter: |
+    package main
+
+    func SumAll(nums []int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    import "sync"
+
+    func SumAll(nums []int) int {
+    	parts := make([]int, len(nums))
+    	var wg sync.WaitGroup
+    	for i, n := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			parts[idx] = val
+    		}(i, n)
+    	}
+    	wg.Wait()
+    	total := 0
+    	for _, p := range parts {
+    		total += p
+    	}
+    	return total
+    }
+  checks:
+    - id: small
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['6']
+      description: '`SumAll([]int{1, 2, 3})`은 `6`'
+    - id: mixed
+      kind: call
+      args: ['[]int{4, -1, 10, 2}']
+      want: ['15']
+    - id: uses-waitgroup
+      kind: source
+      description: '`wg`라는 이름의 `sync.WaitGroup`에 `Add`와 `Wait`를 사용하고 `range`로 순회함'
+      require:
+        - { call: wg.Add }
+        - { call: wg.Wait }
+        - { range: true }
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['0']
+      hidden: true
+misconceptions: []
+hints:
+  - '고루틴마다 다른 인덱스에 쓰면 같은 슬라이스에 안전하게 결과를 모을 수 있어요.'
+  - '`for i, n := range nums`에서 `i`와 `n`을 고루틴의 인자로 넘기고, 고루틴 안에서 `defer wg.Done()`을 예약해요.'
+  - '`wg.Wait()` 뒤에 `parts`의 원소를 모두 더해 반환하세요.'
+explanation: |
+  고루틴이 각자 자기 인덱스 자리에 값을 저장하고, `wg.Wait()`로 모두 끝난 뒤 합을 구하면 돼요.
+
+  `parts := make([]int, len(nums))`로 결과 자리를 만들고, `for i, n := range nums`로 원소를 꺼내요. `wg.Add(1)`로 기다릴 개수를 늘리고 `go func(idx, val int)`에 `(i, n)`을 넘겨 각 고루틴이 `parts[idx] = val`을 쓰게 해요. 고루틴은 `defer wg.Done()`으로 끝났음을 알리고, `wg.Wait()` 뒤에 `parts`를 모두 더하면 고루틴 순서와 상관없이 정확한 합이 나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,40 @@
+id: go-basics.concurrency.concurrency-review.fill-select-default
+type: fill_blank
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, default, fill-blank, assessment]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 말을 채워, `ch`가 비어 있을 때 바로 `없음`을 출력하는 `select` 코드로 만드세요.
+spec:
+  mode: text
+  template: |
+    ch := make(chan string, 1)
+    {{blank:select}} {
+    case msg := <-ch:
+    	fmt.Println("받음:", msg)
+    {{blank:default}}:
+    	fmt.Println("없음")
+    }
+  blanks:
+    - id: select
+      accept: ['select']
+      width: 6
+    - id: default
+      accept: ['default']
+      width: 7
+misconceptions: []
+hints:
+  - '여러 채널 `case` 중 준비된 것을 고르는 키워드는 `select`예요.'
+  - '준비된 `case`가 없을 때 바로 실행할 `case`의 이름은 `default`예요.'
+  - '빈칸은 차례대로 `select`, `default`예요.'
+explanation: |
+  빈칸은 차례대로 `select`, `default`예요.
+
+  `select`는 채널 `case` 중 준비된 것을 실행해요. `ch`가 비어 있고 보낼 값도 없으면 준비된 `case`가 하나도 없으므로, `default`가 있으면 기다리지 않고 바로 `default`를 실행해 `없음`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

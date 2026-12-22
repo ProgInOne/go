@@ -1,0 +1,38 @@
+id: go-basics.concurrency.channels.check-buffer-full
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered]
+estimatedSeconds: 40
+prompt: '`ch := make(chan int, 2)`에 값을 두 번 보낸 뒤 세 번째로 `ch <- 3`을 실행하면 어떻게 되나요?'
+spec:
+  options:
+    - id: a
+      text: '컴파일 오류가 난다.'
+      rationale: '컴파일은 되고, 실행할 때 버퍼 상태에 따라 송신이 기다려요.'
+    - id: b
+      text: '버퍼가 가득 차서 받는 고루틴이 값을 꺼내 자리가 생길 때까지 송신이 멈춘다.'
+    - id: c
+      text: '버퍼가 늘어나서 세 번째 값도 바로 저장된다.'
+      misconception: go.mc.buffered-unlimited
+      rationale: '버퍼 채널의 용량은 정해져 있고, 가득 차면 다음 송신이 멈춰요.'
+    - id: d
+      text: '채널이 자동으로 닫힌다.'
+      rationale: '버퍼가 가득 찼다고 채널이 닫히지 않아요. 닫기는 `close`로 직접 해요.'
+  correct: b
+misconceptions: [go.mc.buffered-unlimited]
+hints:
+  - '`make(chan int, 2)`에서 `2`는 무엇을 뜻하는지 떠올려 보세요.'
+  - '값을 두 번 보내면 버퍼가 가득 찬 상태가 돼요.'
+  - '가득 찬 버퍼 채널에 보내면 받는 쪽이 자리를 만들 때까지 기다려요.'
+explanation: |
+  정답은 "버퍼가 가득 차서 받는 고루틴이 값을 꺼내 자리가 생길 때까지 송신이 멈춘다"예요.
+
+  `make(chan int, 2)`는 용량이 2인 버퍼 채널이에요. 두 값을 보내면 버퍼가 가득 차서 세 번째 `ch <- 3`은 보내는 쪽이 그 자리에서 멈춰 기다려요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

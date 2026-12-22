@@ -1,0 +1,38 @@
+id: go-basics.concurrency.channels.mcq-unbuffered
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered]
+estimatedSeconds: 40
+prompt: '비버퍼 채널 `ch := make(chan int)`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`ch <- 7`은 다른 고루틴이 받을 준비가 없어도 바로 다음 줄로 넘어간다.'
+      misconception: go.mc.unbuffered-does-not-block
+      rationale: '비버퍼 채널의 송신은 수신자가 준비될 때까지 기다려요.'
+    - id: b
+      text: '`ch <- 7`은 다른 고루틴이 `<-ch`로 받을 준비가 될 때까지 기다린다.'
+    - id: c
+      text: '`ch <- 7`은 값을 내부 버퍼에 저장해 두고 나중에 받게 한다.'
+      rationale: '비버퍼 채널에는 값을 저장할 버퍼가 없어요. 용량을 두려면 `make(chan int, n)`을 써요.'
+    - id: d
+      text: '같은 고루틴에서 `ch <- 7` 다음 줄에 `<-ch`를 하면 바로 받을 수 있다.'
+      misconception: go.mc.same-goroutine-send-receive
+      rationale: '송신이 수신 줄에 도달하지 못한 채 멈춰서 교착 상태가 돼요.'
+  correct: b
+misconceptions: [go.mc.unbuffered-does-not-block, go.mc.same-goroutine-send-receive]
+hints:
+  - '비버퍼 채널에는 값을 저장할 버퍼가 있는지 떠올려 보세요.'
+  - '송신 `ch <- v`와 수신 `<-ch`가 서로 만나야 값이 건네져요.'
+  - '받는 고루틴이 준비될 때까지 송신이 멈춰서 기다려요.'
+explanation: |
+  정답은 "`ch <- 7`은 다른 고루틴이 `<-ch`로 받을 준비가 될 때까지 기다린다"예요.
+
+  `make(chan int)`로 만든 비버퍼 채널은 버퍼가 없어요. 그래서 `ch <- 7`은 다른 고루틴이 `<-ch`로 받을 때까지 멈춰서 기다리고, 받는 쪽도 값이 올 때까지 기다려요. 같은 고루틴에서 보내고 바로 받으면 송신이 수신 줄에 도달하지 못해 교착 상태가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

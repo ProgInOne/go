@@ -1,0 +1,26 @@
+id: go-basics.concurrency.select.tf-after-blocks
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.sync.timeout, weight: 1 }
+tags: [time, timeout]
+estimatedSeconds: 30
+prompt: '`time.After`의 동작을 설명한 문장이 맞는지 판단하세요.'
+spec:
+  statement: '`time.After(time.Second)`는 그 자리에서 1초 동안 실행을 멈춘 뒤 채널을 돌려준다.'
+  answer: false
+  misconceptionIfWrong: go.mc.after-blocks-like-sleep
+misconceptions: [go.mc.after-blocks-like-sleep]
+hints:
+  - '`time.After`가 반환하는 값이 무엇인지 떠올려 보세요.'
+  - '`time.Sleep`과 `time.After`는 기다리는 방식이 어떻게 다른지 생각해 보세요.'
+  - '`time.After`는 기다리지 않고, 일정 시간 뒤에 값을 보내는 채널을 바로 돌려줘요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  `time.After(time.Second)`는 실행을 멈추지 않아요. 대신 1초 뒤에 현재 시각을 한 번 보내는 채널을 바로 돌려줘요. 그 채널을 `select`나 `<-`로 기다려야 실제로 기다리는 효과가 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

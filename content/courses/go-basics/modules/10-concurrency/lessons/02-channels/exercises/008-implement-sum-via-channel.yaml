@@ -1,0 +1,72 @@
+id: go-basics.concurrency.channels.implement-sum-via-channel
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered, implement]
+estimatedSeconds: 150
+prompt: |
+  슬라이스 `nums`의 모든 원소의 합을 채널을 통해 받아 계산해 돌려주는 `SumViaChannel` 함수를 완성하세요.
+
+  `make(chan int)`로 비버퍼 채널을 만들고, 고루틴이 `range nums`로 원소를 보낸 뒤 `close(ch)`로 닫으면, main 쪽 `for v := range ch`로 받아 합을 구하세요.
+spec:
+  entry: SumViaChannel
+  starter: |
+    package main
+
+    func SumViaChannel(nums []int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func SumViaChannel(nums []int) int {
+    	ch := make(chan int)
+    	go func() {
+    		for _, n := range nums {
+    			ch <- n
+    		}
+    		close(ch)
+    	}()
+    	total := 0
+    	for v := range ch {
+    		total += v
+    	}
+    	return total
+    }
+  checks:
+    - id: small
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['6']
+      description: '`SumViaChannel([]int{1, 2, 3})`은 `6`'
+    - id: mixed
+      kind: call
+      args: ['[]int{4, -1, 10, 2}']
+      want: ['15']
+    - id: uses-channel
+      kind: source
+      description: '`make`로 채널을 만들고 `close`한 뒤 `range`로 받음'
+      require:
+        - { call: make }
+        - { call: close }
+        - { range: true }
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['0']
+      hidden: true
+misconceptions: []
+hints:
+  - '채널을 하나 만들고, 보내는 일은 고루틴 안에서 해요.'
+  - '고루틴이 모든 값을 보낸 뒤 `close(ch)`를 불러야 `range`가 끝나요.'
+  - 'main 쪽에서는 `for v := range ch`로 받으면서 `total`에 더한 뒤 반환하세요.'
+explanation: |
+  고루틴이 채널로 값을 보내고 닫으면, 받는 쪽이 `range`로 모두 받아 합을 구하면 돼요.
+
+  `ch := make(chan int)`로 비버퍼 채널을 만들어요. 고루틴 안에서 `for _, n := range nums`로 `ch <- n`을 보내고, 반복이 끝나면 `close(ch)`를 불러요. main 쪽에서는 `for v := range ch`로 값을 받아 `total`에 더해요. 비버퍼 채널이라 보내는 쪽과 받는 쪽이 번갈아 만나고, `close` 뒤 `range`가 끝나면 `total`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

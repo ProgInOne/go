@@ -1,0 +1,76 @@
+id: go-basics.concurrency.select.implement-sum-or-timeout
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, time, goroutine, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  슬라이스 `nums`의 합을 고루틴에서 계산해 돌려주되, 결과가 오기를 `select`로 기다리는 `SumOrTimeout` 함수를 완성하세요.
+
+  `done := make(chan int)`로 결과 채널을 만들고 고루틴에서 합을 계산해 `done <- total`로 보내게 하세요. `select`에서 `done`을 받으면 `(합, true)`를, `time.After(time.Hour)`가 먼저 오면 `(0, false)`를 반환하세요.
+spec:
+  entry: SumOrTimeout
+  starter: |
+    package main
+
+    func SumOrTimeout(nums []int) (int, bool) {
+    	return 0, false
+    }
+  solution: |
+    package main
+
+    import "time"
+
+    func SumOrTimeout(nums []int) (int, bool) {
+    	done := make(chan int)
+    	go func() {
+    		total := 0
+    		for _, n := range nums {
+    			total += n
+    		}
+    		done <- total
+    	}()
+    	select {
+    	case total := <-done:
+    		return total, true
+    	case <-time.After(time.Hour):
+    		return 0, false
+    	}
+    }
+  checks:
+    - id: small
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['6', 'true']
+      description: '`SumOrTimeout([]int{1, 2, 3})`은 `6, true`'
+    - id: mixed
+      kind: call
+      args: ['[]int{4, -10}']
+      want: ['-6', 'true']
+    - id: uses-select-timeout
+      kind: source
+      description: '`make`로 채널을 만들고 `select`에서 `time.After`를 함께 기다림'
+      require:
+        - { call: make }
+        - { call: time.After }
+        - { range: true }
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['0', 'true']
+      hidden: true
+misconceptions: []
+hints:
+  - '`done := make(chan int)`로 채널을 만들고 고루틴이 합을 계산해 보내게 하세요.'
+  - '`select`에서 `case total := <-done:`와 `case <-time.After(time.Hour):`를 함께 기다리세요.'
+  - '`done`에서 받으면 `return total, true`, 시간이 지나면 `return 0, false`를 반환하세요.'
+explanation: |
+  고루틴이 계산한 합을 채널로 받고, `select`로 결과와 시간 제한을 함께 기다리면 돼요.
+
+  `done := make(chan int)`로 비버퍼 채널을 만들고, 고루틴에서 `for _, n := range nums`로 합을 계산해 `done <- total`로 보내요. `select`에서 `case total := <-done:`는 결과가 오면 받아 `total, true`를 반환하고, `case <-time.After(time.Hour):`는 아주 오래 기다려도 결과가 오지 않을 때만 실행되어 `0, false`를 반환해요. 결과가 바로 오므로 실제로는 `done`을 받는 `case`가 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

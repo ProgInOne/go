@@ -1,0 +1,26 @@
+id: go-basics.concurrency.goroutines.tf-main-exit
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.goroutine.go-statement, weight: 1 }
+tags: [goroutine, main]
+estimatedSeconds: 30
+prompt: '`main` 함수가 반환될 때 다른 고루틴이 어떻게 되는지 설명한 문장이 맞는지 판단하세요.'
+spec:
+  statement: '`main` 함수가 반환되면 다른 고루틴이 아직 실행 중이더라도 프로그램이 종료된다.'
+  answer: true
+  misconceptionIfWrong: go.mc.main-waits-goroutines
+misconceptions: [go.mc.main-waits-goroutines]
+hints:
+  - 'Go 런타임이 `main` 함수의 반환을 어떻게 처리하는지 떠올려 보세요.'
+  - '`main`이 끝난 뒤에도 다른 고루틴이 계속 실행될 수 있는지 생각해 보세요.'
+  - '`main` 고루틴이 끝나면 프로그램 전체가 끝나요.'
+explanation: |
+  맞는 설명이에요.
+
+  Go 프로그램은 `main` 고루틴이 끝나면 바로 종료돼요. 다른 고루틴이 아직 실행 중이어도 기다리지 않아요. 그래서 고루틴의 결과를 사용해야 한다면 `sync.WaitGroup` 등으로 `main`이 기다리게 해야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,4 +1,5 @@
 id: go-basics.concurrency
 title: 동시성
-summary: 자리 표시자
-lessons: [placeholder]
+summary: 고루틴과 sync.WaitGroup, 비버퍼·버퍼 채널, close와 range 채널, select와 time.After, sync.Mutex로 동시에 여러 작업을 다루는 방법을 배웁니다.
+lessons: [goroutines, channels, select, concurrency-review]
+assessment: concurrency-review

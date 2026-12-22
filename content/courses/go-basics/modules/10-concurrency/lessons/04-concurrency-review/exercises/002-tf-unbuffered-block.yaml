@@ -1,0 +1,27 @@
+id: go-basics.concurrency.concurrency-review.tf-unbuffered-block
+type: true_false
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered, assessment]
+estimatedSeconds: 30
+prompt: '비버퍼 채널 송신의 동작을 설명한 문장이 맞는지 판단하세요.'
+spec:
+  statement: '비버퍼 채널에 값을 보내는 송신은 받는 고루틴이 준비될 때까지 멈춘다.'
+  answer: true
+  misconceptionIfWrong: go.mc.unbuffered-does-not-block
+misconceptions: [go.mc.unbuffered-does-not-block]
+hints:
+  - '비버퍼 채널에 버퍼가 있는지 떠올려 보세요.'
+  - '송신과 수신이 만나야 값이 건네지는지 생각해 보세요.'
+  - '받는 고루틴이 `<-ch`로 받을 준비가 될 때까지 송신이 기다려요.'
+explanation: |
+  맞는 설명이에요.
+
+  비버퍼 채널에는 버퍼가 없어서 송신 `ch <- v`와 수신 `<-ch`가 서로 만날 때까지 양쪽이 멈춰서 기다려요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

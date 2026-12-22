@@ -1,0 +1,75 @@
+id: go-basics.concurrency.goroutines.find-goroutine-args
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.goroutine.waitgroup, weight: 1 }
+tags: [goroutine, waitgroup, find-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 `nums`의 각 원소를 제곱해 `[4 9 16]`을 출력하려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`[4 9 16]`이 출력되어야 하는데 `[0 1 4]`가 출력돼요.'
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	nums := []int{2, 3, 4}
+    	results := make([]int, len(nums))
+    	var wg sync.WaitGroup
+    	for i := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			results[idx] = val * val
+    		}(i, i)
+    	}
+    	wg.Wait()
+    	fmt.Println(results)
+    }
+  bugLines: [17]
+  symptomCheck: { stdout: ['[0 1 4]'] }
+  fixedCode: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	nums := []int{2, 3, 4}
+    	results := make([]int, len(nums))
+    	var wg sync.WaitGroup
+    	for i := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			results[idx] = val * val
+    		}(i, nums[i])
+    	}
+    	wg.Wait()
+    	fmt.Println(results)
+    }
+  causeOptions:
+    - { id: args, text: '고루틴의 값 자리에도 인덱스 `i`를 넘겨서 `val * val`이 `0`, `1`, `4`가 돼요.', correct: true }
+    - { id: add-order, text: '`wg.Add(1)`을 고루틴을 띄우기 전에 부른 것이 문제예요.', misconception: go.mc.waitgroup-add-inside-goroutine }
+    - { id: wait-missing, text: '`wg.Wait()`를 부르지 않아서요.', misconception: go.mc.waitgroup-no-wait }
+misconceptions: [go.mc.waitgroup-add-inside-goroutine, go.mc.waitgroup-no-wait]
+hints:
+  - '`results[idx] = val * val`에서 `idx`와 `val`에 어떤 값이 들어가는지 따라가 보세요.'
+  - '고루틴을 부를 때 `(i, i)`로 두 번째 인자에도 인덱스 `i`를 넘기고 있어요.'
+  - '17번째 줄을 `}(i, nums[i])`로 바꾸면 값 자리에 `nums`의 원소가 들어가요.'
+explanation: |
+  원인은 17번째 줄 `}(i, i)`예요.
+
+  고루틴 함수는 `idx, val int` 두 인자를 받아요. `}(i, nums[i])`로 넘기면 인덱스는 `i`, 값은 `nums[i]`가 되어 `results[idx] = val * val`이 `[4 9 16]`을 만들어요. 그런데 `}(i, i)`는 값 자리에 인덱스 `i`를 넘겨서 `0*0`, `1*1`, `2*2`인 `[0 1 4]`가 돼요. `wg.Add(1)`은 고루틴을 띄우기 전에 부르는 것이 맞고, `wg.Wait()`도 제대로 기다리고 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

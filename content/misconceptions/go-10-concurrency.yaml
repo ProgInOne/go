@@ -1,2 +1,218 @@
-# 자리 표시자
-[]
+# Go 오개념
+# 모듈 10. 동시성
+
+# ── goroutines ──
+
+- id: go.mc.goroutine-blocks
+  concept: go.goroutine.go-statement
+  title: go 문이 함수가 끝날 때까지 기다린다고 생각함
+  statement: >-
+    `go f()`를 부르면 f가 끝날 때까지 현재 고루틴이 기다린 뒤 다음 줄로 넘어간다고 생각한다.
+  reality: >-
+    `go` 문은 새 고루틴에서 f 호출을 시작만 하고 바로 다음 줄로 넘어간다. 그래서 `go` 뒤의
+    출력이 f 안의 출력보다 먼저 나올 수 있다.
+  remediation:
+    lessonSection: go-basics.concurrency.goroutines#pitfalls
+
+- id: go.mc.main-waits-goroutines
+  concept: go.goroutine.go-statement
+  title: main이 끝나도 고루틴이 끝날 때까지 기다려 준다고 생각함
+  statement: >-
+    main 함수가 return하면 Go 런타임이 다른 고루틴이 모두 끝날 때까지 기다린다고 생각한다.
+  reality: >-
+    main 고루틴이 끝나면 프로그램이 바로 종료되고, 아직 실행 중이던 고루틴은 결과를 내지
+    못한 채 멈춘다.
+  remediation:
+    lessonSection: go-basics.concurrency.goroutines#pitfalls
+
+- id: go.mc.waitgroup-no-wait
+  concept: go.goroutine.waitgroup
+  title: WaitGroup에서 Wait를 부르지 않아도 기다려 준다고 생각함
+  statement: >-
+    고루틴을 띄우고 `wg.Add`와 `wg.Done`만 해 두면 `wg.Wait`를 부르지 않아도 main이 고루틴이
+    끝날 때까지 기다린다고 생각한다.
+  reality: >-
+    Wait는 카운터가 0이 될 때까지 기다리는 호출이다. Wait를 부르지 않으면 main은 다음 줄로
+    넘어가고 고루틴이 끝나기 전에 종료될 수 있다.
+  remediation:
+    lessonSection: go-basics.concurrency.goroutines#pitfalls
+
+- id: go.mc.waitgroup-add-inside-goroutine
+  concept: go.goroutine.waitgroup
+  title: wg.Add를 고루틴 안에서 불러도 된다고 생각함
+  statement: >-
+    `go func() { wg.Add(1); ...; wg.Done() }()`처럼 고루틴을 띄운 뒤 그 안에서 Add를 해도
+    된다고 생각한다.
+  reality: >-
+    고루틴을 띄운 뒤에는 main이 `wg.Wait()`에 먼저 도착해 카운터가 0이면 Add보다 먼저 Wait가
+    끝나 버릴 수 있다. Add는 고루틴을 띄우기 전에 호출한다.
+  remediation:
+    lessonSection: go-basics.concurrency.goroutines#pitfalls
+
+- id: go.mc.goroutine-shared-safe
+  concept: go.goroutine.shared-variable
+  title: 여러 고루틴이 같은 변수를 써도 Go가 알아서 안전하게 해 준다고 생각함
+  statement: >-
+    여러 고루틴이 같은 변수를 읽고 쓰면 Go가 알아서 순서를 맞춰 주고 값도 안전하게 유지해
+    준다고 생각한다.
+  reality: >-
+    동기화 없이 여러 고루틴이 같은 변수를 읽고 쓰면 데이터 경쟁이 생긴다. 결과가 실행
+    순서에 따라 달라지므로 채널이나 뮤텍스로 접근을 조율해야 한다.
+  remediation:
+    lessonSection: go-basics.concurrency.goroutines#pitfalls
+
+- id: go.mc.goroutine-order-fixed
+  concept: go.goroutine.shared-variable
+  title: 고루틴이 코드에 쓴 순서대로 실행된다고 생각함
+  statement: >-
+    `go f()`를 먼저 쓰고 `go g()`를 나중에 쓰면 f가 항상 g보다 먼저 실행된다고 생각한다.
+  reality: >-
+    고루틴의 실행 순서는 스케줄링에 따라 달라서 보장되지 않는다. 출력 순서를 정하려면
+    결과를 채널로 모으거나 인덱스가 있는 자리에 저장한 뒤 기다렸다가 순서대로 출력해야
+    한다.
+  remediation:
+    lessonSection: go-basics.concurrency.goroutines#pitfalls
+
+# ── channels ──
+
+- id: go.mc.unbuffered-does-not-block
+  concept: go.channel.unbuffered
+  title: 비버퍼 채널 송신은 기다리지 않고 바로 끝난다고 생각함
+  statement: >-
+    비버퍼 채널에 `ch <- v`를 하면 수신자가 아직 받지 않아도 다음 줄로 바로 넘어간다고
+    생각한다.
+  reality: >-
+    비버퍼 채널은 송신과 수신이 서로 만날 때까지 송신과 수신 양쪽이 멈춰서 기다린다. 받을
+    고루틴이 없으면 송신은 계속 멈춰 있다.
+  remediation:
+    lessonSection: go-basics.concurrency.channels#pitfalls
+
+- id: go.mc.same-goroutine-send-receive
+  concept: go.channel.unbuffered
+  title: 같은 고루틴에서 비버퍼 채널로 보내고 바로 받을 수 있다고 생각함
+  statement: >-
+    `ch <- 1` 다음 줄에 `v := <-ch`를 쓰면 보내고 바로 받아 v에 1이 들어간다고 생각한다.
+  reality: >-
+    비버퍼 채널의 송신은 수신자가 준비될 때까지 멈추므로 같은 고루틴은 다음 줄의 수신에
+    도달하지 못한다. 보내는 쪽과 받는 쪽이 다른 고루틴이어야 한다.
+  remediation:
+    lessonSection: go-basics.concurrency.channels#pitfalls
+
+- id: go.mc.buffered-unlimited
+  concept: go.channel.buffered
+  title: 버퍼 채널은 가득 차도 계속 보낼 수 있다고 생각함
+  statement: >-
+    `make(chan int, 2)`처럼 버퍼 채널을 만들면 용량과 상관없이 계속 값을 보낼 수 있다고
+    생각한다.
+  reality: >-
+    버퍼가 가득 차면 다음 송신은 받는 고루틴이 생길 때까지 멈춘다. 버퍼 채널도 용량만큼만
+    미리 보낼 수 있다.
+  remediation:
+    lessonSection: go-basics.concurrency.channels#pitfalls
+
+- id: go.mc.channel-len-is-cap
+  concept: go.channel.buffered
+  title: len(ch)가 채널 용량을 돌려준다고 생각함
+  statement: >-
+    `ch := make(chan int, 3)`에서 `len(ch)`가 용량 3을 돌려준다고 생각한다.
+  reality: >-
+    `len(ch)`는 버퍼에 현재 들어 있는 값의 개수이고, `cap(ch)`가 채널의 용량이다. 빈
+    채널은 len이 0, cap이 3이다.
+  remediation:
+    lessonSection: go-basics.concurrency.channels#pitfalls
+
+- id: go.mc.send-on-closed
+  concept: go.channel.close-range
+  title: 닫힌 채널에 계속 보낼 수 있다고 생각함
+  statement: >-
+    채널을 `close`한 뒤에도 `ch <- v`로 값을 보내면 버퍼에 쌓인다고 생각한다.
+  reality: >-
+    닫힌 채널에 송신하면 `panic: send on closed channel`이 난다. close는 더 이상 보내지
+    않을 때 보내는 쪽에서 마지막에 한 번만 불러야 한다.
+  remediation:
+    lessonSection: go-basics.concurrency.channels#pitfalls
+
+- id: go.mc.range-channel-without-close
+  concept: go.channel.close-range
+  title: range 채널은 close하지 않아도 저절로 끝난다고 생각함
+  statement: >-
+    `for v := range ch`는 채널에 지금 값이 없으면 자동으로 반복을 끝낸다고 생각한다.
+  reality: >-
+    range 채널은 채널이 닫힐 때까지 다음 값을 기다린다. 보내는 쪽에서 close를 해 주어야
+    range가 끝난다.
+  remediation:
+    lessonSection: go-basics.concurrency.channels#pitfalls
+
+# ── select ──
+
+- id: go.mc.select-default-blocks
+  concept: go.channel.select
+  title: select의 default는 다른 case가 없으면 기다린다고 생각함
+  statement: >-
+    `select`에 `default`를 두면 먼저 다른 case가 준비될 때까지 기다렸다가, 그래도 없을 때
+    default를 실행한다고 생각한다.
+  reality: >-
+    준비된 case가 없으면 select는 기다리지 않고 바로 default를 실행한다. default가 없을
+    때만 준비된 case가 생길 때까지 기다린다.
+  remediation:
+    lessonSection: go-basics.concurrency.select#pitfalls
+
+- id: go.mc.select-picks-in-order
+  concept: go.channel.select
+  title: select가 위에 쓴 case부터 순서대로 고른다고 생각함
+  statement: >-
+    select의 여러 case가 동시에 준비되어 있으면 위에 쓴 case부터 확인해서 먼저 준비된
+    case를 고른다고 생각한다.
+  reality: >-
+    준비된 case가 여러 개면 select는 그중 하나를 무작위로 고른다. 위에서부터 순서대로
+    고르지 않는다.
+  remediation:
+    lessonSection: go-basics.concurrency.select#pitfalls
+
+- id: go.mc.after-blocks-like-sleep
+  concept: go.sync.timeout
+  title: time.After가 time.Sleep처럼 기다려 준다고 생각함
+  statement: >-
+    `time.After(time.Second)`를 부르면 그 자리에서 1초를 기다린 뒤 다음 줄로 넘어간다고
+    생각한다.
+  reality: >-
+    time.After는 기다리지 않고 d 뒤에 값을 한 번 보내는 채널을 바로 돌려준다. 기다리려면
+    그 채널을 select나 수신으로 사용해야 한다.
+  remediation:
+    lessonSection: go-basics.concurrency.select#pitfalls
+
+- id: go.mc.after-channel-closed
+  concept: go.sync.timeout
+  title: time.After가 돌려준 채널이 닫힌다고 생각함
+  statement: >-
+    `time.After(d)`가 돌려준 채널은 시간이 지나 값을 보낸 뒤 닫혀서, 다시 받으면 바로
+    제로 값을 받는다고 생각한다.
+  reality: >-
+    채널에는 값 하나가 전달될 뿐 닫히지는 않는다. 한 번 받은 뒤 다시 받으면 새 값이 올
+    때까지 계속 기다린다.
+  remediation:
+    lessonSection: go-basics.concurrency.select#pitfalls
+
+- id: go.mc.mutex-not-needed
+  concept: go.sync.mutex
+  title: 짧은 공유 변수 변경에는 뮤텍스가 필요 없다고 생각함
+  statement: >-
+    `count++`처럼 한 줄로 보이는 코드라면 여러 고루틴이 동시에 실행해도 뮤텍스 없이
+    안전하다고 생각한다.
+  reality: >-
+    `count++`는 읽기, 더하기, 쓰기 여러 단계로 나뉘어 실행된다. 동기화 없이 여러 고루틴이
+    동시에 바꾸면 데이터 경쟁이 생겨 일부 증가가 빠질 수 있다.
+  remediation:
+    lessonSection: go-basics.concurrency.select#pitfalls
+
+- id: go.mc.mutex-unlock-manual
+  concept: go.sync.mutex
+  title: Unlock을 부르지 않아도 Lock이 저절로 풀린다고 생각함
+  statement: >-
+    `mu.Lock()`으로 잠근 뒤 `mu.Unlock()`을 부르지 않아도 함수가 끝나면 잠금이 자동으로
+    풀린다고 생각한다.
+  reality: >-
+    뮤텍스는 직접 Unlock을 불러야 풀린다. 다른 고루틴은 Unlock될 때까지 Lock에서 기다리며,
+    보통 `mu.Lock()` 바로 뒤에 `defer mu.Unlock()`을 써서 빠져나갈 때 풀리게 한다.
+  remediation:
+    lessonSection: go-basics.concurrency.select#pitfalls

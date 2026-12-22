@@ -1,0 +1,38 @@
+id: go-basics.concurrency.concurrency-review.mcq-multi-close-range
+type: mcq_multi
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.channel.close-range, weight: 1 }
+tags: [channel, close, range, assessment]
+estimatedSeconds: 90
+prompt: 채널의 `close`와 `range`에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: '보내는 쪽에서 `close(ch)`를 부르면 더 이상 값을 보낼 수 없다.'
+    - id: b
+      text: '닫힌 채널에 `ch <- v`로 보내면 `panic: send on closed channel`이 난다.'
+    - id: c
+      text: '`for v := range ch`는 채널을 `close`하지 않아도 값이 없으면 반복을 끝낸다.'
+      misconception: go.mc.range-channel-without-close
+      rationale: '`range` 채널은 채널이 닫힐 때까지 다음 값을 기다려요.'
+    - id: d
+      text: '닫힌 채널을 받으면 남은 값을 다 받은 뒤 제로 값과 `ok=false`를 받는다.'
+  correct: [a, b, d]
+misconceptions: [go.mc.range-channel-without-close]
+hints:
+  - '닫힌 채널에 보내면 어떤 일이 생기는지 떠올려 보세요.'
+  - '`range` 채널은 채널이 닫힐 때까지 기다려요.'
+  - '닫힌 채널에서 받으면 남은 값 뒤에 제로 값과 `ok=false`가 와요.'
+explanation: |
+  맞는 설명은 세 가지예요.
+
+  - `close(ch)` 뒤에는 더 이상 값을 보낼 수 없고, 닫힌 채널에 보내면 `panic: send on closed channel`이 나요.
+  - `range` 채널은 채널이 닫혀야 끝나요.
+  - 닫힌 채널은 남은 값을 모두 준 뒤 제로 값과 `ok=false`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

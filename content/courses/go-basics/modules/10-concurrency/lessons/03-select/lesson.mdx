@@ -1,0 +1,232 @@
+<Section kind="objectives">
+- `select`가 준비된 channel case를 고르고 `default`가 있을 때 바로 실행하는 방식을 설명할 수 있어요.
+- `time.After`를 `select`와 함께 써서 시간 제한과 타임아웃 처리를 만들 수 있어요.
+- `sync.Mutex`의 `Lock`·`Unlock`으로 공유 변수의 데이터 경쟁을 막을 수 있어요.
+- `select`와 뮤텍스 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.goroutine.waitgroup">`sync.WaitGroup`으로 고루틴 기다리기</ConceptLink>
+- <ConceptLink to="go.channel.unbuffered">비버퍼 채널과 송신·수신</ConceptLink>
+- <ConceptLink to="go.channel.close-range">`close`와 `range` 채널, 수신 `v, ok`</ConceptLink>
+</Section>
+
+<Section kind="intro">
+채널을 하나만 기다릴 때는 `<-ch`로 충분해요. 그런데 여러 채널 중 먼저 준비된 것을 받거나, 값이 오지 않으면 일정 시간 뒤에 다른 처리를 하고 싶을 때가 있어요. 이럴 때 **`select`**를 써요.
+
+이 단원에서는 여러 채널을 동시에 기다리는 <ConceptLink to="go.channel.select">`select` 문과 `default`</ConceptLink>, 시간 제한을 만드는 <ConceptLink to="go.sync.timeout">`time.After`</ConceptLink>, 공유 변수를 안전하게 지키는 <ConceptLink to="go.sync.mutex">`sync.Mutex`</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### select 문과 default
+
+`select`는 `switch`와 비슷하게 생겼지만, 각 `case`가 채널 송신이나 수신이에요.
+
+```go
+select {
+case msg := <-ch1:
+	fmt.Println("ch1:", msg)
+case msg := <-ch2:
+	fmt.Println("ch2:", msg)
+}
+```
+
+<ConceptLink to="go.channel.select">`select`</ConceptLink>는 `case`들의 채널 연산 중 지금 준비된 것을 하나 실행해요. 값을 받을 수 있거나 보낼 수 있는 `case`가 준비된 것이에요. 준비된 `case`가 하나도 없으면 준비된 것이 생길 때까지 기다려요.
+
+준비된 `case`가 여러 개면 `select`는 그중 하나를 **무작위로** 골라요. 코드에 위에 쓴 `case`가 항상 먼저 실행되는 것은 아니에요. 모든 `case`가 준비되지 않았을 때 바로 실행할 동작이 필요하면 `default`를 둬요. `default`는 다른 `case`가 준비되지 않았을 때만 실행돼요. 준비된 `case`가 있는데도 `default`를 고르지는 않아요.
+
+```go
+ch := make(chan int, 1)
+select {
+case v := <-ch:
+	fmt.Println("값:", v)
+default:
+	fmt.Println("값 없음") // ch가 비어 있으면 바로 실행
+}
+```
+
+### time.After로 시간 제한 두기
+
+<ConceptLink to="go.sync.timeout">`time.After(d)`</ConceptLink>는 `d` 시간이 지난 뒤 현재 시각을 한 번 보내는 채널을 **바로** 돌려줘요. `time.Sleep`처럼 그 자리에서 기다리는 함수가 아니에요. 그래서 보통 `select`의 `case`로 두고, 다른 채널을 기다리다가 시간이 지나면 타임아웃을 처리해요.
+
+```go
+select {
+case msg := <-results:
+	fmt.Println("결과:", msg)
+case <-time.After(time.Second):
+	fmt.Println("시간 초과")
+}
+```
+
+`time.After`가 돌려준 채널은 값을 하나 보낸다고 닫히지 않아요. 다시 받으면 새 값이 올 때까지 기다려요. 시간 제한을 여러 번 확인해야 한다면 매번 `time.After`를 부르거나 다른 도구를 써요.
+
+### sync.Mutex와 데이터 경쟁 방지
+
+여러 고루틴이 같은 변수를 읽고 쓰면 <ConceptLink to="go.sync.mutex">데이터 경쟁</ConceptLink>이 생길 수 있어요. `sync.Mutex`는 한 번에 한 고루틴만 특정 구간에 들어가게 하는 잠금이에요.
+
+```go
+var mu sync.Mutex
+mu.Lock()
+count++
+mu.Unlock()
+```
+
+`Lock()`으로 잠그고, 공유 변수를 다루는 일을 한 뒤에 `Unlock()`으로 풀어요. 다른 고루틴이 `Lock()`을 불렀을 때 이미 잠겨 있으면 풀릴 때까지 기다려요. 그래서 `count++`처럼 보이는 한 줄도 읽기·더하기·쓰기로 나뉘기 때문에, 동시에 실행되지 않게 잠가 주어야 해요.
+
+`Unlock()`은 자동으로 불리지 않아요. 함수 중간에 `return`으로 빠져나가도 풀리게 하려면 `Lock()` 바로 뒤에 `defer mu.Unlock()`을 적어요. 잠근 뒤 푸는 일을 잊으면 다른 고루틴이 영원히 기다릴 수 있어요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="select-ready" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fast := make(chan string, 1)
+	slow := make(chan string, 1)
+	fast <- "빠름"
+	select {
+	case msg := <-fast:
+		fmt.Println(msg)
+	case msg := <-slow:
+		fmt.Println(msg)
+	default:
+		fmt.Println("없음")
+	}
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="timeout-ready" lang="go" predict>
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	ch := make(chan string, 1)
+	ch <- "결과"
+	select {
+	case msg := <-ch:
+		fmt.Println("받음:", msg)
+	case <-time.After(time.Hour):
+		fmt.Println("시간 초과")
+	}
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="mutex-counter" lang="go" predict>
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	count := 0
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for i := 1; i <= 3; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			mu.Lock()
+			count++
+			mu.Unlock()
+		}()
+	}
+	wg.Wait()
+	fmt.Println(count)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`select-ready` 예제부터 따라가 봐요.
+
+1. `fast`와 `slow`는 용량 1인 버퍼 채널이에요.
+2. `fast <- "빠름"`으로 `fast`에만 값을 넣었어요. `slow`는 비어 있어요.
+3. `select`에서 `fast`를 받는 `case`만 준비됐어요. `slow`를 받는 `case`는 준비되지 않았고, 준비된 `case`가 하나 있으므로 `default`는 실행되지 않아요.
+4. 따라서 `빠름`이 출력돼요.
+
+`timeout-ready` 예제는 `ch`에 `"결과"`가 이미 들어 있어서 받는 `case`가 바로 준비됐어요. `time.After(time.Hour)`는 한 시간 뒤에 값을 보내는 채널을 돌려줄 뿐이라 지금은 준비되지 않았어요. 그래서 바로 `받음: 결과`가 출력돼요. 만약 `ch`에 값이 없었다면 `time.After`가 보낼 때까지 기다리다가 `시간 초과`를 출력했을 거예요.
+
+`mutex-counter` 예제는 고루틴 세 개가 `count`를 하나씩 늘려요. 각 고루틴은 `mu.Lock()`으로 잠근 뒤 `count++`를 하고 `mu.Unlock()`으로 풀어서, 한 번에 한 고루틴만 `count`를 바꿔요. `wg.Wait()`로 세 고루틴이 모두 끝난 뒤에는 어떤 순서로 실행됐든 `count`가 `3`이 돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.select-default-blocks">
+<Wrong>`select`에 `default`가 있으면 다른 `case`가 준비될 때까지 기다렸다가, 없을 때만 `default`를 실행한다.</Wrong>
+<Actual>준비된 `case`가 없으면 `select`는 기다리지 않고 바로 `default`를 실행해요. `default`가 없을 때만 준비된 `case`가 생길 때까지 기다려요.</Actual>
+<Right>기다리지 않고 바로 처리할 일은 `default`에, 기다릴 때는 `default` 없이 `select`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.select-picks-in-order">
+<Wrong>여러 `case`가 준비되면 `select`는 위에 쓴 `case`부터 순서대로 골라서 실행한다.</Wrong>
+<Actual>준비된 `case`가 여러 개면 `select`는 그중 하나를 무작위로 골라요.</Actual>
+<Right>여러 채널이 동시에 준비될 수 있는 코드는 어떤 `case`가 실행될지 정해지지 않는다고 생각하고 작성해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.after-blocks-like-sleep">
+<Wrong>`time.After(time.Second)`를 부르면 그 자리에서 1초 동안 멈췄다가 다음 줄로 넘어간다.</Wrong>
+<Actual>`time.After`는 기다리지 않고 1초 뒤에 값을 보내는 채널을 바로 돌려줘요. 기다리려면 그 채널을 `select`나 수신으로 써야 해요.</Actual>
+<Right>시간 제한은 `select`의 `case <-time.After(시간):`으로 적어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.after-channel-closed">
+<Wrong>`time.After`가 돌려준 채널은 값을 보낸 뒤 닫혀서, 다시 받으면 바로 제로 값을 받는다.</Wrong>
+<Actual>채널에는 값 하나가 전달될 뿐 닫히지 않아요. 한 번 받은 뒤 다시 받으면 새 값이 올 때까지 계속 기다려요.</Actual>
+<Right>`time.After`는 타임아웃을 한 번 알리는 용도로 쓰고, 여러 번 기다려야 하면 새로 만들어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.mutex-not-needed">
+<Wrong>`count++`처럼 한 줄로 보이는 코드라면 여러 고루틴이 동시에 실행해도 뮤텍스 없이 안전하다.</Wrong>
+<Actual>`count++`는 읽기, 더하기, 쓰기 여러 단계로 나뉘어 실행돼요. 동기화 없이 여러 고루틴이 동시에 바꾸면 일부 증가가 빠질 수 있어요.</Actual>
+<Right>여러 고루틴이 같은 변수를 바꾸는 구간은 `mu.Lock()`과 `mu.Unlock()`으로 감싸요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.mutex-unlock-manual">
+<Wrong>`mu.Lock()`으로 잠근 뒤 `mu.Unlock()`을 부르지 않아도 함수가 끝나면 잠금이 저절로 풀린다.</Wrong>
+<Actual>뮤텍스는 직접 `Unlock()`을 불러야 풀려요. 다른 고루틴은 풀릴 때까지 `Lock()`에서 기다려요.</Actual>
+<Right>`mu.Lock()` 바로 뒤에 `defer mu.Unlock()`을 적어 빠져나갈 때 풀리게 해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+Go 프로그램에서 `select`는 여러 채널을 동시에 기다리며 먼저 준비된 것을 처리할 때 쓰여요. 예를 들어 작업 결과를 기다리면서 `time.After`로 시간 제한을 두면, 결과가 오면 처리하고 너무 오래 걸리면 타임아웃으로 빠질 수 있어요. 여러 고루틴이 공유하는 카운터나 합계는 `sync.Mutex`로 잠근 구간에서만 바꿔 데이터 경쟁을 막아요. `select`의 `default`는 기다리지 않고 바로 실행되고, 뮤텍스는 `defer mu.Unlock()`으로 반드시 풀어 준다는 점을 기억해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.concurrency.select.check-select-ready" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `select`와 `default`, `time.After`, `sync.Mutex`를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `select`는 여러 채널 `case` 중 준비된 것을 실행하고, 준비된 것이 여럿이면 무작위로 하나를 골라요. `default`는 준비된 `case`가 없을 때만 바로 실행돼요.
+- `time.After(d)`는 `d` 뒤에 값을 한 번 보내는 채널을 바로 돌려줘요. `select`의 `case`로 두어 시간 제한을 만들어요.
+- `sync.Mutex`는 `Lock`과 `Unlock` 사이를 한 번에 한 고루틴만 실행하게 해요. `defer mu.Unlock()`으로 잠금을 꼭 풀어요.
+</Section>
+
+<Section kind="next">
+이 단원에서는 `select`와 `time.After`, `sync.Mutex`를 배웠어요. 다음 단원인 모듈 10 평가에서 고루틴·채널·`select`·뮤텍스 개념을 모두 확인해요.
+</Section>

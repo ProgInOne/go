@@ -1,0 +1,79 @@
+id: go-basics.concurrency.concurrency-review.implement-sum-and-count
+type: implement_function
+difficulty: 4
+usage: assessment
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered, apply, implement, assessment]
+estimatedSeconds: 240
+prompt: |
+  슬라이스 `nums`의 모든 원소의 합과 원소 개수를 채널을 통해 받아 `(합, 개수)`로 돌려주는 `SumAndCount` 함수를 완성하세요.
+
+  `make(chan int)`로 비버퍼 채널을 만들고, 고루틴이 원소를 보낸 뒤 `close(ch)`로 닫으면, 받는 쪽에서 `range`로 받으며 합과 개수를 세어 반환하세요.
+spec:
+  entry: SumAndCount
+  starter: |
+    package main
+
+    func SumAndCount(nums []int) (int, int) {
+    	return 0, 0
+    }
+  solution: |
+    package main
+
+    func SumAndCount(nums []int) (int, int) {
+    	ch := make(chan int)
+    	go func() {
+    		for _, n := range nums {
+    			ch <- n
+    		}
+    		close(ch)
+    	}()
+    	sum := 0
+    	count := 0
+    	for v := range ch {
+    		sum += v
+    		count++
+    	}
+    	return sum, count
+    }
+  checks:
+    - id: small
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['6', '3']
+      description: '`SumAndCount([]int{1, 2, 3})`은 `6, 3`'
+    - id: mixed
+      kind: call
+      args: ['[]int{4, -1, 10, 2}']
+      want: ['15', '4']
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['0', '0']
+    - id: uses-channel
+      kind: source
+      description: '`make`로 채널을 만들고 `close`한 뒤 `range`로 받음'
+      require:
+        - { call: make }
+        - { call: close }
+        - { range: true }
+    - id: hidden
+      kind: call
+      args: ['[]int{-2, 5, 7}']
+      want: ['10', '3']
+      hidden: true
+misconceptions: []
+hints:
+  - '결과가 두 개이므로 `sum`과 `count`를 각각 0으로 시작해요.'
+  - '고루틴이 `range nums`로 보내고 반복이 끝나면 `close(ch)`를 부르게 하세요.'
+  - '`for v := range ch`에서 `sum += v`와 `count++`를 한 뒤 `return sum, count`를 쓰세요.'
+explanation: |
+  고루틴이 채널로 원소를 보내고 닫으면, 받는 쪽이 `range`로 받으며 합과 개수를 세면 돼요.
+
+  `ch := make(chan int)`로 비버퍼 채널을 만들고, 고루틴에서 `for _, n := range nums`로 `ch <- n`을 보낸 뒤 `close(ch)`를 불러요. 받는 쪽은 `sum := 0`, `count := 0`으로 시작해 `for v := range ch`에서 `sum += v`, `count++`를 해요. 채널이 닫혀 반복이 끝나면 `return sum, count`로 두 결과를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
