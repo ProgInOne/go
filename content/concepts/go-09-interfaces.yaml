@@ -7,7 +7,7 @@
   title: 인터페이스 정의와 암묵적 구현
   importance: standard
   summary: '`type Namer interface { Name() string }`처럼 메서드 집합을 정의해요. 타입에 그 메서드들을 시그니처까지 똑같이 구현하면 `implements` 선언 없이 인터페이스를 만족해요.'
-  prerequisites: [go.func.declaration, go.func.call]
+  prerequisites: [go.method.receivers, go.func.declaration, go.func.call]
   misconceptions: [go.mc.interface-explicit-implementation, go.mc.interface-method-signature]
   doc: https://go.dev/ref/spec#Interface_types
 
@@ -67,7 +67,7 @@
   title: 사용자 정의 오류와 errors.As
   importance: standard
   summary: '`Error() string` 메서드를 구현한 타입은 `error`로 쓸 수 있어요. `errors.As(err, &target)`는 오류 체인에서 원하는 구체 타입을 찾아 `target`에 꺼내고, 그 타입의 필드를 읽을 수 있어요.'
-  prerequisites: [go.error.interface]
+  prerequisites: [go.error.interface, go.method.receivers]
   misconceptions: [go.mc.as-needs-pointer-target, go.mc.custom-error-string-method]
   doc: https://go.dev/blog/go1.13-errors
 
