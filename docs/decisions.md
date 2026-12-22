@@ -80,7 +80,7 @@ ProgInOne Go 저장소에서 합의한 제품·아키텍처 결정을 기록합�
 
 ## G-007. Go 기초 커리큘럼과 콘텐츠 기준 — `확정`
 - 2026-12-23, 사용자 결정(추천안 승인).
-- **Go 기초 과정(`go-basics`)을 10모듈·레슨 30개·모듈 평가 5개·주 개념 약 85~95개·문제 약 500개로 완성해 `status: published`로 냅니다.** 모듈과 레슨 구성은 [Go 기초 커리큘럼](/docs/design/go-curriculum.md)에 적습니다.
+- **Go 기초 과정(`go-basics`)을 10모듈·레슨 30개·모듈 평가 5개·주 개념 약 80~90개·문제 약 400개로 완성해 `status: published`로 냅니다.** 모듈과 레슨 구성은 [Go 기초 커리큘럼](/docs/design/go-curriculum.md)에 적습니다.
 - **분량 기준**: 단원 연습 문제 `core` 12~20, `standard` 7~14, `minor` 5~10개. 주 개념당 최소 `core` 5, `standard` 3, `minor` 2개. 유형 구성비는 개념 확인 30%·코드 이해 30%·디버깅 15%·구현 15%·응용 10%(±10%p), 유형 4종 이상·한 유형 50% 이하, 단원 평가 10~20문항. content-cli의 Go 분량 규칙(`GO_QUANTITY`)으로 검사하고 `pnpm content:report`로 표와 위반을 봅니다.
 - **작성하는 동안에는 분량 규칙을 warning으로 두고, 과정을 다 채운 마지막 PR에서 `unit-count`·`concept-min`·`type-mix`·`type-diversity`·`assessment-coverage`를 error로 올립니다.** 그래야 모듈 묶음 증분 PR이 통과하면서 마지막에 기준을 강제합니다.
 - **템플릿(`templates/`), 프로젝트 단원(`kind: project`), 직접 써 보기(`usage: try`, `<TryIt>`)는 계속 쓰지 않습니다.** Go에 맞는 형식을 정할 때 별도 결정으로 더합니다.

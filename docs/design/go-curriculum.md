@@ -7,7 +7,7 @@ Go 학습 앱의 첫 과정 `go-basics`(Go 기초)의 범위, 단원 구성, 문
 ## 범위
 
 - 과정: `go-basics`, 제목 "Go 기초", `language: go`, `level: basic`, `depth: full`, 완성 시 `status: published`.
-- 모듈 10개, 레슨 30개, 모듈 평가 5개(모듈 2·4·6·8·10), 주 개념 약 85~95개, 문제 약 500개.
+- 모듈 10개, 레슨 30개, 모듈 평가 5개(모듈 2·4·6·8·10), 주 개념 약 80~90개, 문제 약 400개.
 - 아직 Go에 맞는 형식이 없는 템플릿(`templates/`), 프로젝트 단원(`kind: project`),
   직접 써 보기(`usage: try`, `<TryIt>`)는 쓰지 않습니다. 레슨 본문의 이해도 확인은
   `usage: check`와 `<InlineExercise>`로 씁니다.
@@ -70,8 +70,14 @@ content-cli의 Go 분량 규칙(`tools/content-cli/src/quantity.ts`)으로 검�
 - 분류: 선택형 3종 → 개념 확인(`concept`), `predict_output`·`fill_blank`·`parsons`·`find_bug_line` → 코드 이해(`code`),
   `fix_bug` → 디버깅(`debug`), `implement_function` → 구현(`implement`). 디버깅·구현 문제의
   난이도가 4 이상이면 응용(`apply`)으로 셉니다.
+- 레슨마다 연습 문제 10개를 기본으로 합니다: 개념 확인 3개(선택형), 코드 이해 3개
+  (`predict_output`·`fill_blank`·`parsons`·`find_bug_line`), 디버깅 1개(`fix_bug` L2~3),
+  구현 1개(`implement_function` L2~3), 응용 2개(`fix_bug`·`implement_function` L4).
+  그러면 구성비(개념 30%·코드 30%·디버깅 10%·구현 10%·응용 20%)가 기준 안에 듭니다.
+  주 개념이 3개면 연습 문제의 주 개념을 4·3·3으로 나눠 개념마다 최소 3개를 채웁니다.
 - 모든 레슨은 본문의 이해도 확인 문제(`usage: check`, 보통 1개)와 함께, 연습 세트에 쓸
   승인 문제를 `practice.targetCount`개 둡니다(기준 범위 안).
+- 모듈 평가는 10~12문항으로 그 모듈이 소개한 주 개념을 모두 다룹니다.
 - 레슨마다 실행 예제(`<RunnableExample>`) 1~3개를 둡니다. 예제는 gofmt 형식이고, 오류 없이
   끝나며 출력이 결정적이어야 합니다. 컴파일 오류를 보여 주려면 `expectError`를 붙입니다.
 - 실행 검증이 필요한 문제(`predict_output`, 코드 유형)는 `pnpm content:check:run`이 실제 Go로
