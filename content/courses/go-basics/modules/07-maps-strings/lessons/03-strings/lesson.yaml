@@ -1,0 +1,15 @@
+id: go-basics.maps-strings.strings
+title: 문자열과 rune·byte
+summary: 문자열이 UTF-8 바이트 시퀀스라는 점과 len이 바이트 수인 것, rune·byte·range로 문자 단위를 다루는 법, strings·strconv 패키지의 기본 함수를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 13, practice: 13 }
+concepts:
+  primary: [go.string.bytes-runes, go.string.range-rune, go.string.packages]
+objectives:
+  - 문자열이 UTF-8 바이트 시퀀스이고 len이 바이트 수를 돌려준다는 것을 설명할 수 있다.
+  - rune과 byte, range로 문자 단위를 다루고 utf8.RuneCountInString으로 문자 수를 셀 수 있다.
+  - strings 패키지의 Contains·Split·Join·TrimSpace와 strconv의 Atoi·Itoa를 사용할 수 있다.
+  - 문자열 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

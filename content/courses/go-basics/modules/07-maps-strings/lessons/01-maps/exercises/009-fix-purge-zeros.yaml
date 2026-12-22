@@ -1,0 +1,73 @@
+id: go-basics.maps-strings.maps.fix-purge-zeros
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.map.delete-len, weight: 1 }
+tags: [map, delete, apply, fix-bug]
+estimatedSeconds: 220
+prompt: 아래 프로그램은 `PurgeZeros`가 값이 `0`인 키를 맵에서 없애고 남은 키 개수 `2`를 출력하길 원해요. 그런데 `3`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`2`가 출력되어야 하는데 `3`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func PurgeZeros(m map[string]int) {
+    	for k, v := range m {
+    		if v == 0 {
+    			m[k] = 0
+    		}
+    	}
+    }
+
+    func main() {
+    	stock := map[string]int{"사과": 3, "배": 0, "포도": -1}
+    	PurgeZeros(stock)
+    	fmt.Println(len(stock))
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func PurgeZeros(m map[string]int) {
+    	for k, v := range m {
+    		if v == 0 {
+    			delete(m, k)
+    		}
+    	}
+    }
+
+    func main() {
+    	stock := map[string]int{"사과": 3, "배": 0, "포도": -1}
+    	PurgeZeros(stock)
+    	fmt.Println(len(stock))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "2"
+      description: '`2`가 출력됨'
+    - id: uses-delete
+      kind: source
+      description: '`delete`로 키를 지움'
+      require:
+        - { call: delete }
+        - { range: true }
+  maxEditDistance: 6
+  bugMisconception: go.mc.map-delete-keeps-key
+misconceptions: [go.mc.map-delete-keeps-key]
+hints:
+  - '`m[k] = 0`은 키를 남기고 값만 바꿔요.'
+  - '키 자체를 맵에서 없애려면 `delete(m, k)`를 써야 해요.'
+  - '`if v == 0` 안의 `m[k] = 0`을 `delete(m, k)`로 바꾸면 돼요.'
+explanation: |
+  `m[k] = 0`을 `delete(m, k)`로 바꾸면 돼요.
+
+  `m[k] = 0`은 `"배"` 키를 남긴 채 값만 `0`으로 바꾸므로 맵에는 여전히 키가 세 개예요. `delete(m, k)`로 바꾸면 `"배"` 키가 지워져서 `len(stock)`이 `2`가 돼요. 이미 `0`인 값을 범위 안에서 지우는 것은 Go에서 안전해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

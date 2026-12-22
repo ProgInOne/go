@@ -1,0 +1,41 @@
+id: go-basics.maps-strings.strings.fill-rune-count
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.string.range-rune, weight: 1 }
+tags: [string, range, rune, utf8]
+estimatedSeconds: 70
+prompt: |
+  `text := "가나다"`에 대해 첫 줄은 `9 3`, 이어서 `0 가`, `3 나`, `6 다`가 출력되도록 빈칸을 채우세요.
+
+  `unicode/utf8` 패키지는 이미 가져온 상태예요.
+spec:
+  mode: text
+  template: |
+    text := "가나다"
+    fmt.Println(len(text), {{blank:count}})
+    for i, r := range text {
+    	fmt.Println(i, {{blank:char}})
+    }
+  blanks:
+    - id: count
+      accept: ['utf8.RuneCountInString(text)']
+      width: 26
+      misconceptionMap: { 'len(text)': go.mc.string-len-chars }
+    - id: char
+      accept: ['string(r)']
+      width: 9
+misconceptions: [go.mc.string-len-chars, go.mc.string-range-index-char-position]
+hints:
+  - '`len(text)`는 바이트 수 `9`를 돌려줘요. 문자 수는 `utf8` 패키지의 함수로 세요.'
+  - '`range`의 값 `r`은 `rune`이에요. 출력은 글자로 나와야 해요.'
+  - '`utf8.RuneCountInString(text)`와 `string(r)`을 넣어요.'
+explanation: |
+  빈칸은 차례대로 `utf8.RuneCountInString(text)`, `string(r)`이에요.
+
+  `"가나다"`는 한글 세 글자라서 바이트 수는 `9`, 문자 수는 `3`이에요. `utf8.RuneCountInString(text)`가 문자 수 `3`을 돌려줘요. `range`로 순회하면 인덱스는 바이트 위치 `0`, `3`, `6`이고 `r`은 각 글자의 `rune`이라서 `string(r)`로 바꿔 출력하면 `가`, `나`, `다`가 나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

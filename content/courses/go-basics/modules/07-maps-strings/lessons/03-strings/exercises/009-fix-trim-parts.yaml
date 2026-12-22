@@ -1,0 +1,81 @@
+id: go-basics.maps-strings.strings.fix-trim-parts
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.string.packages, weight: 1 }
+tags: [string, strings, strconv, apply, fix-bug]
+estimatedSeconds: 230
+prompt: 아래 프로그램은 `"10, 20, 30"`을 쉼표로 나눠 숫자를 모두 더해 `60`을 출력하려고 해요. 그런데 `10`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`60`이 출력되어야 하는데 `10`이 출력돼요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    	"strings"
+    )
+
+    func main() {
+    	text := strings.TrimSpace("10, 20, 30")
+    	parts := strings.Split(text, ",")
+    	total := 0
+    	for _, p := range parts {
+    		n, err := strconv.Atoi(p)
+    		if err != nil {
+    			continue
+    		}
+    		total += n
+    	}
+    	fmt.Println(total)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    	"strings"
+    )
+
+    func main() {
+    	text := strings.TrimSpace("10, 20, 30")
+    	parts := strings.Split(text, ",")
+    	total := 0
+    	for _, p := range parts {
+    		n, err := strconv.Atoi(strings.TrimSpace(p))
+    		if err != nil {
+    			continue
+    		}
+    		total += n
+    	}
+    	fmt.Println(total)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "60"
+      description: '`60`이 출력됨'
+    - id: trims-parts
+      kind: source
+      description: '각 조각을 `strings.TrimSpace`로 다듬고 `strconv.Atoi`로 바꿈'
+      require:
+        - { call: strings.TrimSpace }
+        - { call: strconv.Atoi }
+  maxEditDistance: 6
+  bugMisconception: go.mc.string-trimspace-removes-all
+misconceptions: [go.mc.string-trimspace-removes-all]
+hints:
+  - '`strings.TrimSpace(text)`는 문자열 앞뒤 공백만 지워요.'
+  - '`strings.Split`로 나눈 조각 `" 20"`, `" 30"`에는 앞에 공백이 남아 있어요.'
+  - '`strconv.Atoi(strings.TrimSpace(p))`처럼 조각마다 공백을 지운 뒤 바꿔요.'
+explanation: |
+  `strconv.Atoi(p)`를 `strconv.Atoi(strings.TrimSpace(p))`로 바꾸면 돼요.
+
+  `strings.TrimSpace("10, 20, 30")`은 앞뒤에 공백이 없어서 문자열을 그대로 둬요. `strings.Split`으로 나눈 조각은 `"10"`, `" 20"`, `" 30"`인데, 앞에 공백이 있는 `" 20"`과 `" 30"`은 `strconv.Atoi`가 실패해 건너뛰어요. 각 조각을 `strings.TrimSpace(p)`로 다듬으면 `10 + 20 + 30 = 60`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

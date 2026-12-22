@@ -1,0 +1,79 @@
+id: go-basics.maps-strings.map-order.fix-double-shared
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.map.reference-sharing, weight: 1 }
+tags: [map, sharing, apply, fix-bug]
+estimatedSeconds: 230
+prompt: 아래 프로그램은 `Double`이 원래 맵 `base`를 바꾸지 않고 값이 두 배인 새 맵을 돌려주길 원해요. 그런데 `base`도 함께 바뀌고 키까지 늘어나요. 버그를 고치세요.
+spec:
+  bugDescription: '`base`는 그대로여야 하는데 `base["a"]`가 `2`로 바뀌고 `len(base)`가 `3`이 되어요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func Double(m map[string]int) map[string]int {
+    	out := m
+    	for k, v := range out {
+    		out[k] = v * 2
+    	}
+    	return out
+    }
+
+    func main() {
+    	base := map[string]int{"a": 1, "b": 2}
+    	doubled := Double(base)
+    	doubled["c"] = 3
+    	fmt.Println(base["a"], doubled["a"])
+    	fmt.Println(len(base))
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func Double(m map[string]int) map[string]int {
+    	out := make(map[string]int, len(m))
+    	for k, v := range m {
+    		out[k] = v * 2
+    	}
+    	return out
+    }
+
+    func main() {
+    	base := map[string]int{"a": 1, "b": 2}
+    	doubled := Double(base)
+    	doubled["c"] = 3
+    	fmt.Println(base["a"], doubled["a"])
+    	fmt.Println(len(base))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        1 2
+        2
+      description: '`1 2` 다음 줄에 `2`가 출력됨'
+    - id: makes-new-map
+      kind: source
+      description: '`make`로 새 맵을 만들어 원본과 분리함'
+      require:
+        - { call: make }
+        - { range: true }
+  maxEditDistance: 10
+  bugMisconception: go.mc.map-assign-copies
+misconceptions: [go.mc.map-assign-copies]
+hints:
+  - '`out := m`은 맵을 복사하지 않고 같은 맵을 가리켜요.'
+  - '`make(map[string]int, len(m))`로 새 맵을 만들고 `m`의 원소를 두 배로 옮기세요.'
+  - '`for k, v := range m`에서 `out[k] = v * 2`를 하면 원본을 바꾸지 않아요.'
+explanation: |
+  `out := m`을 없애고 `make`로 새 맵을 만들어 값을 두 배로 옮기면 돼요.
+
+  `out := m`은 같은 맵을 가리켜서 `out[k] = v * 2`가 `m`도 바꿔 버려요. 또 `doubled["c"] = 3`이 `base`에도 키를 추가해요. `out := make(map[string]int, len(m))`로 새 맵을 만들고 `for k, v := range m { out[k] = v * 2 }`로 채우면 `base`는 그대로이고 `doubled`만 바뀌어 `1 2`와 `2`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

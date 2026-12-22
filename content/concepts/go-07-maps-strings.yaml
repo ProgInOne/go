@@ -1,2 +1,80 @@
-# 자리 표시자
-[]
+# Go 개념
+# 모듈 7. 맵과 문자열: maps, map-order, strings
+
+# ── maps ──
+
+- id: go.map.literal-make
+  title: 맵 리터럴과 make
+  importance: standard
+  summary: '`map[string]int{"a": 1}`처럼 키와 값을 적는 맵 리터럴로 맵을 만들고, 빈 맵은 `make(map[string]int)`로 만들어요. `make`의 두 번째 인자는 용량 힌트일 뿐이고 맵의 길이는 처음에 0이에요.'
+  prerequisites: [go.vars.short-declaration, go.slice.literal-make]
+  misconceptions: [go.mc.map-nil-assign, go.mc.map-make-capacity-length]
+  doc: https://go.dev/ref/spec#Composite_literals
+
+- id: go.map.lookup
+  title: 키로 값 읽기·쓰기와 comma-ok
+  importance: standard
+  summary: '`m[k]`로 키의 값을 읽고 `m[k] = v`로 값을 써요. 없는 키를 읽으면 panic이 아니라 값 타입의 제로 값이 나오고, `v, ok := m[k]`의 `ok`로 키가 있는지 확인해요.'
+  prerequisites: [go.map.literal-make, go.types.zero-values]
+  misconceptions: [go.mc.map-missing-key-panics, go.mc.map-zero-value-present]
+  doc: https://go.dev/doc/effective_go#maps
+
+- id: go.map.delete-len
+  title: delete·len과 맵 원소 다루기
+  importance: standard
+  summary: '`delete(m, k)`는 키와 값을 맵에서 지우고, 없는 키를 지워도 panic 없이 아무 일도 하지 않아요. `len(m)`은 맵에 들어 있는 키의 개수를 돌려줘요.'
+  prerequisites: [go.map.literal-make, go.map.lookup]
+  misconceptions: [go.mc.map-delete-missing-panics, go.mc.map-delete-keeps-key]
+  doc: https://pkg.go.dev/builtin#delete
+
+# ── map-order ──
+
+- id: go.map.iteration-order
+  title: 맵 순회 순서는 무작위
+  importance: standard
+  summary: '맵을 `range`로 순회하는 순서는 정해져 있지 않아서 같은 프로그램을 실행해도 순서가 달라질 수 있어요. `for k, v := range m`에서 첫 변수는 키, 두 번째 변수는 값이에요.'
+  prerequisites: [go.map.literal-make, go.range.slice]
+  misconceptions: [go.mc.map-range-sorted-order, go.mc.map-range-first-is-index]
+  doc: https://go.dev/ref/spec#For_range
+
+- id: go.map.sort-keys
+  title: 키를 정렬해 결정적으로 출력하기
+  importance: standard
+  summary: '맵의 키를 슬라이스에 모아 `sort.Strings`나 `sort.Ints`로 정렬한 뒤 그 순서대로 맵에서 값을 꺼내면 출력 순서를 결정적으로 만들 수 있어요. 정렬하는 대상은 키 슬라이스이지 맵이 아니에요.'
+  prerequisites: [go.map.iteration-order, go.slice.literal-make]
+  misconceptions: [go.mc.map-sort-keys-mutates-map, go.mc.map-keys-make-len-append]
+  doc: https://pkg.go.dev/sort#Strings
+
+- id: go.map.reference-sharing
+  title: 맵을 복사하면 같은 맵을 가리킴
+  importance: standard
+  summary: '맵은 값을 가리키는 헤더라서 `m2 := m1`로 대입하거나 함수에 넘기면 같은 맵을 공유해요. 한쪽에서 원소를 바꾸면 다른 쪽에서도 보여요.'
+  prerequisites: [go.map.literal-make, go.func.call-by-value]
+  misconceptions: [go.mc.map-assign-copies, go.mc.map-func-arg-copies]
+  doc: https://go.dev/blog/maps
+
+# ── strings ──
+
+- id: go.string.bytes-runes
+  title: 문자열은 바이트 시퀀스와 rune
+  importance: standard
+  summary: 'Go 문자열은 UTF-8 바이트 시퀀스라서 `len(s)`는 문자 수가 아니라 바이트 수를 돌려줘요. `s[i]`는 `byte`를 주고, 한 문자는 `rune`(int32)으로 다뤄요.'
+  prerequisites: [go.types.basic-types, go.convert.type-conversion]
+  misconceptions: [go.mc.string-len-chars, go.mc.string-index-returns-rune]
+  doc: https://go.dev/blog/strings
+
+- id: go.string.range-rune
+  title: rune·byte·range로 문자 단위 다루기
+  importance: standard
+  summary: '문자열을 `range`로 순회하면 인덱스는 문자가 시작하는 바이트 위치, 값은 `rune`이에요. 문자 수는 `utf8.RuneCountInString(s)`로 세고, `[]rune(s)`로 바꾸면 문자 단위로 다룰 수 있어요.'
+  prerequisites: [go.string.bytes-runes, go.range.string]
+  misconceptions: [go.mc.string-range-index-char-position, go.mc.string-rune-slice-shares]
+  doc: https://pkg.go.dev/unicode/utf8#RuneCountInString
+
+- id: go.string.packages
+  title: strings 패키지와 strconv
+  importance: standard
+  summary: '`strings` 패키지의 `Contains`·`Split`·`Join`·`TrimSpace`로 문자열을 찾고 나누고 합치고 다듬어요. `strconv.Atoi`는 문자열을 정수로 바꾸며 오류를 함께 돌려주고, `strconv.Itoa`는 정수를 문자열로 바꿔요.'
+  prerequisites: [go.string.bytes-runes, go.convert.strconv]
+  misconceptions: [go.mc.string-trimspace-removes-all, go.mc.string-strconv-itoa-error]
+  doc: https://pkg.go.dev/strings

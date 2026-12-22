@@ -1,0 +1,39 @@
+id: go-basics.maps-strings.maps.check-map-lookup
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.map.lookup, weight: 1 }
+tags: [map, lookup, check]
+estimatedSeconds: 30
+prompt: '`ages := map[string]int{"고퍼": 24}`에서 `v, ok := ages["없는사람"]`을 실행하면 `v`와 `ok`는 각각 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`v`는 `0`, `ok`는 `false`예요.'
+    - id: b
+      text: 'panic이 나요.'
+      misconception: go.mc.map-missing-key-panics
+      rationale: '없는 키를 읽어도 panic이 나지 않아요.'
+    - id: c
+      text: '`v`는 `0`, `ok`는 `true`예요.'
+      misconception: go.mc.map-zero-value-present
+      rationale: '없는 키는 `ok`가 `false`예요.'
+    - id: d
+      text: '컴파일 오류가 나요.'
+      rationale: '`v, ok := m[k]`는 맵에서 키의 존재 여부를 확인하는 표준 문법이에요.'
+  correct: a
+misconceptions: [go.mc.map-missing-key-panics, go.mc.map-zero-value-present]
+hints:
+  - '맵에 없는 키를 읽으면 값 타입의 어떤 값이 나올까요?'
+  - '`v, ok := m[k]`에서 `ok`는 키가 있는지 알려 줘요.'
+  - '`"없는사람"`은 맵에 없으므로 `v`는 `int`의 제로 값 `0`, `ok`는 `false`예요.'
+explanation: |
+  정답은 "`v`는 `0`, `ok`는 `false`예요"예요.
+
+  맵에 없는 키를 읽으면 panic이 아니라 값 타입의 제로 값이 나오고, `int`라서 `0`이에요. comma-ok 형태로 받은 `ok`는 키가 맵에 있는지 알려 주는데, `"없는사람"` 키는 없으므로 `false`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

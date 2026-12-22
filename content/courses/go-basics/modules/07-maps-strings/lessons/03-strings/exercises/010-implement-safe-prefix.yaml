@@ -1,0 +1,73 @@
+id: go-basics.maps-strings.strings.implement-safe-prefix
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.string.bytes-runes, weight: 1 }
+tags: [string, rune, slice, apply, implement]
+estimatedSeconds: 230
+prompt: |
+  문자열 `s`의 앞에서 `n`글자만 남긴 새 문자열을 돌려주는 `SafePrefix` 함수를 완성하세요.
+
+  글자 수가 `n`보다 적으면 `s` 전체를 돌려주고, `n`이 `0` 이하면 빈 문자열 `""`를 돌려주세요. 한글이 중간에서 깨지면 안 돼요.
+spec:
+  entry: SafePrefix
+  starter: |
+    package main
+
+    func SafePrefix(s string, n int) string {
+    	return s
+    }
+  solution: |
+    package main
+
+    func SafePrefix(s string, n int) string {
+    	rs := []rune(s)
+    	if n <= 0 {
+    		return ""
+    	}
+    	if n >= len(rs) {
+    		return s
+    	}
+    	return string(rs[:n])
+    }
+  checks:
+    - id: korean
+      kind: call
+      args: ['"가나다"', '2']
+      want: ['"가나"']
+      description: '`"가나다"`에서 2글자는 `"가나"`'
+    - id: ascii
+      kind: call
+      args: ['"go"', '1']
+      want: ['"g"']
+      description: '`"go"`에서 1글자는 `"g"`'
+    - id: long
+      kind: call
+      args: ['"가나"', '5']
+      want: ['"가나"']
+      description: '글자 수보다 크면 전체를 돌려줌'
+    - id: uses-if-len
+      kind: source
+      description: '`if`로 범위를 확인하고 `len`을 씀'
+      require:
+        - { if: true }
+        - { call: len }
+    - id: hidden-zero
+      kind: call
+      args: ['"한글"', '0']
+      want: ['""']
+      hidden: true
+misconceptions: [go.mc.string-len-chars, go.mc.string-rune-slice-shares]
+hints:
+  - '바이트 위치로 자르면 한글이 깨질 수 있어요. `[]rune(s)`로 문자 슬라이스를 만들어요.'
+  - '`n <= 0`이면 `""`, `n >= len(rs)`이면 `s`를 돌려줘요.'
+  - '그 밖에는 `string(rs[:n])`로 앞의 `n`글자를 돌려줘요.'
+explanation: |
+  `[]rune(s)`로 문자 슬라이스를 만든 뒤 `n`글자를 잘라 `string(...)`으로 돌려주면 돼요.
+
+  `rs := []rune(s)`는 문자열을 글자 단위 슬라이스로 바꿔요. `n <= 0`이면 `""`를, `n >= len(rs)`이면 `s` 전체를 돌려줘요. 그 밖에는 `string(rs[:n])`으로 앞의 `n`글자를 문자열로 만들어 돌려줘요. `len(s)`로 자르면 한글이 바이트 중간에서 잘릴 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

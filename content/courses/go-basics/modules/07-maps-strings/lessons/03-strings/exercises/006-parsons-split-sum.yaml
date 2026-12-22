@@ -1,0 +1,57 @@
+id: go-basics.maps-strings.strings.parsons-split-sum
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.string.packages, weight: 1 }
+tags: [string, strings, strconv, parsons]
+estimatedSeconds: 130
+prompt: |
+  `" 1,2,3 "`을 쉼표로 나눠 숫자를 모두 더하고 조각 수와 합계를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  3 6
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp-open, code: 'import (' }
+    - { id: imp-fmt, code: '"fmt"' }
+    - { id: imp-strconv, code: '"strconv"' }
+    - { id: imp-strings, code: '"strings"' }
+    - { id: imp-close, code: ')' }
+    - { id: fn, code: 'func main() {' }
+    - { id: text, code: 'text := strings.TrimSpace(" 1,2,3 ")' }
+    - { id: parts, code: 'parts := strings.Split(text, ",")' }
+    - { id: total, code: 'total := 0' }
+    - { id: loop, code: 'for _, p := range parts {' }
+    - { id: atoi, code: 'n, err := strconv.Atoi(p)' }
+    - { id: if, code: 'if err != nil {' }
+    - { id: cont, code: 'continue' }
+    - { id: close-if, code: '}' }
+    - { id: add, code: 'total += n' }
+    - { id: close-loop, code: '}' }
+    - { id: out, code: 'fmt.Println(len(parts), total)' }
+    - { id: close, code: '}' }
+  distractors:
+    - id: wrong-split
+      code: 'parts := strings.Split(text, " ")'
+      replaces: parts
+  checks:
+    - id: output
+      kind: stdout
+      text: "3 6"
+      description: '`3 6`이 출력됨'
+misconceptions: [go.mc.string-trimspace-removes-all]
+hints:
+  - 'Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓아요.'
+  - '`strings.TrimSpace`로 앞뒤 공백을 지우고 `strings.Split(text, ",")`로 나눠요.'
+  - '`strings.Split(text, " ")`로 나누면 조각이 하나뿐이라 `3 6`이 나오지 않아요.'
+explanation: |
+  `package main` → `import (...)` → `func main() {` → `TrimSpace` → `strings.Split(text, ",")` → 합계 변수 → `range`로 조각을 돌며 `Atoi`로 숫자로 바꿔 더하기 → 출력 → `}` 순서예요.
+
+  `strings.TrimSpace(" 1,2,3 ")`는 앞뒤 공백을 지워 `"1,2,3"`을 만들고, `strings.Split(text, ",")`로 세 조각 `"1"`, `"2"`, `"3"`을 만들어요. `strconv.Atoi`로 각 조각을 정수로 바꿔 더하면 `6`이고 `len(parts)`는 `3`이라서 `3 6`이 출력돼요. `" "`로 나누는 방해 조각은 조각이 하나뿐이라 합계가 `0`이 되어 맞지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

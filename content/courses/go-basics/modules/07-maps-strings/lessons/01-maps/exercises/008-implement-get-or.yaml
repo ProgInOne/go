@@ -1,0 +1,63 @@
+id: go-basics.maps-strings.maps.implement-get-or
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.map.lookup, weight: 1 }
+tags: [map, lookup, comma-ok, implement]
+estimatedSeconds: 150
+prompt: |
+  맵 `m`에 `key`가 있으면 그 값을, 없으면 `fallback`을 돌려주는 `GetOr` 함수를 완성하세요.
+
+  값이 `0`인 키도 있는 키로 취급해야 해요.
+spec:
+  entry: GetOr
+  starter: |
+    package main
+
+    func GetOr(m map[string]int, key string, fallback int) int {
+    	return fallback
+    }
+  solution: |
+    package main
+
+    func GetOr(m map[string]int, key string, fallback int) int {
+    	if v, ok := m[key]; ok {
+    		return v
+    	}
+    	return fallback
+    }
+  checks:
+    - id: present
+      kind: call
+      args: ['map[string]int{"사과": 3}', '"사과"', '0']
+      want: ['3']
+      description: '있는 키는 저장된 값을 돌려줌'
+    - id: missing
+      kind: call
+      args: ['map[string]int{"사과": 3}', '"배"', '7']
+      want: ['7']
+      description: '없는 키는 `fallback`을 돌려줌'
+    - id: zero-present
+      kind: call
+      args: ['map[string]int{"사과": 0}', '"사과"', '5']
+      want: ['0']
+      description: '값이 `0`인 키는 `fallback`이 아니라 `0`을 돌려줌'
+    - id: hidden-missing
+      kind: call
+      args: ['map[string]int{}', '"x"', '9']
+      want: ['9']
+      hidden: true
+misconceptions: [go.mc.map-zero-value-present]
+hints:
+  - '`v, ok := m[key]`로 값과 키의 존재 여부를 함께 받아요.'
+  - '`ok`가 `true`면 `v`를 돌려주고, 아니면 `fallback`을 돌려줘요.'
+  - '`if v, ok := m[key]; ok { return v }`처럼 `if` 초기화 문을 쓸 수 있어요.'
+explanation: |
+  `v, ok := m[key]`로 키가 있는지 확인한 뒤, 있으면 `v`, 없으면 `fallback`을 돌려주면 돼요.
+
+  `if v, ok := m[key]; ok { return v }`에서 `ok`는 키가 있는지 알려 줘요. 값이 `0`인 키도 `ok`가 `true`라서 `0`을 그대로 돌려주고, 없는 키일 때만 `fallback`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

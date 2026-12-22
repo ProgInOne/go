@@ -1,0 +1,69 @@
+id: go-basics.maps-strings.map-order.find-copy-map
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.map.reference-sharing, weight: 1 }
+tags: [map, sharing, find-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 `copyMap`으로 `base`의 독립 사본을 만들어 `other`를 바꿔도 `base`는 그대로이길 원해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`base`는 `1`, `other`는 `2`가 출력되어야 하는데 `base`도 `2`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func copyMap(src map[string]int) map[string]int {
+    	dst := make(map[string]int, len(src))
+    	for k, v := range src {
+    		dst[k] = v
+    	}
+    	return src
+    }
+
+    func main() {
+    	base := map[string]int{"a": 1}
+    	other := copyMap(base)
+    	other["b"] = 2
+    	fmt.Println(len(base), len(other))
+    }
+  bugLines: [10]
+  symptomCheck: { stdout: ['2 2'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func copyMap(src map[string]int) map[string]int {
+    	dst := make(map[string]int, len(src))
+    	for k, v := range src {
+    		dst[k] = v
+    	}
+    	return dst
+    }
+
+    func main() {
+    	base := map[string]int{"a": 1}
+    	other := copyMap(base)
+    	other["b"] = 2
+    	fmt.Println(len(base), len(other))
+    }
+  causeOptions:
+    - { id: returns-src, text: '새 맵 `dst` 대신 원본 `src`를 반환해서 `base`와 같은 맵을 가리켜요.', correct: true }
+    - { id: arg-copy, text: '함수에 맵을 넘기면 복사본이 전달되기 때문이에요.', misconception: go.mc.map-func-arg-copies }
+    - { id: assign-copy, text: '`other := copyMap(base)`가 맵을 복사해 버리기 때문이에요.', misconception: go.mc.map-assign-copies }
+misconceptions: [go.mc.map-assign-copies, go.mc.map-func-arg-copies]
+hints:
+  - '`copyMap`은 새 맵 `dst`에 원소를 복사해 두었어요.'
+  - '결과로 돌려주는 맵이 `dst`인지 `src`인지 확인해 보세요.'
+  - '`return src`를 하면 `other`가 `base`와 같은 맵을 가리켜 `other["b"] = 2`가 `base`에도 보여요.'
+explanation: |
+  원인은 10번째 줄 `return src`예요.
+
+  `copyMap`은 `dst`에 원소를 복사해 두고도 `return src`로 원본 맵을 돌려줘요. 그래서 `other`는 `base`와 같은 맵을 가리키고, `other["b"] = 2`를 하면 `base`에도 `"b"`가 생겨 길이가 `2, 2`가 돼요. `return dst`로 바꾸면 `base`는 길이 1 그대로, `other`는 길이 2가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

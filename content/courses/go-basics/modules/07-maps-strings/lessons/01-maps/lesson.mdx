@@ -1,0 +1,202 @@
+<Section kind="objectives">
+- 맵 리터럴과 `make`로 맵을 만들고, `make`의 용량 인자가 원소 수가 아니라는 것을 설명할 수 있어요.
+- 키로 값을 읽고 쓰며, 없는 키를 읽으면 제로 값이 나온다는 것을 설명할 수 있어요.
+- `v, ok := m[k]`로 키가 있는지 확인하고, `delete`와 `len`으로 맵 원소를 다룰 수 있어요.
+- 맵 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.vars.short-declaration">`:=`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.slice.literal-make">슬라이스 리터럴과 make·len·cap</ConceptLink>
+- <ConceptLink to="go.types.zero-values">제로 값</ConceptLink>
+</Section>
+
+<Section kind="intro">
+슬라이스는 0부터 시작하는 인덱스로 원소를 꺼내요. 하지만 "사과는 3개, 배는 5개"처럼 이름을 키로 값을 찾고 싶을 때는 인덱스보다 **맵**이 편해요. 맵은 키와 값을 짝지어 저장하고, 키로 값을 바로 찾아요.
+
+이 단원에서는 <ConceptLink to="go.map.literal-make">맵 리터럴과 make</ConceptLink>, <ConceptLink to="go.map.lookup">키로 값 읽기·쓰기와 comma-ok</ConceptLink>, <ConceptLink to="go.map.delete-len">delete·len과 맵 원소 다루기</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 맵 리터럴과 make
+
+맵 타입은 `map[키타입]값타입`처럼 써요. `map[string]int`는 문자열 키에 정수 값을 담는 맵이에요. 값을 바로 적으면 맵 리터럴이고, 빈 맵은 `make`로 만들어요.
+
+```go
+scores := map[string]int{"민수": 90, "지영": 85}
+empty := make(map[string]int)
+fmt.Println(len(scores), len(empty)) // 2 0
+```
+
+`make(map[string]int, 3)`의 두 번째 인자 `3`은 용량 힌트예요. 원소를 미리 채우지 않아서 `len`은 여전히 `0`이에요. 키를 추가해야 길이가 늘어나요.
+
+### 키로 읽고 쓰기와 comma-ok
+
+`m[k] = v`로 키 `k`에 값 `v`를 넣고, `m[k]`로 값을 읽어요. 없는 키를 읽으면 panic이 아니라 **값 타입의 제로 값**이 나와요. `int`면 `0`, `string`이면 `""`이에요.
+
+```go
+ages := map[string]int{"고퍼": 24}
+fmt.Println(ages["고퍼"])  // 24
+fmt.Println(ages["없음"])  // 0
+```
+
+`0`이 나왔을 때 키가 없어서 `0`인지, 키가 있는데 값이 `0`인지 구분할 수 없어요. 이때 `v, ok := m[k]`로 두 번째 값을 받으면 `ok`가 키가 있는지 알려줘요.
+
+```go
+ages := map[string]int{"고퍼": 24, "영희": 0}
+age, ok := ages["고퍼"]
+fmt.Println(age, ok) // 24 true
+age, ok = ages["영희"]
+fmt.Println(age, ok) // 0 true
+age, ok = ages["없음"]
+fmt.Println(age, ok) // 0 false
+```
+
+### delete·len과 맵 원소 다루기
+
+`delete(m, k)`는 키와 값을 맵에서 지워요. 없는 키를 지워도 panic 없이 그냥 아무 일도 하지 않아요. `len(m)`은 맵에 들어 있는 키의 개수를 돌려줘요.
+
+```go
+stock := map[string]int{"사과": 3, "배": 5}
+delete(stock, "사과")
+delete(stock, "포도")
+fmt.Println(len(stock), stock["사과"]) // 1 0
+_, ok := stock["사과"]
+fmt.Println(ok) // false
+```
+
+`delete`는 키 자체를 없애요. 키를 남기고 값을 `0`으로 바꾸는 것이 아니라서 `len`이 줄고 `ok`가 `false`가 돼요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="map-literal" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	scores := map[string]int{"민수": 90, "지영": 85}
+	scores["민수"] = 95
+	fmt.Println(len(scores), scores["민수"], scores["지영"])
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="map-lookup" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	ages := map[string]int{"고퍼": 24}
+	age, ok := ages["고퍼"]
+	fmt.Println(age, ok)
+	age, ok = ages["없는사람"]
+	fmt.Println(age, ok)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="map-delete" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	counts := make(map[string]int)
+	counts["사과"] = 2
+	counts["사과"]++
+	counts["배"] = 1
+	fmt.Println(len(counts))
+	delete(counts, "사과")
+	delete(counts, "없는키")
+	fmt.Println(len(counts))
+	v, ok := counts["사과"]
+	fmt.Println(v, ok)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`map-literal` 예제부터 따라가 봐요.
+
+1. `scores := map[string]int{"민수": 90, "지영": 85}`는 키 두 개를 가진 맵을 만들어요.
+1. `scores["민수"] = 95`는 `"민수"`의 값을 `95`로 바꿔요. 키가 이미 있으니 키 개수는 그대로예요.
+1. `fmt.Println(len(scores), scores["민수"], scores["지영"])`은 `2 95 85`를 출력해요.
+
+`map-lookup` 예제에서는 `"고퍼"` 키가 있어서 `age`는 `24`, `ok`는 `true`예요. `"없는사람"` 키는 없어서 `age`는 `int`의 제로 값 `0`, `ok`는 `false`를 출력해요.
+
+`map-delete` 예제에서는 `make(map[string]int)`로 빈 맵을 만들고 `"사과"`와 `"배"`를 넣어 길이가 `2`가 돼요. `counts["사과"]++`는 `2`를 `3`으로 올려요. `delete(counts, "사과")`로 키를 지우면 길이가 `1`이 되고, 없는 키 `"없는키"`를 지워도 길이는 그대로예요. 마지막으로 지운 `"사과"`를 읽으면 `0 false`가 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.map-nil-assign">
+<Wrong>`var m map[string]int`로 선언한 맵에 `m["a"] = 1`처럼 바로 값을 넣을 수 있다.</Wrong>
+<Actual>`var m map[string]int`는 nil 맵이라서 원소를 쓰면 `assignment to entry in nil map` panic이 나요.</Actual>
+<Right>값을 쓰려면 `m := make(map[string]int)`나 `m := map[string]int{}`로 맵을 먼저 만들어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.map-make-capacity-length">
+<Wrong>`m := make(map[string]int, 3)`은 원소 3개를 가진 맵을 만든다.</Wrong>
+<Actual>`make`의 두 번째 인자는 용량 힌트라서 원소가 채워지지 않고 `len(m)`은 `0`이에요.</Actual>
+<Right>`make(map[string]int, 3)`은 처음에 키를 3개쯤 담을 공간을 잡아 둘 뿐, 길이는 0이라고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.map-missing-key-panics">
+<Wrong>맵에 없는 키를 `m["없음"]`처럼 읽으면 panic이 난다.</Wrong>
+<Actual>없는 키를 읽으면 panic이 아니라 값 타입의 제로 값이 나와요. `int`면 `0`, `string`이면 `""`이에요.</Actual>
+<Right>없는 키를 읽어도 안전하고 제로 값이 나오며, 키의 존재는 `ok`로 확인해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.map-zero-value-present">
+<Wrong>`m[k]`로 읽은 값이 `0`이면 그 키가 맵에 없다고 확신할 수 있다.</Wrong>
+<Actual>없는 키도 제로 값으로 읽히고, 키가 있어도 값이 `0`이면 `0`이 나와요. 값만으로는 구분할 수 없어요.</Actual>
+<Right>키가 있는지 확인하려면 `v, ok := m[k]`로 `ok`를 봐요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.map-delete-missing-panics">
+<Wrong>맵에 없는 키를 `delete(m, "없음")`으로 지우면 panic이 난다.</Wrong>
+<Actual>없는 키를 `delete`해도 panic 없이 아무 일도 일어나지 않아요.</Actual>
+<Right>`delete`는 없는 키에 대해서도 안전하게 아무 일도 하지 않는다고 기억해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.map-delete-keeps-key">
+<Wrong>`delete(m, k)`는 키를 남기고 값만 `0`으로 바꾼다.</Wrong>
+<Actual>`delete(m, k)`는 키와 값을 함께 맵에서 지워요. 그래서 `len(m)`이 줄고 `ok`가 `false`가 돼요.</Actual>
+<Right>값을 `0`으로 바꾸고 싶으면 `m[k] = 0`, 키를 없애고 싶으면 `delete(m, k)`를 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+맵은 개수를 세거나 이름으로 정보를 찾을 때 자주 써요. `counts := make(map[string]int)`로 시작해 `counts[w]++`처럼 세면 없는 키도 제로 값 `0`에서 시작하므로 따로 확인하지 않아도 돼요. 반대로 값이 `0`인 키와 없는 키를 구분해야 할 때는 `v, ok := m[k]`의 `ok`를 꼭 확인해요. 맵을 초기화하지 않고 `var m map[string]int`로만 두면 쓰는 순간 panic이 나니, 값을 쓸 맵은 `make`나 리터럴로 만들어요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.maps-strings.maps.check-map-lookup" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 맵 리터럴과 make, 키로 읽고 쓰기와 comma-ok, delete·len을 확인해요.
+</Section>
+
+<Section kind="summary">
+- 맵은 `map[키타입]값타입`이고, 리터럴 `map[string]int{"a": 1}`이나 `make(map[string]int)`로 만들어요. `make`의 두 번째 인자는 용량 힌트일 뿐 길이는 0이에요.
+- 없는 키를 읽으면 panic이 아니라 제로 값이 나오고, 키가 있는지는 `v, ok := m[k]`의 `ok`로 확인해요.
+- `delete(m, k)`는 키와 값을 지우고, 없는 키를 지워도 panic이 나지 않아요. `len(m)`은 맵에 있는 키의 개수예요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 맵을 <ConceptLink to="go.map.iteration-order">순회하는 순서</ConceptLink>가 무작위인 이유와, <ConceptLink to="go.map.sort-keys">키를 정렬해 출력하는 법</ConceptLink>, <ConceptLink to="go.map.reference-sharing">맵을 복사하면 같은 맵을 가리키는 성질</ConceptLink>을 배워요.
+</Section>

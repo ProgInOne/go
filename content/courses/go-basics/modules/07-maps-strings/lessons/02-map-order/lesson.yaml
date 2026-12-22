@@ -1,0 +1,15 @@
+id: go-basics.maps-strings.map-order
+title: 맵 순회와 정렬
+summary: 맵 순회 순서가 실행마다 달라지는 이유, 키를 정렬해 결정적으로 출력하는 법, 맵을 대입하거나 함수에 넘기면 같은 맵을 가리키는 성질을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 13, practice: 13 }
+concepts:
+  primary: [go.map.iteration-order, go.map.sort-keys, go.map.reference-sharing]
+objectives:
+  - 맵을 range로 순회하는 순서가 정해져 있지 않다는 것을 설명할 수 있다.
+  - 키를 슬라이스에 모아 sort.Strings나 sort.Ints로 정렬해 결정적으로 출력할 수 있다.
+  - 맵을 대입하거나 함수에 넘기면 같은 맵을 공유한다는 것을 설명할 수 있다.
+  - 맵 순회와 공유에서 생기는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

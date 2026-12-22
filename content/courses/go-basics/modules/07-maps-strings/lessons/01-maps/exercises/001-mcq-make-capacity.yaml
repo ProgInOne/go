@@ -1,0 +1,37 @@
+id: go-basics.maps-strings.maps.mcq-make-capacity
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.map.literal-make, weight: 1 }
+tags: [map, make, literal]
+estimatedSeconds: 40
+prompt: '`m := make(map[string]int, 3)`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '용량 힌트를 주었을 뿐이고 `len(m)`은 `0`이에요.'
+    - id: b
+      text: '키 3개가 `0`으로 채워져 있고 `len(m)`은 `3`이에요.'
+      misconception: go.mc.map-make-capacity-length
+      rationale: '`make`의 두 번째 인자는 용량 힌트일 뿐, 원소를 채우지 않아요.'
+    - id: c
+      text: '컴파일 오류가 나요. `make(map[string]int)`에는 인자를 하나만 쓸 수 있어요.'
+      rationale: '`make`는 두 번째 인자로 맵의 용량 힌트를 받을 수 있어요.'
+    - id: d
+      text: '키 3개를 먼저 정해야만 컴파일돼요.'
+      rationale: '맵은 키를 미리 정하지 않아도 돼요.'
+  correct: a
+misconceptions: [go.mc.map-make-capacity-length]
+hints:
+  - '`make`의 두 번째 인자는 맵의 무엇을 위한 값일까요?'
+  - '맵은 원소를 미리 채우지 않아요. `len(make(map[string]int, 3))`을 생각해 보세요.'
+  - '두 번째 인자는 용량 힌트라서 `len(m)`은 `0`이에요.'
+explanation: |
+  정답은 "용량 힌트를 주었을 뿐이고 `len(m)`은 `0`이에요"예요.
+
+  `make(map[string]int, 3)`의 `3`은 키를 담을 공간을 미리 잡아 두는 용량 힌트예요. 맵에 원소가 채워지지는 않아서 `len(m)`은 `0`이고, `m["a"] = 1`처럼 키를 추가해야 길이가 늘어나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

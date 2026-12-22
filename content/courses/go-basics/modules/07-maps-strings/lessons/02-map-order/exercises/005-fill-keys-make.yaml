@@ -1,0 +1,37 @@
+id: go-basics.maps-strings.map-order.fill-keys-make
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.map.sort-keys, weight: 1 }
+tags: [map, sort, keys, make]
+estimatedSeconds: 70
+prompt: '`ids`가 정수 키를 정렬해 `[1 2 3]`을 출력하도록 빈칸을 채우세요.'
+spec:
+  mode: text
+  template: |
+    scores := map[int]string{3: "C", 1: "A", 2: "B"}
+    ids := make([]int, {{blank:start}}, len(scores))
+    for id := range scores {
+    	ids = append(ids, id)
+    }
+    sort.Ints(ids)
+    fmt.Println(ids)
+  blanks:
+    - id: start
+      accept: ['0']
+      width: 2
+      misconceptionMap: { 'len(scores)': go.mc.map-keys-make-len-append }
+misconceptions: [go.mc.map-keys-make-len-append]
+hints:
+  - '`make([]int, 길이, 용량)`에서 두 번째 인자가 길이예요.'
+  - '바로 `append`로 키를 넣을 거라면 시작 길이는 `0`이어야 해요.'
+  - '`make([]int, 0, len(scores))`로 만들면 빈 문자열 없이 키만 담겨요.'
+explanation: |
+  빈칸은 `0`이에요.
+
+  `make([]int, 0, len(scores))`는 길이 0, 용량 `len(scores)`인 슬라이스를 만들어요. 여기에 `append`로 키를 하나씩 넣고 `sort.Ints`로 정렬하면 `[1 2 3]`이 돼요. `make([]int, len(scores))`로 만들면 `[0 0 0]` 뒤에 키가 붙어서 `[0 0 0 1 2 3]`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

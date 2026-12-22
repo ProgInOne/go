@@ -1,0 +1,37 @@
+id: go-basics.maps-strings.strings.mcq-len-bytes
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.string.bytes-runes, weight: 1 }
+tags: [string, len, byte]
+estimatedSeconds: 40
+prompt: 'Go에서 `len("한글")`의 결과는 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`6`이에요.'
+    - id: b
+      text: '`2`예요.'
+      misconception: go.mc.string-len-chars
+      rationale: '`len`은 글자 수가 아니라 UTF-8 바이트 수를 돌려줘요.'
+    - id: c
+      text: '`4`예요.'
+      rationale: '한글 한 글자는 UTF-8에서 3바이트라서 두 글자는 6바이트예요.'
+    - id: d
+      text: '컴파일 오류가 나요.'
+      rationale: '`len`은 문자열에도 쓸 수 있어요.'
+  correct: a
+misconceptions: [go.mc.string-len-chars]
+hints:
+  - 'Go 문자열은 UTF-8 바이트로 저장돼요.'
+  - '한글 한 글자는 UTF-8에서 몇 바이트일까요?'
+  - '한글 한 글자는 3바이트라서 두 글자는 `6`바이트예요.'
+explanation: |
+  정답은 "`6`이에요"예요.
+
+  Go 문자열은 UTF-8 바이트 시퀀스이고 `len(s)`는 바이트 수를 돌려줘요. 한글 한 글자는 UTF-8에서 3바이트라서 `"한글"`은 6바이트이고 `len("한글")`은 `6`이에요. 글자 수 `2`가 필요하면 `utf8.RuneCountInString("한글")`을 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

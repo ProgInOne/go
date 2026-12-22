@@ -1,4 +1,4 @@
 id: go-basics.maps-strings
 title: 맵과 문자열
-summary: 자리 표시자
-lessons: [placeholder]
+summary: 맵 리터럴과 make, 키로 값 읽기·쓰기와 comma-ok, delete와 len, 무작위 순회 순서와 정렬, 맵 공유, 문자열의 바이트와 rune, strings·strconv 패키지를 배웁니다.
+lessons: [maps, map-order, strings]
