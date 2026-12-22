@@ -1,6 +1,6 @@
 id: go-basics.concurrency.concurrency-review
 title: 동시성 복습
-summary: 고루틴과 WaitGroup, 공유 변수와 실행 순서, 비버퍼·버퍼 채널, close와 range, select와 time.After, sync.Mutex를 확인하는 모듈 10 평가입니다.
+summary: 인터페이스와 오류, 고루틴과 WaitGroup, 채널·select·뮤텍스를 확인하는 모듈 9~10 평가입니다.
 kind: assessment
 importance: standard
 estimatedMinutes: { read: 3, practice: 25 }
@@ -15,6 +15,15 @@ concepts:
     - go.channel.select
     - go.sync.timeout
     - go.sync.mutex
+    - go.interface.definition
+    - go.interface.any
+    - go.interface.assert
+    - go.error.interface
+    - go.error.create
+    - go.error.return
+    - go.error.wrap
+    - go.error.custom
+    - go.error.unwrap
 assessment:
   passRatio: 0.7
 objectives:
@@ -22,3 +31,5 @@ objectives:
   - 공유 변수와 실행 순서의 비결정성, 비버퍼·버퍼 채널의 동작을 예측할 수 있다.
   - close와 range, 수신 v, ok, select와 time.After의 동작을 구분할 수 있다.
   - sync.Mutex로 데이터 경쟁을 막는 코드를 이해하고 잘못된 부분을 고칠 수 있다.
+  - 인터페이스 정의와 암묵적 구현, any, 타입 단언·switch를 설명할 수 있다.
+  - error 인터페이스, 오류 생성·반환, %w 감싸기와 errors.Is·errors.As·Unwrap을 구분할 수 있다.

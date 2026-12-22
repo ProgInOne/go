@@ -1,0 +1,40 @@
+id: go-basics.concurrency.concurrency-review.mcq-implicit-interface
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, implicit, assessment]
+estimatedSeconds: 40
+prompt: '`type Greeter interface { Greet() string }`를 만족하는 타입에 대한 설명으로 옳은 것은?'
+spec:
+  options:
+    - id: a
+      text: '`Greet() string` 메서드를 구현하면 별도 선언 없이 `Greeter`를 만족해요.'
+      rationale: 'Go의 인터페이스는 암묵적으로 구현해요. 메서드 이름과 시그니처가 인터페이스와 같으면 돼요.'
+    - id: b
+      text: '`implements Greeter`처럼 인터페이스를 구현한다고 명시적으로 써야 해요.'
+      misconception: go.mc.interface-explicit-implementation
+      rationale: 'Go에는 `implements` 선언이 없어요. 메서드 집합이 맞으면 자동으로 만족해요.'
+    - id: c
+      text: '메서드 이름만 `Greet`이면 반환 타입이 달라도 `Greeter`를 만족해요.'
+      misconception: go.mc.interface-method-signature
+      rationale: '메서드 이름뿐 아니라 매개변수와 반환 타입까지 인터페이스와 같아야 해요.'
+    - id: d
+      text: '`Greeter` 인터페이스는 `Greet` 필드를 가진 구조체만 만족해요.'
+      rationale: '인터페이스는 필드가 아니라 메서드 집합을 정의해요.'
+  correct: a
+misconceptions: [go.mc.interface-explicit-implementation, go.mc.interface-method-signature]
+hints:
+  - 'Go에서 인터페이스는 어떻게 구현되나요?'
+  - '인터페이스가 정의하는 것은 메서드의 이름과 시그니처예요.'
+  - '메서드 집합이 인터페이스와 같으면 별도 선언 없이 만족해요.'
+explanation: |
+  정답은 `Greet() string` 메서드를 구현하면 별도 선언 없이 `Greeter`를 만족한다는 설명이에요.
+
+  Go는 메서드 이름과 시그니처가 인터페이스와 같은 타입을 자동으로 인터페이스 구현으로 인정해요. `implements` 같은 선언은 필요 없고, 메서드 이름만 같고 반환 타입이 다르면 만족하지 못해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

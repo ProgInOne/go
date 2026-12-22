@@ -1,0 +1,36 @@
+id: go-basics.concurrency.concurrency-review.fill-unwrap-chain
+type: fill_blank
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.error.unwrap, weight: 1 }
+tags: [error, unwrap, assessment]
+estimatedSeconds: 70
+prompt: |
+  두 단계로 감싼 오류 `top`에서 바로 안쪽 오류를 꺼내 `중간: 원인`이 출력되도록 빈칸을 채우세요.
+spec:
+  mode: text
+  template: |
+    root := errors.New("원인")
+    mid := fmt.Errorf("중간: %w", root)
+    top := fmt.Errorf("위: %w", mid)
+    inner := {{blank:unwrap}}
+    fmt.Println(inner)
+  blanks:
+    - id: unwrap
+      accept: ['errors.Unwrap(top)']
+      width: 20
+misconceptions: [go.mc.unwrap-only-one-level]
+hints:
+  - '`errors.Unwrap`은 넘긴 오류에서 한 단계 안쪽 오류를 꺼내요.'
+  - '`top`은 `mid`를 감싸고 있어요.'
+  - '`errors.Unwrap(top)`이 `mid`를 돌려줘 `중간: 원인`이 출력돼요.'
+explanation: |
+  빈칸에는 `errors.Unwrap(top)`이 들어가요.
+
+  `top`은 `mid`를 감싸고 있으므로 `errors.Unwrap(top)`은 바로 안쪽 오류 `mid`를 돌려줘요. `mid`를 출력하면 `중간: 원인`이 나와요. `errors.Unwrap`은 한 단계만 벗기므로 체인 전체를 보려면 `errors.Is`·`errors.As`를 쓰거나 반복해야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
