@@ -1,0 +1,74 @@
+id: go-basics.control.logic.find-bug-string-case
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.logic.comparison, weight: 1 }
+tags: [logic, string, find-bug]
+estimatedSeconds: 90
+prompt: |
+  아래 프로그램은 `role`이 `"admin"`이고 `active`가 `true`일 때 `허용`을 출력하려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`role`이 `"admin"`이고 `active`가 `true`일 때 `허용`이 나와야 하는데 `제한`이 나와요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func access(role string, active bool) string {
+    	if role == "Admin" {
+    		if active {
+    			return "허용"
+    		}
+    		return "잠김"
+    	}
+    	if active {
+    		return "제한"
+    	}
+    	return "거부"
+    }
+
+    func main() {
+    	fmt.Println(access("admin", true))
+    	fmt.Println(access("admin", false))
+    	fmt.Println(access("guest", true))
+    	fmt.Println(access("guest", false))
+    }
+  bugLines: [6]
+  symptomCheck: { stdout: ['제한', '거부', '제한', '거부'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func access(role string, active bool) string {
+    	if role == "admin" {
+    		if active {
+    			return "허용"
+    		}
+    		return "잠김"
+    	}
+    	if active {
+    		return "제한"
+    	}
+    	return "거부"
+    }
+
+    func main() {
+    	fmt.Println(access("admin", true))
+    	fmt.Println(access("admin", false))
+    	fmt.Println(access("guest", true))
+    	fmt.Println(access("guest", false))
+    }
+hints:
+  - 문자열 비교 `==`는 대소문자를 구분해요.
+  - '`"admin"`과 `"Admin"`은 서로 다른 문자열이에요.'
+  - '`role`에 들어온 값과 `if` 줄의 문자열을 대조해 보세요.'
+explanation: |
+  원인은 6번째 줄 `if role == "Admin" {`이에요.
+
+  `main`에서는 `"admin"`을 넘기는데 조건에는 대문자 `A`가 들어간 `"Admin"`이 적혀 있어요. 문자열 비교는 대소문자를 구분하므로 `role == "Admin"`은 거짓이 되고, 아래의 `if active`로 가서 `제한`을 반환해요. `"admin"`으로 고치면 `"허용"`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,215 @@
+<Section kind="objectives">
+- `&&`, `||`, `!`로 조건을 조합하고 결과를 예측할 수 있어요.
+- `&&`와 `||`의 우선순위를 알고 괄호와 중첩을 정리할 수 있어요.
+- 단락 평가로 오른쪽 식이 계산되지 않는 경우를 설명할 수 있어요.
+- 문자열·불리언을 조건에 맞게 비교하고 중첩 조건의 실수를 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.if.branches">if·else if·else로 갈래 나누기</ConceptLink>
+</Section>
+
+<Section kind="intro">
+조건 하나만으로는 "성인이면서 표가 있는 사람"처럼 여러 조건을 함께 확인하기 어려워요. 이럴 때 <ConceptLink to="go.logic.operators">논리 연산자</ConceptLink>로 조건을 조합해요.
+
+이 단원에서는 `&&`·`||`·`!`와 우선순위, 조건 계산을 건너뛰는 <ConceptLink to="go.logic.short-circuit">단락 평가</ConceptLink>, 그리고 <ConceptLink to="go.logic.comparison">문자열·불리언 비교와 조건 조합</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 논리 연산자
+
+```go
+age := 20
+hasTicket := true
+if age >= 18 && hasTicket {
+	fmt.Println("입장 가능")
+}
+if !hasTicket {
+	fmt.Println("표를 먼저 사세요")
+}
+```
+
+- `&&`(그리고): 양쪽이 모두 참일 때 참이에요.
+- `||`(또는): 양쪽 중 하나라도 참이면 참이에요.
+- `!`(아니다): `bool` 값을 반대로 뒤집어요. `true`는 `false`가, `false`는 `true`가 돼요.
+
+### 우선순위
+
+`&&`는 `||`보다 먼저 계산돼요. 그래서 `a || b && c`는 `a || (b && c)`와 같아요.
+
+```go
+member := false
+coupon := true
+firstOrder := true
+if member || coupon && firstOrder {
+	fmt.Println("할인")
+}
+```
+
+위 조건은 `member || (coupon && firstOrder)`로 계산돼요. 헷갈릴 때는 괄호를 써서 의도를 분명히 해요.
+
+### 단락 평가
+
+```go
+func positive(n int) bool {
+	fmt.Println("검사:", n)
+	return n > 0
+}
+
+if positive(3) || positive(-1) {
+	fmt.Println("통과")
+}
+```
+
+`&&`는 왼쪽이 `false`이면, `||`는 왼쪽이 `true`이면 오른쪽을 계산하지 않아요. 위 코드는 `positive(3)`이 `true`라서 오른쪽 `positive(-1)`을 부르지 않아요. 이 성질 덕분에 `n != 0 && 10/n > 2`처럼 왼쪽에서 먼저 확인한 뒤 오른쪽을 안전하게 계산할 수 있어요.
+
+### 문자열·불리언 비교와 조건 조합
+
+```go
+name := "go"
+if name != "" && name < "z" {
+	fmt.Println("알파벳 소문자로 시작")
+}
+active := true
+if active {
+	fmt.Println("활성")
+}
+```
+
+- 문자열은 `==`, `!=`로 같은지 비교하고, `<`, `<=`, `>`, `>=`로 사전순을 비교할 수 있어요.
+- 조건 자리에는 `bool` 값만 와요. `if name {`처럼 문자열을 바로 조건으로 쓰면 컴파일 오류가 나요.
+- `bool` 변수는 `if active {`나 `if !active {`처럼 바로 쓰면 돼요.
+- 중첩된 `if`는 조건을 `&&`·`||`로 합치거나 실패 조건을 이른 반환으로 빼서 평평하게 정리해요.
+</Section>
+
+<Section kind="examples">
+실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="precedence" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println(true || false && false)
+	fmt.Println((true || false) && false)
+	fmt.Println(!(3 > 2))
+}
+```
+
+</RunnableExample>
+
+아래 예제는 단락 평가 때문에 어떤 함수 호출이 실행되는지 보여 줘요.
+
+<RunnableExample id="short-circuit" lang="go">
+
+```go
+package main
+
+import "fmt"
+
+func positive(n int) bool {
+	fmt.Println("검사:", n)
+	return n > 0
+}
+
+func main() {
+	if positive(3) || positive(-1) {
+		fmt.Println("통과")
+	}
+	if positive(-2) && positive(5) {
+		fmt.Println("둘 다 양수")
+	}
+}
+```
+
+</RunnableExample>
+
+마지막 예제를 실행하면 컴파일 오류가 나요. 왜 그런지 오류 메시지를 읽어 보세요.
+
+<RunnableExample id="non-bool-condition" lang="go" expectError>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	name := "고퍼"
+	if name {
+		fmt.Println("이름이 있어요")
+	}
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`short-circuit` 예제를 순서대로 따라가 봐요.
+
+1. 첫 번째 `if`에서 왼쪽 `positive(3)`을 먼저 불러요. `검사: 3`이 출력되고 `3 > 0`은 `true`예요.
+1. `||`는 왼쪽이 `true`라서 결과가 이미 정해졌어요. 오른쪽 `positive(-1)`은 호출되지 않아요.
+1. 조건이 `true`라서 `통과`가 출력돼요.
+1. 두 번째 `if`에서 왼쪽 `positive(-2)`를 불러요. `검사: -2`가 출력되고 `-2 > 0`은 `false`예요.
+1. `&&`는 왼쪽이 `false`라서 오른쪽 `positive(5)`는 호출되지 않아요. 조건이 거짓이므로 `둘 다 양수`는 출력되지 않아요.
+
+`precedence` 예제에서 `true || false && false`는 `false && false`를 먼저 계산해 `true || false`가 되므로 `true`예요. 괄호를 바꾼 `(true || false) && false`는 `true && false`라서 `false`예요. `non-bool-condition` 예제는 `name`이 `string`이라 조건에 쓸 수 없어서 `non-boolean condition` 컴파일 오류가 나요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.logical-precedence">
+<Wrong>`a || b && c`는 왼쪽부터 계산해서 `(a || b) && c`와 같다.</Wrong>
+<Actual>`&&`가 `||`보다 먼저 계산돼요. 그래서 `a || b && c`는 `a || (b && c)`와 같아요.</Actual>
+<Right>섞어 쓸 때는 괄호로 계산 순서를 분명히 적어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.logical-words">
+<Wrong>`and`, `or`, `not` 같은 단어를 논리 연산자로 쓸 수 있다.</Wrong>
+<Actual>Go의 논리 연산자는 `&&`, `||`, `!` 기호뿐이에요. 단어를 쓰면 컴파일 오류가 나요.</Actual>
+<Right>그리고는 `&&`, 또는은 `||`, 아니다는 `!`로 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.short-circuit-evaluates-both">
+<Wrong>`a && b`나 `a || b`는 왼쪽 결과와 상관없이 오른쪽도 항상 계산한다.</Wrong>
+<Actual>왼쪽 결과만으로 전체 결과가 정해지면 오른쪽은 계산하지 않아요. `&&`는 왼쪽이 `false`, `||`는 왼쪽이 `true`일 때 오른쪽을 건너뛰어요.</Actual>
+<Right>오른쪽에 함수 호출이나 위험한 계산이 있으면 왼쪽 조건으로 먼저 막아요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.if-string-truthy">
+<Wrong>`if name {`처럼 문자열을 조건에 바로 쓸 수 있고, 빈 문자열은 `false`로 취급된다.</Wrong>
+<Actual>Go의 조건 자리와 `&&`·`||`·`!`에는 `bool`만 쓸 수 있어요. `if name {`는 `non-boolean condition` 컴파일 오류가 나요.</Actual>
+<Right>`name != ""`처럼 비교 결과를 조건으로 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.string-order-not-allowed">
+<Wrong>문자열은 `==`로 같은지만 비교할 수 있고 `<`나 `>`로 순서 비교는 할 수 없다.</Wrong>
+<Actual>Go 문자열은 `<`, `<=`, `>`, `>=`로 사전순 비교를 할 수 있어요. `"apple" < "banana"`는 `true`예요.</Actual>
+<Right>문자열도 숫자처럼 크기 비교 연산자를 쓸 수 있다고 생각해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+조건이 여러 개일 때는 괄호로 의도를 드러내고, 위험한 계산(나눗셈, 인덱스 접근, 함수 호출)은 단락 평가의 오른쪽에 두어 왼쪽 조건이 안전을 확인하게 해요. 중첩된 `if`가 보이면 `&&`·`||`로 합칠 수 있는지, 실패 조건을 먼저 `return`으로 뺄 수 있는지 살펴보세요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.control.logic.check-short-circuit" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 논리 연산자의 우선순위, 단락 평가, 문자열·불리언 비교를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `&&`는 양쪽이 참, `||`는 하나라도 참, `!`은 `bool`을 뒤집어요.
+- `&&`가 `||`보다 먼저 계산돼요. 헷갈리면 괄호를 써요.
+- `&&`는 왼쪽이 `false`, `||`는 왼쪽이 `true`이면 오른쪽을 계산하지 않아요.
+- 조건 자리에는 `bool`만 쓸 수 있고, 문자열은 `==`·`<`·`>` 등으로 비교해요.
+</Section>
+
+<Section kind="next">
+이제 조건에 따라 실행 순서를 바꾸는 방법을 익혔어요. 다음 모듈에서는 같은 일을 여러 번 반복하는 **for 문**을 배워요.
+</Section>

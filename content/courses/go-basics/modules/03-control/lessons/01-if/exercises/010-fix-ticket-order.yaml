@@ -1,0 +1,64 @@
+id: go-basics.control.if.fix-ticket-order
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.if.early-return, weight: 1 }
+  - { id: go.if.branches, weight: 0.5 }
+tags: [if, early-return, fix-bug]
+estimatedSeconds: 240
+prompt: 아래 함수는 나이에 따라 입장권을 골라야 하는데, 어린아이에게 `청소년`이 나와요. 버그를 고치세요.
+spec:
+  entry: Ticket
+  bugDescription: '`Ticket(5)`가 `"유아"`여야 하는데 `"청소년"`이 나와요.'
+  buggy: |
+    package main
+
+    func Ticket(age int) string {
+    	if age < 0 {
+    		return "잘못된 나이"
+    	}
+    	if age < 20 {
+    		return "청소년"
+    	}
+    	if age < 8 {
+    		return "유아"
+    	}
+    	return "성인"
+    }
+  solution: |
+    package main
+
+    func Ticket(age int) string {
+    	if age < 0 {
+    		return "잘못된 나이"
+    	}
+    	if age < 8 {
+    		return "유아"
+    	}
+    	if age < 20 {
+    		return "청소년"
+    	}
+    	return "성인"
+    }
+  checks:
+    - { id: invalid, kind: call, args: ['-1'], want: ['"잘못된 나이"'] }
+    - { id: baby, kind: call, args: ['5'], want: ['"유아"'] }
+    - { id: junior, kind: call, args: ['8'], want: ['"청소년"'] }
+    - { id: adult, kind: call, args: ['20'], want: ['"성인"'] }
+    - { id: zero, kind: call, args: ['0'], want: ['"유아"'], hidden: true }
+    - { id: nineteen, kind: call, args: ['19'], want: ['"청소년"'], hidden: true }
+  maxEditDistance: 16
+misconceptions: [go.mc.deep-nesting-readable, go.mc.return-only-at-end]
+hints:
+  - '`return`을 만나면 함수가 바로 끝나요.'
+  - 먼저 검사하는 조건이 뒤의 조건을 가려 버려요.
+  - 더 좁은 나이 범위(`age < 8`)를 `age < 20`보다 먼저 검사하세요.
+explanation: |
+  두 `if`의 순서를 바꾸면 돼요. `age < 8` 검사를 `age < 20`보다 먼저 둬요.
+
+  `Ticket(5)`는 `5 < 20`이 참이라서 `"청소년"`을 반환하고 함수가 끝나요. `age < 8` 블록까지 가지 못해요. 좁은 범위(`age < 8`)를 먼저 검사하면 `5`는 `"유아"`를, `8`~`19`는 `"청소년"`을, `20` 이상은 `"성인"`을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

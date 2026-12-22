@@ -1,0 +1,51 @@
+id: go-basics.control.logic.implement-isbig
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.logic.short-circuit, weight: 1 }
+tags: [logic, short-circuit, implement]
+estimatedSeconds: 180
+prompt: |
+  `IsBig(n int) bool` 함수를 완성하세요.
+
+  `n`이 `0`이 아니고 `10 / n`이 `2`보다 클 때만 `true`를 반환해야 해요. `n`이 `0`이면 `10 / n`을 계산할 때 panic이 나므로, 단락 평가로 나눗셈을 건너뛰게 하세요.
+spec:
+  entry: IsBig
+  starter: |
+    package main
+
+    func IsBig(n int) bool {
+    	return false
+    }
+  solution: |
+    package main
+
+    func IsBig(n int) bool {
+    	return n != 0 && 10/n > 2
+    }
+  checks:
+    - { id: zero, kind: call, args: ['0'], want: ['false'] }
+    - { id: one, kind: call, args: ['1'], want: ['true'] }
+    - { id: four, kind: call, args: ['4'], want: ['false'] }
+    - { id: ten, kind: call, args: ['10'], want: ['false'] }
+    - { id: negative, kind: call, args: ['-3'], want: ['false'], hidden: true }
+    - { id: two, kind: call, args: ['2'], want: ['true'], hidden: true }
+    - { id: three, kind: call, args: ['3'], want: ['true'], hidden: true }
+    - id: uses-and
+      kind: source
+      description: '`&&` 단락 평가로 `n != 0`을 먼저 확인함'
+      require: [{ binaryOp: '&&' }]
+misconceptions: [go.mc.short-circuit-evaluates-both]
+hints:
+  - '`n`이 `0`일 때 `10 / n`을 계산하면 panic이 나요.'
+  - '`&&`는 왼쪽이 `false`이면 오른쪽을 계산하지 않아요.'
+  - '`n != 0`을 `&&` 왼쪽에 두고 `10/n > 2`를 오른쪽에 두세요.'
+explanation: |
+  `return n != 0 && 10/n > 2`처럼 쓰면 돼요.
+
+  `&&`는 왼쪽 `n != 0`이 `false`이면 오른쪽 `10/n > 2`를 계산하지 않아요. 그래서 `n`이 `0`일 때도 나눗셈을 하지 않아 panic이 나지 않고 `false`를 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

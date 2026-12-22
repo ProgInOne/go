@@ -1,0 +1,50 @@
+id: go-basics.control.switch.mcq-auto-break
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: go.switch.expression, weight: 1 }
+tags: [switch, trace]
+estimatedSeconds: 45
+prompt: |
+  아래 코드를 실행하면 무엇이 출력되나요?
+
+  ```go
+  n := 2
+  switch n {
+  case 1:
+  	fmt.Println("하나")
+  case 2:
+  	fmt.Println("둘")
+  case 3:
+  	fmt.Println("셋")
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`둘`'
+    - id: b
+      text: '`둘` 다음 줄에 `셋`'
+      misconception: go.mc.switch-fallthrough-by-default
+      rationale: Go의 `switch`는 `case` 하나를 실행하면 자동으로 빠져나와요.
+    - id: c
+      text: '`하나`, `둘`, `셋`이 차례로 출력된다'
+      rationale: '`switch`는 `n`과 같은 `case`만 실행해요.'
+    - id: d
+      text: 아무것도 출력되지 않는다
+      rationale: '`n`이 `2`라서 `case 2`와 같은 값이에요.'
+  correct: a
+misconceptions: [go.mc.switch-fallthrough-by-default]
+hints:
+  - '`n`의 값과 같은 `case`를 찾아보세요.'
+  - '`case 2`를 실행한 뒤 다음 `case`로 넘어갈까요?'
+  - Go의 `switch`는 `case` 끝에서 자동으로 어떻게 되나요?
+explanation: |
+  정답은 `둘`이에요.
+
+  `n`은 `2`라서 `case 2`와 맞아요. `둘`을 출력하고, Go의 `switch`는 자동으로 빠져나와 `case 3`은 실행되지 않아요. `break`가 없어도 다음 `case`로 넘어가지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

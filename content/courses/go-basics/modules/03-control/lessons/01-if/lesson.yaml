@@ -1,0 +1,15 @@
+id: go-basics.control.if
+title: 조건문
+summary: if·else if·else로 갈래를 나누고, if 초기화 문의 범위와 이른 반환으로 읽기 좋은 조건문을 씁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 6 }
+concepts:
+  primary: [go.if.branches, go.if.initializer, go.if.early-return]
+objectives:
+  - if·else if·else로 조건에 따라 실행할 블록을 고를 수 있다.
+  - if 초기화 문(if x := ...; 조건)과 그 변수의 범위를 설명할 수 있다.
+  - 실패하는 경우를 먼저 return으로 빼서 중첩을 줄일 수 있다.
+  - 조건문에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

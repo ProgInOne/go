@@ -1,2 +1,136 @@
-# 자리 표시자
-[]
+# Go 오개념
+# 모듈 3. 조건과 분기: if, switch, logic
+
+# ── if ──
+
+- id: go.mc.if-braces-required
+  concept: go.if.branches
+  title: if 문의 중괄호를 생략할 수 있다고 생각함
+  statement: 다른 언어처럼 `if score >= 60` 다음 줄에 실행할 문장을 적고 중괄호를 빼도 된다고 생각한다.
+  reality: Go의 if 문은 조건 뒤에 반드시 `{ }` 블록을 써야 한다. 중괄호를 빼고 줄을 바꾸면 문법 오류가 난다. 조건을 괄호로 감싸는 것은 선택이지만 중괄호는 필수다.
+  remediation:
+    lessonSection: go-basics.control.if#pitfalls
+
+- id: go.mc.else-if-all-run
+  concept: go.if.branches
+  title: if·else if에서 참인 조건을 모두 실행한다고 생각함
+  statement: if와 else if의 조건이 여러 개 참이면 해당하는 블록을 모두 실행한다고 생각한다.
+  reality: 실행은 위에서부터 조건을 차례로 검사하다가 처음 참이 된 블록 하나만 실행하고, 나머지 else if와 else는 건너뛴다.
+  remediation:
+    lessonSection: go-basics.control.if#pitfalls
+
+- id: go.mc.if-init-outside-scope
+  concept: go.if.initializer
+  title: if 초기화 문의 변수를 블록 밖에서 쓸 수 있다고 생각함
+  statement: '`if n := 4; n > 0 { ... }`에서 만든 `n`을 if 문이 끝난 뒤에도 쓸 수 있다고 생각한다.'
+  reality: '초기화 문에서 선언한 변수의 범위는 그 if 문(else if·else 포함) 안뿐이다. if 문 뒤에서 쓰면 `undefined: n` 컴파일 오류가 난다.'
+  remediation:
+    lessonSection: go-basics.control.if#pitfalls
+
+- id: go.mc.if-init-not-in-else
+  concept: go.if.initializer
+  title: if 초기화 문의 변수를 else 블록에서는 못 쓴다고 생각함
+  statement: '`if n := 4; n > 0 { ... } else { ... }`에서 `n`은 if 블록에서만 쓰고 else 블록에서는 쓸 수 없다고 생각한다.'
+  reality: 초기화 문의 변수 범위에는 if, else if, else 블록이 모두 들어간다. 그래서 else 블록에서도 `n`을 쓸 수 있다.
+  remediation:
+    lessonSection: go-basics.control.if#pitfalls
+
+- id: go.mc.deep-nesting-readable
+  concept: go.if.early-return
+  title: 조건을 중첩할수록 읽기 쉽다고 생각함
+  statement: 실패하는 경우를 먼저 return으로 빼기보다, if 안에 if를 중첩해서 정상 경우를 안쪽에 두는 코드가 더 읽기 쉽다고 생각한다.
+  reality: 실패 조건을 먼저 return으로 처리하면 코드가 왼쪽으로 정렬되고, 아래로 내려갈수록 정상 흐름만 남아 읽기 쉬워진다.
+  remediation:
+    lessonSection: go-basics.control.if#pitfalls
+
+- id: go.mc.return-only-at-end
+  concept: go.if.early-return
+  title: return을 만나도 아래 문장이 실행된다고 생각함
+  statement: 함수 중간에 return을 쓰면 그 아래 문장까지 실행한 뒤 함수가 끝난다고 생각한다.
+  reality: return을 만나는 순간 그 아래 문장은 실행하지 않고 함수가 바로 끝난다.
+  remediation:
+    lessonSection: go-basics.control.if#pitfalls
+
+# ── switch ──
+
+- id: go.mc.switch-fallthrough-by-default
+  concept: go.switch.expression
+  title: switch의 case가 자동으로 다음 case로 이어진다고 생각함
+  statement: 다른 언어처럼 case 블록이 끝나면 다음 case 블록도 이어서 실행된다고 생각한다(그래서 break가 필요하다고 생각한다).
+  reality: Go의 switch는 case 하나를 실행하면 자동으로 switch 문을 빠져나온다. 다음 case로 이어 가려면 fallthrough를 직접 써야 한다.
+  remediation:
+    lessonSection: go-basics.control.switch#pitfalls
+
+- id: go.mc.switch-must-be-int
+  concept: go.switch.expression
+  title: switch 식에는 정수만 쓸 수 있다고 생각함
+  statement: switch 뒤에 오는 값은 정수여야 하고 문자열이나 bool은 쓸 수 없다고 생각한다.
+  reality: Go의 switch 식은 비교할 수 있는 값이면 무엇이든 된다. 정수, 문자열, bool 등으로 case를 나눌 수 있다.
+  remediation:
+    lessonSection: go-basics.control.switch#pitfalls
+
+- id: go.mc.tagless-needs-tag
+  concept: go.switch.tagless
+  title: 태그 없는 switch는 쓸 수 없다고 생각함
+  statement: '`switch` 뒤에 값을 쓰지 않고 `switch { case score >= 60: ... }`처럼 쓰면 문법 오류라고 생각한다.'
+  reality: 태그 없는 switch는 `switch true`와 같아서, 각 case에 조건식을 쓰고 참이 되는 첫 case를 실행한다.
+  remediation:
+    lessonSection: go-basics.control.switch#pitfalls
+
+- id: go.mc.case-one-value-only
+  concept: go.switch.cases
+  title: 한 case에는 값 하나만 쓸 수 있다고 생각함
+  statement: '`case "토", "일":`처럼 한 case에 여러 값을 쓰는 것은 안 되고 case를 여러 개 써야 한다고 생각한다.'
+  reality: Go는 한 case에 쉼표로 여러 값을 나열할 수 있다. 그 값 중 하나와 같으면 그 case가 실행된다.
+  remediation:
+    lessonSection: go-basics.control.switch#pitfalls
+
+- id: go.mc.fallthrough-checks-next-condition
+  concept: go.switch.cases
+  title: fallthrough가 다음 case의 조건을 검사한다고 생각함
+  statement: fallthrough를 쓰면 다음 case의 조건도 검사해서 맞을 때만 실행된다고 생각한다.
+  reality: fallthrough는 다음 case의 조건을 검사하지 않고 바로 다음 case의 본문으로 들어간다. 조건과 상관없이 실행된다.
+  remediation:
+    lessonSection: go-basics.control.switch#pitfalls
+
+# ── logic ──
+
+- id: go.mc.logical-precedence
+  concept: go.logic.operators
+  title: '`&&`와 `||`의 우선순위가 같다고 생각함'
+  statement: '`a || b && c`를 왼쪽부터 차례로 계산해서 `(a || b) && c`와 같다고 생각한다.'
+  reality: '`&&`가 `||`보다 먼저 계산된다. 그래서 `a || b && c`는 `a || (b && c)`와 같다.'
+  remediation:
+    lessonSection: go-basics.control.logic#pitfalls
+
+- id: go.mc.logical-words
+  concept: go.logic.operators
+  title: 논리 연산자를 and·or·not으로 쓴다고 생각함
+  statement: 다른 언어처럼 and, or, not이라는 단어를 논리 연산자로 쓸 수 있다고 생각한다.
+  reality: Go의 논리 연산자는 `&&`, `||`, `!` 기호뿐이다. and 같은 단어를 쓰면 컴파일 오류가 난다.
+  remediation:
+    lessonSection: go-basics.control.logic#pitfalls
+
+- id: go.mc.short-circuit-evaluates-both
+  concept: go.logic.short-circuit
+  title: '`&&`와 `||`가 양쪽을 항상 계산한다고 생각함'
+  statement: '`a && b`나 `a || b`는 왼쪽 결과와 상관없이 오른쪽 `b`도 항상 계산한다고 생각한다.'
+  reality: 왼쪽 결과만으로 전체 결과가 정해지면 오른쪽은 계산하지 않는다. `&&`는 왼쪽이 false면, `||`는 왼쪽이 true면 오른쪽을 건너뛴다.
+  remediation:
+    lessonSection: go-basics.control.logic#pitfalls
+
+- id: go.mc.if-string-truthy
+  concept: go.logic.comparison
+  title: 문자열이나 정수를 조건에 바로 쓸 수 있다고 생각함
+  statement: '`if name {`처럼 문자열(또는 정수)을 if 조건이나 논리 연산에 바로 쓸 수 있고, 빈 문자열이면 false로 취급된다고 생각한다.'
+  reality: Go의 if 조건과 `&&`·`||`·`!` 피연산자는 bool이어야 한다. `if name {`는 non-boolean condition 컴파일 오류가 나고, `name != ""`처럼 비교 결과를 써야 한다.
+  remediation:
+    lessonSection: go-basics.control.logic#pitfalls
+
+- id: go.mc.string-order-not-allowed
+  concept: go.logic.comparison
+  title: 문자열은 같은지만 비교할 수 있다고 생각함
+  statement: 문자열은 `==`로 같은지만 비교할 수 있고 `<`나 `>`로 순서를 비교하는 것은 안 된다고 생각한다.
+  reality: Go 문자열은 `<`, `<=`, `>`, `>=`로 사전순(글자 순서) 비교를 할 수 있다. `"apple" < "banana"`는 true다.
+  remediation:
+    lessonSection: go-basics.control.logic#pitfalls

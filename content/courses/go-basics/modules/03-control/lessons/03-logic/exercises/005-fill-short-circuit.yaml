@@ -1,0 +1,42 @@
+id: go-basics.control.logic.fill-short-circuit
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.logic.short-circuit, weight: 1 }
+tags: [logic, short-circuit, fill-blank]
+estimatedSeconds: 60
+prompt: |
+  빈칸에 알맞은 논리 연산자를 넣으세요. `check(5)`는 `true`, `check(-1)`은 `false`를 반환하고, 호출될 때마다 `검사: n`을 출력해요.
+
+  1. 왼쪽 `check(5)`가 참일 때 오른쪽 `check(-1)`을 계산하지 않고 `통과`를 출력하게 하세요.
+  2. `n`이 `0`일 때 `10 / n`을 계산하지 않도록 하세요.
+spec:
+  mode: text
+  template: |
+    if check(5) {{blank:orop}} check(-1) {
+    	fmt.Println("통과")
+    }
+    if n != 0 {{blank:andop}} 10/n > 2 {
+    	fmt.Println("큰 수")
+    }
+  blanks:
+    - id: orop
+      accept: ['||']
+      width: 2
+    - id: andop
+      accept: ['&&']
+      width: 2
+misconceptions: [go.mc.short-circuit-evaluates-both]
+hints:
+  - 왼쪽이 `true`일 때 오른쪽을 건너뛰는 연산자는 무엇인가요?
+  - 왼쪽이 `false`일 때 오른쪽을 건너뛰는 연산자는 무엇인가요?
+  - '`n != 0`을 먼저 확인해야 `10/n`이 안전해요.'
+explanation: |
+  첫째 빈칸은 `||`, 둘째 빈칸은 `&&`예요.
+
+  `check(5) || check(-1)`은 왼쪽이 `true`라서 오른쪽 `check(-1)`을 부르지 않아요. `n != 0 && 10/n > 2`는 `n`이 `0`이면 왼쪽이 `false`라서 `10/n`을 계산하지 않아 panic을 막아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

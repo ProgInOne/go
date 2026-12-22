@@ -1,0 +1,213 @@
+<Section kind="objectives">
+- 표현식 switch로 값에 따라 여러 경우를 나눌 수 있어요.
+- 태그 없는 switch로 조건식을 case에 쓸 수 있어요.
+- 여러 값 case, default, fallthrough의 동작을 설명할 수 있어요.
+- switch 문에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.if.branches">if·else if·else로 갈래 나누기</ConceptLink>
+</Section>
+
+<Section kind="intro">
+값 하나를 여러 경우로 나누려고 `else if`를 길게 이어 붙이면 읽기 어려워져요. 이럴 때 <ConceptLink to="go.switch.expression">switch 문</ConceptLink>을 쓰면 경우마다 한 줄씩 깔끔하게 나눌 수 있어요.
+
+이 단원에서는 값과 case를 비교하는 표현식 switch, 조건식을 case에 쓰는 <ConceptLink to="go.switch.tagless">태그 없는 switch</ConceptLink>, 그리고 <ConceptLink to="go.switch.cases">여러 값 case와 fallthrough</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 표현식 switch
+
+```go
+day := "월"
+switch day {
+case "토", "일":
+	fmt.Println("주말")
+case "월":
+	fmt.Println("월요일")
+default:
+	fmt.Println("평일")
+}
+```
+
+`switch` 뒤의 값(`day`)을 위에서부터 각 `case`의 값과 비교해요. 같은 `case`를 찾으면 그 블록을 실행하고, 한 블록이 끝나면 **자동으로 switch 문을 빠져나와요**. `break`를 쓰지 않아도 다음 `case`로 넘어가지 않아요. 어느 `case`에도 맞지 않으면 `default`를 실행하고, `default`는 꼭 있어야 하는 것이 아니에요.
+
+switch 뒤의 값은 정수만 되는 것이 아니라 문자열, `bool`처럼 비교할 수 있는 값이면 무엇이든 써도 돼요.
+
+### 태그 없는 switch
+
+```go
+score := 75
+switch {
+case score >= 90:
+	fmt.Println("우수")
+case score >= 60:
+	fmt.Println("통과")
+default:
+	fmt.Println("노력 필요")
+}
+```
+
+`switch` 뒤에 값을 쓰지 않고 바로 `{`를 열면 **태그 없는 switch**예요. 이것은 `switch true { ... }`와 같아서, 각 `case`에는 조건식을 쓰고 위에서부터 검사해 처음 참이 된 `case`를 실행해요.
+
+### 여러 값 case와 fallthrough
+
+```go
+n := 2
+switch n {
+case 1, 2:
+	fmt.Println("작은 수")
+	fallthrough
+case 3:
+	fmt.Println("이어서 실행")
+default:
+	fmt.Println("기타")
+}
+```
+
+- 한 `case`에 `case 1, 2:`처럼 쉼표로 여러 값을 나열할 수 있어요. 그중 하나와 같으면 그 `case`가 실행돼요.
+- `default`는 어느 `case`에도 맞지 않을 때 실행되고, 생략해도 돼요.
+- `fallthrough`는 이 경우처럼 다음 `case`의 본문을 이어서 실행하고 싶을 때 써요. **다음 case의 조건은 검사하지 않고** 바로 다음 본문으로 들어가요. 그래서 위 예제에서 `n`이 `2`여도 `case 3`의 문장이 실행돼요.
+</Section>
+
+<Section kind="examples">
+실행하기 전에 무엇이 출력될지 먼저 생각해 보세요. 첫 예제는 default 없이도 동작해요.
+
+<RunnableExample id="switch-string" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	day := "일"
+	switch day {
+	case "토", "일":
+		fmt.Println("주말")
+	case "월", "화", "수", "목", "금":
+		fmt.Println("평일")
+	}
+}
+```
+
+</RunnableExample>
+
+두 번째 예제는 태그 없는 switch로 점수 구간을 나눠요.
+
+<RunnableExample id="switch-tagless" lang="go">
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	score := 85
+	switch {
+	case score >= 90:
+		fmt.Println("우수")
+	case score >= 60:
+		fmt.Println("통과")
+	default:
+		fmt.Println("다시 도전")
+	}
+}
+```
+
+</RunnableExample>
+
+마지막 예제에서 `fallthrough`가 어떤 일을 하는지 먼저 예측해 보세요.
+
+<RunnableExample id="switch-fallthrough" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	level := 2
+	switch level {
+	case 1:
+		fmt.Println("입문")
+	case 2:
+		fmt.Println("기초")
+		fallthrough
+	case 3:
+		fmt.Println("심화")
+	default:
+		fmt.Println("기타")
+	}
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`switch-fallthrough` 예제를 따라가 봐요.
+
+1. `level`은 `2`예요. `switch`가 `level` 값을 각 case와 비교해요.
+1. `case 1`은 `2`와 다르니 건너뛰어요.
+1. `case 2`와 같아서 `기초`를 출력해요.
+1. `fallthrough`를 만나 다음 `case 3`의 **조건을 검사하지 않고** 바로 본문으로 들어가 `심화`를 출력해요.
+1. `case 3` 본문이 끝나면 자동으로 switch 문을 빠져나와요. `default`는 실행되지 않아요. 그래서 출력은 `기초`, `심화` 두 줄이에요.
+
+`switch-string` 예제에서는 `day`가 `"일"`이라 `case "토", "일"`에 맞아 `주말`만 출력해요. `switch-tagless` 예제에서는 위 조건을 차례로 검사해 `score >= 90`은 거짓, `score >= 60`은 참이라 `통과`를 출력하고 나머지는 보지 않아요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.switch-fallthrough-by-default">
+<Wrong>`case` 블록이 끝나면 다음 `case` 블록도 이어서 실행된다(그래서 `break`가 필요하다).</Wrong>
+<Actual>Go의 `switch`는 `case` 하나를 실행하면 자동으로 switch 문을 빠져나와요. 다음 `case`로 이어 가려면 `fallthrough`를 직접 써야 해요.</Actual>
+<Right>`case` 하나만 실행되는 것이 기본이고, `fallthrough`를 쓸 때만 다음 본문으로 이어져요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.switch-must-be-int">
+<Wrong>`switch` 뒤에는 정수만 쓸 수 있고 문자열이나 `bool`은 쓸 수 없다.</Wrong>
+<Actual>`switch` 뒤에는 비교할 수 있는 값이면 무엇이든 쓸 수 있어요. 문자열, `bool`도 괜찮아요.</Actual>
+<Right>값의 자료형이 문자열이거나 `bool`이어도 `switch`로 경우를 나눌 수 있어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.tagless-needs-tag">
+<Wrong>`switch { case score >= 60: ... }`처럼 `switch` 뒤에 값을 쓰지 않으면 문법 오류다.</Wrong>
+<Actual>태그 없는 switch는 `switch true`와 같은 문법이고, 각 `case`에 조건식을 쓰면 참이 되는 첫 `case`를 실행해요.</Actual>
+<Right>조건으로 나눌 때는 `switch` 뒤에 값을 쓰지 않고 바로 `{`를 열어요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.case-one-value-only">
+<Wrong>한 `case`에는 값 하나만 쓸 수 있어서 `case "토", "일":`처럼 쓰면 안 된다.</Wrong>
+<Actual>Go는 한 `case`에 쉼표로 여러 값을 나열할 수 있어요. 그중 하나와 같으면 그 `case`가 실행돼요.</Actual>
+<Right>같은 동작을 하는 값들은 `case 4, 6, 9, 11:`처럼 쉼표로 묶어 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.fallthrough-checks-next-condition">
+<Wrong>`fallthrough`를 쓰면 다음 `case`의 조건을 검사해서 맞을 때만 다음 본문을 실행한다.</Wrong>
+<Actual>`fallthrough`는 다음 `case`의 조건을 검사하지 않고 바로 다음 본문으로 들어가요.</Actual>
+<Right>`fallthrough`는 조건과 상관없이 다음 본문을 실행한다는 점을 기억하고, 꼭 필요할 때만 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+명령 문자열이나 상태 값에 따라 다른 처리를 할 때 `switch`를 쓰면 `else if` 사슬보다 경우가 한눈에 들어와요. Go의 `switch`는 자동으로 `case`를 빠져나오므로, 예전에 다른 언어에서 `break`를 적던 습관을 버리고 `fallthrough`를 쓸 때만 다음 본문으로 이어지게 해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.control.switch.check-tagless-default" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 표현식 switch, 태그 없는 switch, 여러 값 case와 fallthrough를 확인해요.
+</Section>
+
+<Section kind="summary">
+- 표현식 `switch`는 값과 같은 `case`를 실행하고, 한 `case`를 실행하면 자동으로 빠져나와요.
+- `switch { ... }`는 태그 없는 switch로, 조건이 참이 되는 첫 `case`를 실행해요.
+- 한 `case`에 쉼표로 여러 값을 쓸 수 있고, `default`는 맞는 `case`가 없을 때 실행돼요.
+- `fallthrough`는 다음 `case`의 조건을 검사하지 않고 바로 다음 본문으로 들어가요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 `&&`·`||`·`!`로 조건을 조합하고, 우선순위와 단락 평가를 이용해 안전하게 조건을 쓰는 **논리 연산**을 배워요.
+</Section>

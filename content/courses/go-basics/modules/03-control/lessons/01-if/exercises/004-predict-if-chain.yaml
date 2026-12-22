@@ -1,0 +1,44 @@
+id: go-basics.control.if.predict-if-chain
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.if.branches, weight: 1 }
+tags: [if, else-if, output]
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	temp := 18
+    	if temp >= 30 {
+    		fmt.Println("더워요")
+    	} else if temp >= 20 {
+    		fmt.Println("따뜻해요")
+    	} else if temp >= 10 {
+    		fmt.Println("선선해요")
+    	} else {
+    		fmt.Println("추워요")
+    	}
+    }
+  answerKind: output
+hints:
+  - 조건을 위에서부터 차례대로 검사해요.
+  - '`18 >= 30`과 `18 >= 20`은 각각 참인가요?'
+  - 처음 참이 된 블록 하나만 실행하고 나머지는 건너뛰어요.
+explanation: |
+  출력은 한 줄이에요.
+
+  ```text
+  선선해요
+  ```
+
+  `temp`는 `18`이에요. `18 >= 30`은 거짓, `18 >= 20`도 거짓, `18 >= 10`이 참이라서 `선선해요`를 출력해요. 처음 참이 된 블록 하나만 실행하고 다음 `else`는 건너뛰어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,46 @@
+id: go-basics.control.logic.check-short-circuit
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.logic.short-circuit, weight: 1 }
+tags: [logic, short-circuit]
+estimatedSeconds: 40
+prompt: |
+  아래 프로그램에서 `if check(0) && check(5)`를 실행하면 무엇이 출력되나요?
+
+  ```go
+  func check(n int) bool {
+  	fmt.Println("검사", n)
+  	return n > 0
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`검사 0`'
+    - id: b
+      text: '`검사 0` 다음 줄에 `검사 5`'
+      misconception: go.mc.short-circuit-evaluates-both
+      rationale: '`check(0)`이 `false`라서 `&&`의 오른쪽 `check(5)`는 계산되지 않아요.'
+    - id: c
+      text: '`검사 5`'
+      rationale: 왼쪽 `check(0)`을 먼저 계산해요.
+    - id: d
+      text: 아무것도 출력되지 않는다
+      rationale: '`check(0)`은 호출되자마자 `검사 0`을 출력해요.'
+  correct: a
+misconceptions: [go.mc.short-circuit-evaluates-both]
+hints:
+  - 왼쪽 `check(0)`은 무엇을 반환하나요?
+  - '`&&`는 왼쪽이 `false`이면 오른쪽을 계산할까요?'
+  - 오른쪽 `check(5)`가 호출되지 않으면 `검사 5`는 출력될까요?
+explanation: |
+  정답은 `검사 0`이에요.
+
+  `check(0)`이 호출되면서 `검사 0`을 출력하고 `0 > 0`이 거짓이라 `false`를 반환해요. `&&`는 왼쪽이 `false`이면 오른쪽을 계산하지 않아서 `check(5)`는 호출되지 않아요. 그래서 `검사 0`만 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

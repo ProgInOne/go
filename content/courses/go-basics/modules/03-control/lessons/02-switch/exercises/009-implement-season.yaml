@@ -1,0 +1,83 @@
+id: go-basics.control.switch.implement-season
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.switch.expression, weight: 1 }
+  - { id: go.switch.cases, weight: 0.5 }
+tags: [switch, implement]
+estimatedSeconds: 240
+prompt: |
+  `Season(month int) string` 함수를 완성하세요. 표현식 `switch`와 여러 값 `case`, `default`를 사용해 월에 따라 계절을 반환해요.
+
+  - `12`, `1`, `2`: `"겨울"`
+  - `3`, `4`, `5`: `"봄"`
+  - `6`, `7`, `8`: `"여름"`
+  - `9`, `10`, `11`: `"가을"`
+  - 그 밖의 수: `"없는 달"`
+spec:
+  entry: Season
+  starter: |
+    package main
+
+    func Season(month int) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    func Season(month int) string {
+    	switch month {
+    	case 12, 1, 2:
+    		return "겨울"
+    	case 3, 4, 5:
+    		return "봄"
+    	case 6, 7, 8:
+    		return "여름"
+    	case 9, 10, 11:
+    		return "가을"
+    	default:
+    		return "없는 달"
+    	}
+    }
+  checks:
+    - { id: winter-jan, kind: call, args: ['1'], want: ['"겨울"'] }
+    - { id: spring-apr, kind: call, args: ['4'], want: ['"봄"'] }
+    - { id: summer-jul, kind: call, args: ['7'], want: ['"여름"'] }
+    - { id: autumn-oct, kind: call, args: ['10'], want: ['"가을"'] }
+    - { id: invalid-zero, kind: call, args: ['0'], want: ['"없는 달"'] }
+    - { id: winter-dec, kind: call, args: ['12'], want: ['"겨울"'], hidden: true }
+    - { id: invalid-high, kind: call, args: ['13'], want: ['"없는 달"'], hidden: true }
+    - { id: autumn-sep, kind: call, args: ['9'], want: ['"가을"'], hidden: true }
+    - id: uses-switch
+      kind: source
+      description: '표현식 `switch` 문 사용'
+      require: [{ switch: true }]
+misconceptions: [go.mc.case-one-value-only]
+hints:
+  - '`switch month {`로 월 값을 case와 비교해요.'
+  - 같은 계절의 달은 한 `case`에 쉼표로 나열해요.
+  - 1~12 밖의 달은 `default`에서 `"없는 달"`을 반환하세요.
+explanation: |
+  `switch month`로 월을 비교하고 계절마다 여러 달을 한 `case`에 쉼표로 나열해요.
+
+  ```go
+  switch month {
+  case 12, 1, 2:
+  	return "겨울"
+  case 3, 4, 5:
+  	return "봄"
+  case 6, 7, 8:
+  	return "여름"
+  case 9, 10, 11:
+  	return "가을"
+  default:
+  	return "없는 달"
+  }
+  ```
+
+  `case` 값 중 하나와 같으면 그 본문을 실행하고, 어느 `case`에도 맞지 않으면 `default`를 실행해요. `0`이나 `13`처럼 1~12 밖의 수는 `"없는 달"`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

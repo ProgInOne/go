@@ -1,0 +1,26 @@
+id: go-basics.control.logic.tf-short-circuit
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.logic.short-circuit, weight: 1 }
+tags: [logic, short-circuit]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`a && b`에서 `a`가 `false`이면 `b`는 계산되지 않는다.'
+  answer: true
+  misconceptionIfWrong: go.mc.short-circuit-evaluates-both
+misconceptions: [go.mc.short-circuit-evaluates-both]
+hints:
+  - '`&&`는 양쪽이 모두 참일 때만 참이에요.'
+  - 왼쪽이 `false`이면 오른쪽을 보지 않아도 결과가 정해지지 않나요?
+  - Go는 `&&`의 왼쪽이 `false`일 때 오른쪽을 계산할까요?
+explanation: |
+  맞는 설명이에요.
+
+  `&&`는 왼쪽 `a`가 `false`이면 전체 결과가 이미 `false`로 정해져서 오른쪽 `b`를 계산하지 않아요. 이것을 단락 평가라고 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
