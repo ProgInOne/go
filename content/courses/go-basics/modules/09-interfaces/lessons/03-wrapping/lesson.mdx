@@ -1,0 +1,266 @@
+<Section kind="objectives">
+- `fmt.Errorf`의 `%w`로 오류를 감싸고 `errors.Is`로 원래 오류를 찾을 수 있어요.
+- `Error() string`을 구현한 사용자 정의 오류 타입을 만들고 `errors.As`로 꺼낼 수 있어요.
+- `errors.Unwrap`으로 오류 체인을 한 단계씩 벗기고 체인 전체를 검사하는 방법을 설명할 수 있어요.
+- 오류 감싸기와 사용자 정의 오류 코드의 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.error.return">오류 반환 관례</ConceptLink>
+- <ConceptLink to="go.error.create">errors.New와 fmt.Errorf로 오류 만들기</ConceptLink>
+- <ConceptLink to="go.error.interface">error 인터페이스와 Error() string</ConceptLink>
+</Section>
+
+<Section kind="intro">
+함수가 오류를 반환할 때 그대로 넘기면 어느 단계에서 실패했는지 알기 어려워요. 그래서 때로는 "설정을 읽는 중에"처럼 상황을 덧붙이고 싶어요. 그렇다고 원래 오류 정보를 잃으면 호출한 쪽이 "파일이 없다"는 원인을 구분할 수 없어요. Go는 원래 오류를 안에 보존한 채 바깥 메시지를 덧붙이는 **오류 감싸기**를 지원해요.
+
+이 단원에서는 <ConceptLink to="go.error.wrap">%w로 감싸기와 errors.Is</ConceptLink>, 추가 정보를 담는 <ConceptLink to="go.error.custom">사용자 정의 오류 타입과 errors.As</ConceptLink>, 그리고 <ConceptLink to="go.error.unwrap">Unwrap과 오류 체인</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### %w로 감싸기와 errors.Is
+
+`fmt.Errorf`에서 `%w`를 쓰면 오류를 감싸면서 앞뒤에 메시지를 덧붙일 수 있어요.
+
+```go
+var ErrNotFound = errors.New("찾을 수 없음")
+
+func find(name string) error {
+	return fmt.Errorf("%s 파일: %w", name, ErrNotFound)
+}
+
+err := find("notes")
+fmt.Println(err)                       // notes 파일: 찾을 수 없음
+fmt.Println(err == ErrNotFound)        // false
+fmt.Println(errors.Is(err, ErrNotFound)) // true
+```
+
+`err`는 새 오류 값이라서 `err == ErrNotFound`는 `false`예요. 하지만 `%w`로 `ErrNotFound`를 감쌌기 때문에 `errors.Is(err, ErrNotFound)`는 오류 체인을 따라가 `true`를 돌려줘요. 반면 `%v`는 오류 메시지를 문자열로 넣을 뿐 감싸지 않아요. `fmt.Errorf("%s 파일: %v", name, ErrNotFound)`로 만들면 메시지는 비슷하지만 `errors.Is`는 `false`예요.
+
+### 사용자 정의 오류 타입과 errors.As
+
+`Error() string` 메서드를 구현한 타입은 직접 `error`가 될 수 있어요. 오류에 필드 같은 추가 정보를 담고 싶을 때 사용자 정의 오류 타입을 만들어요. `Error() string`이 아니라 `String() string`을 구현하면 `error`를 만족하지 않아요.
+
+```go
+type ValidationError struct {
+	Field string
+}
+
+func (e *ValidationError) Error() string {
+	return e.Field + " 값이 잘못되었어요"
+}
+
+func validate(age int) error {
+	if age < 0 {
+		return fmt.Errorf("가입 확인: %w", &ValidationError{Field: "나이"})
+	}
+	return nil
+}
+```
+
+감싼 오류에서 구체 타입을 꺼낼 때는 `errors.As`를 써요.
+
+```go
+err := validate(-1)
+var target *ValidationError
+if errors.As(err, &target) {
+	fmt.Println("필드:", target.Field) // 필드: 나이
+}
+```
+
+`errors.As`의 두 번째 인자는 결과를 받을 변수의 **포인터**여야 해요. `errors.As(err, target)`처럼 값을 그대로 넘기면 실행할 때 `panic: errors: target must be a non-nil pointer`가 나요. `&target`을 넘기면 오류 체인에서 `*ValidationError`를 찾아 `target`에 넣어 주고, `target.Field`처럼 추가 정보를 읽을 수 있어요.
+
+### Unwrap과 오류 체인
+
+`%w`로 감싼 오류는 `Unwrap() error` 메서드로 바로 안쪽 오류를 꺼낼 수 있어요. `errors.Unwrap`은 이 메서드를 불러 **한 단계만** 벗겨요.
+
+```go
+var ErrRoot = errors.New("뿌리 오류")
+
+inner := fmt.Errorf("안쪽: %w", ErrRoot)
+outer := fmt.Errorf("바깥쪽: %w", inner)
+
+fmt.Println(outer)                        // 바깥쪽: 안쪽: 뿌리 오류
+fmt.Println(errors.Unwrap(outer))         // 안쪽: 뿌리 오류
+fmt.Println(errors.Unwrap(errors.Unwrap(outer)) == ErrRoot) // true
+fmt.Println(errors.Unwrap(ErrRoot))       // <nil>
+fmt.Println(errors.Is(outer, ErrRoot))    // true
+```
+
+감싼 오류의 `Error()`는 바깥 메시지 뒤에 `: `와 안쪽 메시지를 이어서 보여 줘요. 안쪽 메시지가 사라지지 않아요. 체인이 여러 단계일 때 `errors.Unwrap(outer)`를 한 번만 부르면 한 단계만 벗겨지므로, 끝까지 검사하려면 `errors.Unwrap`을 반복하거나 `errors.Is`·`errors.As`를 써요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="wrapping-is" lang="go" predict>
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+var ErrNotFound = errors.New("찾을 수 없음")
+
+func find(name string) error {
+	if name == "go" {
+		return nil
+	}
+	return fmt.Errorf("%s 파일: %w", name, ErrNotFound)
+}
+
+func main() {
+	err := find("notes")
+	fmt.Println(err)
+	fmt.Println(err == ErrNotFound)
+	fmt.Println(errors.Is(err, ErrNotFound))
+
+	other := fmt.Errorf("다른 오류: %v", ErrNotFound)
+	fmt.Println(other)
+	fmt.Println(errors.Is(other, ErrNotFound))
+}
+```
+
+</RunnableExample>
+
+다음 예제는 사용자 정의 오류 타입을 만들고 `errors.As`로 꺼내는 모습이에요.
+
+<RunnableExample id="custom-error-as" lang="go" predict>
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type ValidationError struct {
+	Field string
+}
+
+func (e *ValidationError) Error() string {
+	return e.Field + " 값이 잘못되었어요"
+}
+
+func validate(age int) error {
+	if age < 0 {
+		return fmt.Errorf("가입 확인: %w", &ValidationError{Field: "나이"})
+	}
+	return nil
+}
+
+func main() {
+	err := validate(-1)
+	fmt.Println(err)
+
+	var target *ValidationError
+	if errors.As(err, &target) {
+		fmt.Println("필드:", target.Field)
+	}
+}
+```
+
+</RunnableExample>
+
+마지막으로 `errors.Unwrap`으로 오류 체인을 한 단계씩 벗겨 봐요.
+
+<RunnableExample id="unwrap-chain" lang="go" predict>
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+var ErrRoot = errors.New("뿌리 오류")
+
+func main() {
+	inner := fmt.Errorf("안쪽: %w", ErrRoot)
+	outer := fmt.Errorf("바깥쪽: %w", inner)
+	fmt.Println(outer)
+
+	first := errors.Unwrap(outer)
+	fmt.Println(first)
+	second := errors.Unwrap(first)
+	fmt.Println(second == ErrRoot)
+	fmt.Println(errors.Unwrap(second))
+	fmt.Println(errors.Is(outer, ErrRoot))
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`wrapping-is` 예제에서 `find("notes")`는 `"notes 파일: %w"`로 `ErrNotFound`를 감싼 오류를 돌려줘요. 그래서 `fmt.Println(err)`은 `notes 파일: 찾을 수 없음`을 출력해요. 새 오류 값이라 `err == ErrNotFound`는 `false`이지만, `errors.Is(err, ErrNotFound)`는 체인을 따라가 `true`를 출력해요. `other`는 `%v`로 만들어서 메시지는 `다른 오류: 찾을 수 없음`으로 같아 보여도 감싸지 않았으므로 `errors.Is(other, ErrNotFound)`는 `false`예요.
+
+`custom-error-as` 예제에서 `validate(-1)`은 `&ValidationError{Field: "나이"}`를 `%w`로 감싼 오류를 반환해요. `fmt.Println(err)`은 `가입 확인: 나이 값이 잘못되었어요`를 출력해요. `var target *ValidationError`로 변수를 만들고 `errors.As(err, &target)`를 부르면 체인에서 `*ValidationError`를 찾아 `target`에 넣어요. 그래서 `target.Field`가 `나이`라서 `필드: 나이`가 출력돼요.
+
+`unwrap-chain` 예제에서 `outer`는 `inner`를 감싸고 `inner`는 `ErrRoot`를 감싸요. `fmt.Println(outer)`는 `바깥쪽: 안쪽: 뿌리 오류`를 출력해요. `errors.Unwrap(outer)`는 한 단계 안쪽인 `inner`를 돌려줘서 `안쪽: 뿌리 오류`가 출력돼요. 한 번 더 벗기면 `ErrRoot`와 같아서 `true`, `ErrRoot`를 벗기면 더 감싼 오류가 없어 `<nil>`, `errors.Is(outer, ErrRoot)`는 체인 끝까지 찾아 `true`를 출력해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.wrap-percent-v">
+<Wrong>`fmt.Errorf("설정 오류: %v", err)`처럼 `%v`를 써도 `errors.Is`로 원래 오류를 찾을 수 있다.</Wrong>
+<Actual>`%v`는 오류 메시지를 문자열로 넣기만 하고 오류를 감싸지 않아요. 감싸려면 `%w`를 써야 `errors.Is`로 원래 오류를 찾을 수 있어요.</Actual>
+<Right>원래 오류를 보존해 감쌀 때는 `fmt.Errorf("...: %w", err)`를 쓰고, 문자열로만 보여 주고 싶을 때는 `%v`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.errors-is-ignores-unwrap">
+<Wrong>`errors.Is(err, target)`은 `err == target`처럼 두 값을 직접 비교만 해서 감싼 오류는 찾지 못한다.</Wrong>
+<Actual>`errors.Is`는 두 값이 같은지 비교할 뿐 아니라 오류 체인의 `Unwrap`을 따라가며 `target`과 같은 오류를 찾아요. 그래서 `%w`로 감싼 오류도 찾을 수 있어요.</Actual>
+<Right>감싼 오류를 검사할 때는 `==` 대신 `errors.Is(err, target)`을 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.as-needs-pointer-target">
+<Wrong>`var target *MyError` 뒤에 `errors.As(err, target)`처럼 오류 변수를 그대로 넘긴다.</Wrong>
+<Actual>`errors.As`의 두 번째 인자는 결과를 받을 변수의 포인터여야 해요. `errors.As(err, &target)`처럼 주소를 넘겨야 `target`에 구체 타입의 오류가 들어가요.</Actual>
+<Right>`var target *MyError`를 선언한 뒤 `errors.As(err, &target)`처럼 `&`를 붙여 넘겨요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.custom-error-string-method">
+<Wrong>사용자 정의 타입에 `String() string` 메서드만 구현하면 `error`로 쓸 수 있다.</Wrong>
+<Actual>`error` 인터페이스가 요구하는 메서드는 `Error() string`이에요. `String() string`만 구현하면 `error`를 만족하지 못해요.</Actual>
+<Right>사용자 정의 오류 타입에는 `Error() string` 메서드를 구현해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.unwrap-only-one-level">
+<Wrong>`errors.Unwrap(outer)`을 한 번 부르면 감싼 체인 끝의 원래 오류까지 꺼낸다.</Wrong>
+<Actual>`errors.Unwrap`은 바로 한 단계 안쪽 오류만 돌려줘요. 체인이 두 단계 이상이면 반복해서 벗기거나 `errors.Is`·`errors.As`를 써요.</Actual>
+<Right>체인 전체를 검사할 때는 `for err != nil { ... err = errors.Unwrap(err) }`처럼 반복하거나 `errors.Is`·`errors.As`를 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.wrap-loses-inner-message">
+<Wrong>`fmt.Errorf("바깥: %w", inner)`로 감싸면 `Error()`는 `바깥:`만 돌려주고 `inner`의 메시지는 사라진다.</Wrong>
+<Actual>`%w`로 감싼 오류의 `Error()`는 바깥 메시지 뒤에 `: `와 안쪽 오류 메시지를 이어서 돌려줘요. 안쪽 오류도 체인에 그대로 남아요.</Actual>
+<Right>감싼 오류의 출력은 `바깥: 안쪽 원인`처럼 두 메시지가 함께 나오는 것을 기대해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+실제 프로그램에서는 함수가 실패한 위치를 알려 주면서도 원인을 보존하도록 오류를 감싸요. 예를 들어 파일을 읽는 함수가 `os.ErrNotExist`를 `fmt.Errorf("설정 파일 읽기: %w", err)`로 감싸면, 위쪽에서는 `errors.Is(err, os.ErrNotExist)`로 "파일이 없다"를 판단할 수 있어요. 입력 검사처럼 추가 정보가 필요하면 `Error() string`을 구현한 사용자 정의 오류 타입을 만들고 `errors.As`로 꺼내 필드를 읽어요. 여러 겹으로 감싼 오류의 원인을 직접 따라갈 때는 `errors.Unwrap`을 반복해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.interfaces.wrapping.check-01-wrapping" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `%w`로 오류 감싸기와 `errors.Is`, 사용자 정의 오류와 `errors.As`, `Unwrap`과 오류 체인을 확인해요.
+</Section>
+
+<Section kind="summary">
+- `fmt.Errorf("...: %w", err)`는 원래 오류를 감싸 `errors.Is`로 찾을 수 있게 해요. `%v`는 메시지만 붙이고 감싸지 않아요.
+- `Error() string`을 구현한 타입은 `error`가 되고, `errors.As(err, &target)`로 오류 체인에서 구체 타입을 꺼내 추가 정보를 읽어요.
+- `errors.Unwrap`은 오류를 한 단계만 벗기고 더 감싼 오류가 없으면 `nil`을 돌려줘요. 체인 전체는 `errors.Is`·`errors.As`나 반복으로 검사해요.
+</Section>
+
+<Section kind="next">
+이제 다른 일을 동시에 실행하는 동시성으로 넘어가요. 다음 모듈에서는 고루틴과 `sync.WaitGroup`으로 여러 작업을 함께 실행해요.
+</Section>

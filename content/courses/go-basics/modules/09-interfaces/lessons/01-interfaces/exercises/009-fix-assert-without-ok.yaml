@@ -1,0 +1,57 @@
+id: go-basics.interfaces.interfaces.fix-assert-without-ok
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.interface.assert, weight: 1 }
+tags: [interface, assertion, apply, fix-bug]
+estimatedSeconds: 240
+prompt: 아래 프로그램은 `values`에서 문자열만 찾아 출력하려고 해요. 그런데 첫 원소 `1`을 만나면 panic으로 멈춰요. 버그를 고치세요.
+spec:
+  bugDescription: '첫 원소 `1`에서 panic이 나서 `go`가 출력되지 않아요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	values := []any{1, "go", 2}
+    	for _, v := range values {
+    		if v.(string) != "" {
+    			fmt.Println(v)
+    		}
+    	}
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	values := []any{1, "go", 2}
+    	for _, v := range values {
+    		if s, ok := v.(string); ok {
+    			fmt.Println(s)
+    		}
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "go"
+      description: '`go`만 출력됨'
+  maxEditDistance: 14
+  bugMisconception: go.mc.assert-without-ok-panics
+misconceptions: [go.mc.assert-without-ok-panics]
+hints:
+  - '`v`는 `any`라서 모든 원소가 문자열이라고 가정하면 안 돼요.'
+  - '`v.(string)`을 `ok` 없이 쓰면 타입이 맞지 않을 때 panic이 나요.'
+  - '`if s, ok := v.(string); ok`로 확인한 뒤 문자열일 때만 `s`를 출력해요.'
+explanation: |
+  `ok`를 함께 받는 타입 단언으로 바꾸면 돼요.
+
+  `v.(string)`을 `ok` 없이 쓰면 `v`의 동적 타입이 `string`이 아닐 때 panic이 나요. 첫 원소 `1`은 `int`라서 `v.(string)`에서 멈춰요. `if s, ok := v.(string); ok`로 쓰면 타입이 문자열일 때만 `ok`가 `true`라서 `"go"`만 출력되고, 다른 원소는 안전하게 건너뛰어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

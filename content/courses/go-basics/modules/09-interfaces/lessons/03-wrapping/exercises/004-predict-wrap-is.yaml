@@ -1,0 +1,56 @@
+id: go-basics.interfaces.wrapping.predict-wrap-is
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.error.wrap, weight: 1 }
+tags: [error, wrap, predict-output]
+estimatedSeconds: 75
+prompt: 아래 프로그램이 출력하는 네 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrRange = errors.New("범위를 벗어남")
+
+    func check(n int) error {
+    	if n > 10 {
+    		return fmt.Errorf("값 %d: %w", n, ErrRange)
+    	}
+    	return nil
+    }
+
+    func main() {
+    	err := check(12)
+    	fmt.Println(err)
+    	fmt.Println(errors.Is(err, ErrRange))
+    	err2 := fmt.Errorf("한 번 더: %v", err)
+    	fmt.Println(errors.Is(err2, ErrRange))
+    	fmt.Println(err2)
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`check(12)`는 `ErrRange`를 `%w`로 감싼 새 오류를 반환해요.'
+  - '`errors.Is(err, ErrRange)`는 감싼 체인을 따라가 원래 오류를 찾아요.'
+  - '`err2`는 `%v`로 만들어서 오류를 감싸지 않았고, 메시지는 `err`의 출력 내용을 이어 붙여요.'
+explanation: |
+  출력은 네 줄이에요.
+
+  ```text
+  값 12: 범위를 벗어남
+  true
+  false
+  한 번 더: 값 12: 범위를 벗어남
+  ```
+
+  `check(12)`는 `ErrRange`를 `%w`로 감싼 오류를 반환해요. `fmt.Println(err)`은 `값 12: 범위를 벗어남`을 출력하고, 체인 안에 `ErrRange`가 있어서 `errors.Is(err, ErrRange)`는 `true`예요. `err2`는 `%v`로 `err`의 메시지를 문자열로 넣기만 해서 오류를 감싸지 않았어요. 그래서 `errors.Is(err2, ErrRange)`는 `false`이고, `fmt.Println(err2)`는 `한 번 더: 값 12: 범위를 벗어남`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

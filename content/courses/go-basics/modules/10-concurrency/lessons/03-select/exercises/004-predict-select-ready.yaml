@@ -1,0 +1,43 @@
+id: go-basics.concurrency.select.predict-select-ready
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, default, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 한 줄을 그대로 적으세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ready := make(chan string, 1)
+    	ready <- "go"
+    	select {
+    	case msg := <-ready:
+    		fmt.Println("받음:", msg)
+    	default:
+    		fmt.Println("없음")
+    	}
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`ready`는 용량 1인 버퍼 채널이고, `"go"`가 이미 들어 있어요.'
+  - '`select`는 준비된 `case`가 있으면 `default`보다 그 `case`를 실행해요.'
+  - '`ready`에서 받는 `case`가 준비됐으므로 `받음: go`가 출력돼요.'
+explanation: |
+  출력은 한 줄이에요.
+
+  ```text
+  받음: go
+  ```
+
+  `ready := make(chan string, 1)`에 `"go"`를 넣었으므로 `case msg := <-ready`가 바로 준비됐어요. `default`는 준비된 `case`가 하나도 없을 때만 실행되므로, 여기서는 받는 `case`가 실행되어 `받음: go`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

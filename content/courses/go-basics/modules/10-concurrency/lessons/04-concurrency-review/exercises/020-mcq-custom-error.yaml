@@ -1,0 +1,41 @@
+id: go-basics.concurrency.concurrency-review.mcq-custom-error
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.error.custom, weight: 1 }
+tags: [error, custom, assessment]
+estimatedSeconds: 50
+prompt: '`type NotFound struct { ID int }`을 `error`로 쓰고 감싼 오류에서 꺼내는 방법으로 옳은 것은?'
+spec:
+  options:
+    - id: a
+      text: '`func (e NotFound) Error() string { ... }`을 구현하면 `error`로 쓸 수 있고, `var target NotFound` 뒤 `errors.As(err, &target)`으로 꺼내요.'
+      rationale: '`Error() string`을 구현하면 `NotFound`도 `error`를 만족하고, `errors.As`에는 결과 변수의 포인터를 넘겨요.'
+    - id: b
+      text: '`String() string` 메서드를 구현하면 `error`로 쓸 수 있어요.'
+      misconception: go.mc.custom-error-string-method
+      rationale: '`error` 인터페이스가 요구하는 메서드는 `Error() string`이에요.'
+    - id: c
+      text: '`var target NotFound` 뒤 `errors.As(err, target)`처럼 포인터 없이 넘겨요.'
+      misconception: go.mc.as-needs-pointer-target
+      rationale: '`errors.As`의 두 번째 인자는 결과를 받을 변수의 포인터여야 해요.'
+    - id: d
+      text: '직접 만든 타입은 `error`로 쓸 수 없어서 `errors.New`로만 오류를 만들어요.'
+      misconception: go.mc.error-not-customizable
+      rationale: '`Error() string`을 구현한 타입은 `error`를 만족해요.'
+  correct: a
+misconceptions: [go.mc.custom-error-string-method, go.mc.as-needs-pointer-target, go.mc.error-not-customizable]
+hints:
+  - '`error` 인터페이스는 어떤 메서드를 요구하나요?'
+  - '`errors.As`로 구체 타입을 꺼낼 때는 결과를 받을 변수의 포인터를 넘겨요.'
+  - '`Error() string`을 구현하고 `errors.As(err, &target)`을 써요.'
+explanation: |
+  정답은 `Error() string`을 구현하고 `errors.As(err, &target)`으로 꺼내는 설명이에요.
+
+  `Error() string` 메서드를 구현한 타입은 `error`로 쓸 수 있어요. `errors.As`는 오류 체인에서 원하는 구체 타입을 찾아 두 번째 인자로 넘긴 변수의 포인터에 넣어 주므로 `&target`을 넘겨요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,75 @@
+id: go-basics.interfaces.errors.find-ignored-error
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.error.return, weight: 1 }
+tags: [error, return, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `parsePositive(-3)`에서 오류가 나면 `실패: 양수만 받아요`를 출력하려고 해요. 그런데 오류 안내 없이 `값: 0`만 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '오류가 난 입력인데 `실패:` 안내가 나오지 않고 `값: 0`만 출력돼요.'
+  code: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func parsePositive(n int) (int, error) {
+    	if n <= 0 {
+    		return 0, errors.New("양수만 받아요")
+    	}
+    	return n, nil
+    }
+
+    func main() {
+    	v, err := parsePositive(-3)
+    	if err == nil {
+    		fmt.Println("실패:", err)
+    	}
+    	fmt.Println("값:", v)
+    }
+  bugLines: [17]
+  symptomCheck: { stdout: ['값: 0'] }
+  fixedCode: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func parsePositive(n int) (int, error) {
+    	if n <= 0 {
+    		return 0, errors.New("양수만 받아요")
+    	}
+    	return n, nil
+    }
+
+    func main() {
+    	v, err := parsePositive(-3)
+    	if err != nil {
+    		fmt.Println("실패:", err)
+    	}
+    	fmt.Println("값:", v)
+    }
+  causeOptions:
+    - { id: inverted, text: '`err == nil`로 오류가 없을 때를 확인하고 있어요.', correct: true }
+    - { id: unchecked, text: '오류를 확인하지 않고 값을 먼저 출력해서요.', misconception: go.mc.error-unchecked }
+    - { id: panic, text: '오류일 때 `panic`을 내야 하는데 `parsePositive`가 오류를 반환해서요.', misconception: go.mc.error-panic-instead }
+misconceptions: [go.mc.error-unchecked, go.mc.error-panic-instead]
+hints:
+  - '`parsePositive(-3)`은 `0`과 `nil`이 아닌 오류를 돌려줘요.'
+  - '오류가 있을 때의 조건은 `err != nil`이에요.'
+  - '오류를 출력하는 `if` 조건이 `err == nil`로 반대가 되어 있어요.'
+explanation: |
+  원인은 17번째 줄 `if err == nil {`예요.
+
+  `parsePositive(-3)`은 `0`과 `nil`이 아닌 오류를 반환해요. 오류가 있으면 `err == nil`은 `false`라서 `실패: 양수만 받아요`를 출력하는 블록이 실행되지 않아요. `if err != nil`로 바꾸면 오류가 있을 때 `실패: 양수만 받아요`가 출력되고 이어서 `값: 0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

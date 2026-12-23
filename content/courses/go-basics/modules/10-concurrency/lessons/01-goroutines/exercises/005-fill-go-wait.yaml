@@ -1,0 +1,39 @@
+id: go-basics.concurrency.goroutines.fill-go-wait
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.goroutine.go-statement, weight: 1 }
+tags: [goroutine, go-statement, waitgroup]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 말을 채워, 새 고루틴에서 함수를 실행하고 끝날 때까지 기다리는 코드 조각으로 만드세요.
+spec:
+  mode: text
+  template: |
+    var wg sync.WaitGroup
+    wg.Add(1)
+    {{blank:go}} func() {
+    	defer wg.Done()
+    	fmt.Println("작업 완료")
+    }()
+    wg.{{blank:wait}}()
+  blanks:
+    - id: go
+      accept: ['go']
+      width: 2
+    - id: wait
+      accept: ['Wait']
+      width: 4
+misconceptions: []
+hints:
+  - '새 고루틴에서 함수 호출을 시작할 때 함수 호출 앞에 쓰는 키워드를 떠올려 보세요.'
+  - '고루틴이 끝나기를 기다리는 메서드 이름은 대문자로 시작해요.'
+  - '빈칸은 차례대로 `go`, `Wait`예요.'
+explanation: |
+  빈칸은 차례대로 `go`, `Wait`예요.
+
+  `go func() { ... }()`는 익명 함수를 새 고루틴에서 실행해요. `wg.Add(1)`로 기다릴 개수를 먼저 더하고, 고루틴 안에서는 `defer wg.Done()`으로 끝날 때 카운터를 줄여요. 마지막에 `wg.Wait()`를 부르면 카운터가 0이 될 때까지 기다린 뒤 `작업 완료`가 출력된 뒤 프로그램이 끝나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,70 @@
+id: go-basics.concurrency.concurrency-review.find-wrap-percent-v
+type: find_bug_line
+difficulty: 3
+usage: assessment
+concepts:
+  - { id: go.error.wrap, weight: 1 }
+tags: [error, wrap, find-bug, assessment]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `find(7)`이 반환한 오류가 `ErrNotFound`를 감싸고 있는지 `errors.Is`로 확인해 `true`를 출력하길 원해요. 그런데 `false`가 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '둘째 줄이 `true`여야 하는데 `false`가 출력돼요.'
+  code: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrNotFound = errors.New("찾을 수 없어요")
+
+    func find(id int) error {
+    	return fmt.Errorf("id %d: %v", id, ErrNotFound)
+    }
+
+    func main() {
+    	err := find(7)
+    	fmt.Println(err)
+    	fmt.Println(errors.Is(err, ErrNotFound))
+    }
+  bugLines: [11]
+  symptomCheck: { stdout: ['id 7: 찾을 수 없어요', 'false'] }
+  fixedCode: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrNotFound = errors.New("찾을 수 없어요")
+
+    func find(id int) error {
+    	return fmt.Errorf("id %d: %w", id, ErrNotFound)
+    }
+
+    func main() {
+    	err := find(7)
+    	fmt.Println(err)
+    	fmt.Println(errors.Is(err, ErrNotFound))
+    }
+  causeOptions:
+    - { id: percent-v, text: '`%v`는 메시지만 붙일 뿐 `ErrNotFound`를 감싸지 않아서 `errors.Is`가 같은 오류를 찾지 못해요.', correct: true }
+    - { id: ignores-unwrap, text: '`errors.Is`는 `==`로만 비교하고 감싼 오류는 보지 않기 때문이에요.', misconception: go.mc.errors-is-ignores-unwrap }
+    - { id: loses-message, text: '`%w`로 감싸면 안쪽 오류 메시지가 사라지기 때문이에요.', misconception: go.mc.wrap-loses-inner-message }
+misconceptions: [go.mc.wrap-percent-v, go.mc.errors-is-ignores-unwrap]
+hints:
+  - '`err.Error()`는 `id 7: 찾을 수 없어요`가 나와요. 메시지는 맞게 붙었어요.'
+  - '`errors.Is`는 오류가 감싼 체인을 따라가며 같은 오류를 찾아요.'
+  - '`%v`는 감싸지 않고, `%w`가 원래 오류를 감싸요.'
+explanation: |
+  원인은 11번째 줄 `fmt.Errorf("id %d: %v", id, ErrNotFound)`예요.
+
+  `%v`는 메시지만 붙이고 `ErrNotFound`를 감싸지 않아서 `errors.Is(err, ErrNotFound)`가 `false`가 돼요. `%w`로 바꾸면 `err`이 `ErrNotFound`를 감싸고, `errors.Is`가 체인을 따라가 찾아내 `true`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,40 @@
+id: go-basics.concurrency.concurrency-review.mcq-error-return
+type: mcq_single
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.error.return, weight: 1 }
+tags: [error, return, assessment]
+estimatedSeconds: 50
+prompt: 오류를 돌려주는 Go 함수의 관례로 옳은 것은?
+spec:
+  options:
+    - id: a
+      text: '오류는 마지막 반환값으로 두고, 호출한 쪽은 `if err != nil`로 확인해 처리하거나 `return err`로 넘겨요.'
+      rationale: '오류를 마지막에 두고 호출한 쪽에서 `err != nil`로 확인하는 것이 Go의 관례이에요.'
+    - id: b
+      text: '오류 상황에서는 `panic`으로 멈추는 것이 관례예요.'
+      misconception: go.mc.error-panic-instead
+      rationale: '보통은 `error`를 반환해 호출한 쪽이 처리하게 해요. `panic`은 정말 복구할 수 없는 경우에만 써요.'
+    - id: c
+      text: '오류를 돌려줘도 확인하지 않으면 Go가 자동으로 panic을 내요.'
+      misconception: go.mc.error-unchecked
+      rationale: '반환된 오류는 확인하지 않아도 아무 일도 일어나지 않아요. `if err != nil`로 직접 확인해요.'
+    - id: d
+      text: '오류는 첫 번째 반환값으로 두고 성공한 값은 마지막에 둬요.'
+      rationale: 'Go 관례는 성공 값을 먼저, `error`를 마지막에 두는 것이에요.'
+  correct: a
+misconceptions: [go.mc.error-panic-instead, go.mc.error-unchecked]
+hints:
+  - 'Go 함수가 `(값, error)`를 돌려줄 때 `error`는 몇 번째에 두나요?'
+  - '호출한 쪽은 오류가 있는지 확인하고 처리하거나 호출자에게 넘겨요.'
+  - '오류는 마지막 반환값이고 `if err != nil`로 확인해요.'
+explanation: |
+  정답은 오류를 마지막 반환값으로 두고 호출한 쪽이 `if err != nil`로 확인한다는 설명이에요.
+
+  Go에서는 `(값, error)`처럼 오류를 마지막 반환값으로 두고, 호출한 쪽은 `if err != nil`로 확인해 처리하거나 `return err`로 넘겨요. 오류를 확인하지 않아도 자동으로 panic이 나지 않고, 오류 상황에서 무조건 panic을 내는 것도 관례가 아니에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

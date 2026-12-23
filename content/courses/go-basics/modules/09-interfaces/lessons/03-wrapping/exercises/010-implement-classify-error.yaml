@@ -1,0 +1,93 @@
+id: go-basics.interfaces.wrapping.implement-classify-error
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.error.wrap, weight: 1 }
+tags: [error, wrap, errors-is, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  `Classify(err error) string` 함수를 완성하세요.
+
+  - `err`가 `nil`이면 `"ok"`
+  - `errors.Is(err, ErrNotFound)`이면 `"not-found: "` 뒤에 `err.Error()`
+  - `errors.Is(err, ErrDenied)`이면 `"denied: "` 뒤에 `err.Error()`
+  - 그 밖의 오류는 `"unknown: "` 뒤에 `err.Error()`
+spec:
+  entry: Classify
+  starter: |
+    package main
+
+    import "errors"
+
+    var (
+    	ErrNotFound = errors.New("찾을 수 없음")
+    	ErrDenied   = errors.New("권한 없음")
+    )
+
+    func Classify(err error) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var (
+    	ErrNotFound = errors.New("찾을 수 없음")
+    	ErrDenied   = errors.New("권한 없음")
+    )
+
+    func Classify(err error) string {
+    	if err == nil {
+    		return "ok"
+    	}
+    	switch {
+    	case errors.Is(err, ErrNotFound):
+    		return fmt.Sprintf("not-found: %s", err.Error())
+    	case errors.Is(err, ErrDenied):
+    		return fmt.Sprintf("denied: %s", err.Error())
+    	default:
+    		return fmt.Sprintf("unknown: %s", err.Error())
+    	}
+    }
+  checks:
+    - id: nil
+      kind: call
+      args: ['nil']
+      want: ['"ok"']
+      description: '`Classify(nil)`은 `"ok"`'
+    - id: not-found
+      kind: call
+      args: ['errors.Join(ErrNotFound)']
+      want: ['"not-found: 찾을 수 없음"']
+    - id: denied
+      kind: call
+      args: ['errors.Join(ErrDenied)']
+      want: ['"denied: 권한 없음"']
+    - id: uses-errors-is
+      kind: source
+      description: '`errors.Is`로 감싼 오류를 확인함'
+      require:
+        - { call: errors.Is }
+    - id: unknown
+      kind: call
+      args: ['errors.New("기타")']
+      want: ['"unknown: 기타"']
+      hidden: true
+misconceptions: []
+hints:
+  - '`err == nil`이면 `"ok"`를 반환해요.'
+  - '`errors.Is(err, ErrNotFound)`와 `errors.Is(err, ErrDenied)`로 감싼 오류도 구별해요.'
+  - '찾은 종류에 따라 `"not-found: "`, `"denied: "`, `"unknown: "` 뒤에 `err.Error()`를 붙여 반환해요.'
+explanation: |
+  `errors.Is`로 감싼 오류까지 확인해 종류별 접두사를 붙이면 돼요.
+
+  먼저 `err == nil`이면 `"ok"`를 돌려줘요. `errors.Is(err, ErrNotFound)`가 참이면 `fmt.Sprintf("not-found: %s", err.Error())`를, `errors.Is(err, ErrDenied)`가 참이면 `"denied: "`를 붙여 돌려줘요. 둘 다 아니면 `"unknown: "`을 붙여요. `errors.Is`는 `errors.Join`처럼 오류를 감싼 값에서도 안쪽의 원래 오류를 찾아줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

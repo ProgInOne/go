@@ -1,0 +1,280 @@
+<Section kind="objectives">
+- 인터페이스가 메서드 집합을 정의하고, 타입이 그 메서드를 구현하면 명시적 선언 없이 만족한다는 것을 설명할 수 있어요.
+- `any`에 값을 담고, 인터페이스 변수에 담긴 값의 동적 타입을 이해할 수 있어요.
+- `v, ok := x.(T)` 타입 단언과 타입 switch로 담긴 값을 안전하게 꺼낼 수 있어요.
+- 인터페이스와 타입 단언 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.func.declaration">함수 선언·매개변수·반환값</ConceptLink>
+- <ConceptLink to="go.func.call">여러 매개변수와 함수 호출</ConceptLink>
+</Section>
+
+<Section kind="intro">
+구조체와 메서드를 따로 배웠지만, 여러 타입을 같은 방식으로 다루고 싶을 때가 많아요. 예를 들어 책과 영화가 모두 "설명하기"를 할 수 있다면, 목록에서는 둘을 같은 종류로 묶어 처리하고 싶어요. Go는 이런 약속을 **인터페이스**로 표현해요.
+
+이 단원에서는 <ConceptLink to="go.interface.definition">인터페이스 정의와 암묵적 구현</ConceptLink>, 어떤 값이든 담는 <ConceptLink to="go.interface.any">빈 인터페이스 any와 동적 타입</ConceptLink>, 담긴 값을 꺼내는 <ConceptLink to="go.interface.assert">타입 단언과 타입 switch</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### 인터페이스 정의와 암묵적 구현
+
+인터페이스는 **메서드 집합**을 정의하는 타입이에요. `type Speaker interface { Speak() string }`은 "`Speak() string` 메서드를 가진 타입이면 무엇이든 Speaker로 다룰 수 있다"는 약속이에요.
+
+```go
+type Speaker interface {
+	Speak() string
+}
+
+type Dog struct {
+	Name string
+}
+
+func (d Dog) Speak() string {
+	return d.Name + ": 멍멍"
+}
+
+var s Speaker = Dog{Name: "초코"}
+fmt.Println(s.Speak()) // 초코: 멍멍
+```
+
+여기서 중요한 점은 **암묵적 구현**이에요. Go에는 `implements` 같은 키워드가 없어요. 타입에 인터페이스가 요구하는 메서드를 이름과 시그니처까지 똑같이 구현하면, 선언 없이도 그 인터페이스를 만족해요. `Dog`에 `Speak() int`처럼 반환 타입이 다른 메서드만 있으면 `does not implement Speaker` 컴파일 오류가 나요. 인터페이스 변수에는 그 인터페이스를 만족하는 어떤 타입의 값이든 담을 수 있어요.
+
+### 빈 인터페이스 any와 동적 타입
+
+`any`는 메서드를 하나도 요구하지 않는 빈 인터페이스예요. 그래서 어떤 타입의 값이든 담을 수 있어요.
+
+```go
+var x any = 42
+fmt.Printf("%v %T\n", x, x) // 42 int
+
+x = "go"
+fmt.Printf("%v %T\n", x, x) // go string
+```
+
+인터페이스 변수의 정적 타입은 `any`지만, 담긴 값은 **동적 타입**과 함께 저장돼요. `%T`는 그 동적 타입을 보여 줘요. 다만 `x`를 `any` 타입으로 두면 `x + 1`처럼 원래 타입의 연산을 바로 쓸 수 없어요. 원래 타입이 필요하면 타입 단언으로 꺼내요.
+
+타입이 있는 `nil`을 `any`에 담으면 주의할 점이 있어요.
+
+```go
+var s []int
+var x any = s
+fmt.Println(x == nil) // false
+```
+
+`s`는 nil 슬라이스지만 `x`에는 동적 타입 `[]int`가 들어 있어서 인터페이스 값 자체는 `nil`이 아니에요.
+
+### 타입 단언과 타입 switch
+
+인터페이스 변수에 담긴 값의 동적 타입을 확인하며 꺼낼 때는 **타입 단언** `x.(T)`를 써요.
+
+```go
+var x any = "go"
+
+s, ok := x.(string)
+fmt.Println(s, ok) // go true
+
+n, ok := x.(int)
+fmt.Println(n, ok) // 0 false
+```
+
+`v, ok := x.(T)` 모양은 동적 타입이 `T`와 같으면 `v`에 값, `ok`에 `true`를 줘요. 다르면 `v`에 `T`의 제로 값, `ok`에 `false`를 주고 panic은 나지 않아요. `ok`를 빼고 `n := x.(int)`처럼 쓰면 타입이 맞지 않을 때 panic이 나요.
+
+여러 타입을 나눠 처리할 때는 **타입 switch**를 써요.
+
+```go
+switch v := x.(type) {
+case string:
+	fmt.Println("문자열", v)
+case int:
+	fmt.Println("정수", v)
+default:
+	fmt.Println("기타")
+}
+```
+
+타입 switch는 일치하는 `case` 하나만 실행하고 다음 `case`로 넘어가지 않아요. 각 `case` 안에서 `v`는 그 `case`의 타입을 가져요. `x.(T)`는 값을 다른 타입으로 변환하는 것이 아니라 동적 타입을 확인해 꺼내는 것이라는 점도 기억해요.
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 예측해 보세요.
+
+<RunnableExample id="implicit-implementation" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+type Describer interface {
+	Describe() string
+}
+
+type Book struct {
+	Title string
+}
+
+func (b Book) Describe() string {
+	return "책: " + b.Title
+}
+
+type Movie struct {
+	Name string
+}
+
+func (m Movie) Describe() string {
+	return "영화: " + m.Name
+}
+
+func describeAll(items []Describer) {
+	for _, item := range items {
+		fmt.Println(item.Describe())
+	}
+}
+
+func main() {
+	book := Book{Title: "Go"}
+	movie := Movie{Name: "고퍼"}
+	describeAll([]Describer{book, movie})
+	var d Describer = book
+	fmt.Println(d.Describe())
+}
+```
+
+</RunnableExample>
+
+다음 예제는 `any`에 여러 타입을 담고 타입 단언으로 꺼내는 모습이에요.
+
+<RunnableExample id="any-dynamic-type" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func show(x any) {
+	fmt.Printf("%v (%T)\n", x, x)
+}
+
+func main() {
+	var x any = 42
+	show(x)
+	x = "go"
+	show(x)
+	n, ok := x.(int)
+	fmt.Println(n, ok)
+	s, ok := x.(string)
+	fmt.Println(s, ok)
+}
+```
+
+</RunnableExample>
+
+마지막으로 타입 switch로 여러 타입을 나눠 처리해 봐요.
+
+<RunnableExample id="type-switch" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func kindOf(x any) string {
+	switch v := x.(type) {
+	case int:
+		return fmt.Sprintf("정수 %d", v)
+	case string:
+		return "문자열 " + v
+	case bool:
+		if v {
+			return "참"
+		}
+		return "거짓"
+	default:
+		return "기타"
+	}
+}
+
+func main() {
+	vals := []any{7, "go", true, 3.14}
+	for _, v := range vals {
+		fmt.Println(kindOf(v))
+	}
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`implicit-implementation` 예제부터 따라가 봐요.
+
+1. `Describer` 인터페이스는 `Describe() string` 메서드 하나를 요구해요.
+1. `Book`과 `Movie`는 각각 `Describe() string` 메서드를 구현했어요. 인터페이스 이름을 코드에 적지 않았지만 둘 다 `Describer`를 만족해요.
+1. `describeAll([]Describer{book, movie})`에 두 값을 넘기면 `item.Describe()`가 차례로 실행돼 `책: Go`, `영화: 고퍼`가 출력돼요.
+1. `var d Describer = book`처럼 인터페이스 변수에 담고 `d.Describe()`를 불러도 `책: Go`가 출력돼요.
+
+`any-dynamic-type` 예제에서는 `show(x)`가 `%v`와 `%T`로 값과 동적 타입을 함께 출력해요. 첫 줄은 `42 (int)`, `x = "go"` 뒤 둘째 줄은 `go (string)`이에요. 그다음 `x`에는 문자열이 들어 있으니 `x.(int)`는 `0 false`, `x.(string)`은 `go true`를 출력해요.
+
+`type-switch` 예제에서 `kindOf(7)`은 `int` case에 들어가 `정수 7`을, `"go"`는 `string` case로 `문자열 go`를, `true`는 `bool` case로 `참`을 반환해요. `3.14`는 어느 case에도 맞지 않아 `default`로 가서 `기타`를 반환해요. 출력은 네 줄 `정수 7`, `문자열 go`, `참`, `기타`예요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.interface-explicit-implementation">
+<Wrong>인터페이스를 구현하려면 `type Dog struct implements Speaker`처럼 `implements` 키워드를 써야 한다.</Wrong>
+<Actual>Go 인터페이스는 암묵적으로 구현돼요. 타입의 메서드 집합이 인터페이스가 요구하는 메서드를 모두 갖추면 다른 선언 없이 인터페이스 값으로 쓸 수 있어요.</Actual>
+<Right>인터페이스에 필요한 메서드를 타입에 똑같이 구현하고, 대입하거나 인자로 넘길 때 컴파일러가 만족 여부를 확인하게 해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.interface-method-signature">
+<Wrong>인터페이스가 `Speak() string`을 요구해도 타입에 이름이 `Speak`인 메서드만 있으면 매개변수나 반환 타입이 달라도 인터페이스를 만족한다.</Wrong>
+<Actual>메서드 이름과 매개변수·반환 타입까지 정확히 같아야 해요. `Speak() int`만 구현하면 `does not implement` 컴파일 오류가 나요.</Actual>
+<Right>인터페이스에 적힌 메서드 시그니처를 그대로 보고 타입의 메서드를 맞춰요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.any-loses-dynamic-type">
+<Wrong>값을 `any`에 담으면 원래 타입 정보가 사라져서 다시 원래 타입으로 쓸 수 없다.</Wrong>
+<Actual>인터페이스 변수의 정적 타입은 `any`여도 담긴 값의 동적 타입은 그대로 남아 있어요. 타입 단언이나 타입 switch로 원래 타입을 확인해 꺼낼 수 있어요.</Actual>
+<Right>`any`에 담긴 구체 타입이 필요하면 `v, ok := x.(T)`나 타입 switch로 확인한 뒤 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.any-typed-nil-is-nil">
+<Wrong>`var s []int`처럼 nil인 값을 `any`에 담으면 그 `any` 변수도 `nil`과 같다.</Wrong>
+<Actual>타입이 있는 nil 값을 `any`에 담으면 인터페이스 값은 동적 타입 `[]int`를 가지므로 `nil`이 아니에요. `var s []int; var x any = s`에서 `x == nil`은 `false`예요.</Actual>
+<Right>인터페이스가 비었는지 확인할 때는 `x == nil`의 결과를 보고, nil 슬라이스인지는 꺼낸 뒤 따로 확인해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.assert-without-ok-panics">
+<Wrong>`v := x.(int)`처럼 `ok` 없이 타입 단언을 해도 타입이 맞지 않으면 제로 값이 들어가고 panic은 나지 않는다.</Wrong>
+<Actual>`ok` 없이 쓴 타입 단언은 동적 타입이 맞지 않으면 panic으로 프로그램이 멈춰요. `v, ok := x.(int)`를 쓰면 `ok`가 `false`이고 `v`는 제로 값이 돼요.</Actual>
+<Right>인터페이스에 어떤 타입이 들어 있는지 확실하지 않으면 항상 `v, ok := x.(T)`로 확인해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.assert-converts-type">
+<Wrong>`x.(string)`은 `x`에 담긴 숫자 `42`를 문자열 `"42"`로 변환해 준다.</Wrong>
+<Actual>타입 단언은 값을 다른 타입으로 변환하지 않아요. `x`의 동적 타입이 정확히 단언한 타입인지만 확인해 꺼내요. 숫자를 문자열로 바꾸려면 `strconv.Itoa` 같은 변환을 써요.</Actual>
+<Right>타입 단언은 "이 인터페이스 안에 이 타입이 들어 있나?"를 확인하는 도구로 쓰고, 값 변환은 형 변환이나 `strconv`로 해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+인터페이스는 서로 다른 타입을 같은 방식으로 다룰 때 자주 써요. 로그를 남기는 여러 출력 대상, 다양한 모양의 도형, 여러 저장소 구현처럼 공통 동작을 이름으로 약속해 두면 코드가 구체 타입을 몰라도 동작해요. `any`는 타입이 정해지지 않은 값을 받는 자리(예: `fmt.Println`의 인수)에 쓰이고, 꺼낼 때는 타입 단언이나 타입 switch로 안전하게 확인해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.interfaces.interfaces.check-01-implicit-interface" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 인터페이스 정의와 암묵적 구현, `any`와 동적 타입, 타입 단언과 타입 switch를 확인해요.
+</Section>
+
+<Section kind="summary">
+- 인터페이스는 메서드 집합을 정의하고, 타입이 그 메서드를 시그니처까지 똑같이 구현하면 명시적 선언 없이 만족해요.
+- `any`는 빈 인터페이스라 모든 값을 담을 수 있고, 담긴 값의 동적 타입은 남아 있어요. 타입이 있는 nil을 담으면 인터페이스는 `nil`이 아니에요.
+- `v, ok := x.(T)`는 타입이 다르면 `ok`가 `false`이고 panic이 나지 않아요. `ok`를 빼면 panic이 나며, 타입 switch로 여러 타입을 나눠 처리해요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 `Error() string` 메서드를 가진 특별한 인터페이스인 <ConceptLink to="go.error.interface">error 인터페이스</ConceptLink>와, 오류 값을 만들고 돌려주는 <ConceptLink to="go.error.return">오류 반환 관례</ConceptLink>를 배워요.
+</Section>

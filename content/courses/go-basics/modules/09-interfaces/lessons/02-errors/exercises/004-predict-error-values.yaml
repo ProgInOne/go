@@ -1,0 +1,51 @@
+id: go-basics.interfaces.errors.predict-error-values
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.error.interface, weight: 1 }
+tags: [error, interface, predict-output]
+estimatedSeconds: 75
+prompt: 아래 프로그램이 출력하는 다섯 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrEmpty = errors.New("비어 있음")
+
+    func main() {
+    	err := ErrEmpty
+    	fmt.Println(err)
+    	fmt.Println(err == ErrEmpty)
+    	fmt.Println(err == nil)
+    	var other error = errors.New("비어 있음")
+    	fmt.Println(err == other)
+    	fmt.Println(err.Error() == other.Error())
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '`err`에는 `ErrEmpty`가 그대로 들어 있어요.'
+  - '`other`는 메시지가 같아도 새로 만든 오류 값이에요.'
+  - '`err.Error()`와 `other.Error()`는 문자열이라 메시지가 같으면 서로 같아요.'
+explanation: |
+  출력은 다섯 줄이에요.
+
+  ```text
+  비어 있음
+  true
+  false
+  false
+  true
+  ```
+
+  `err`는 `ErrEmpty`와 같은 오류 값이라서 `err == ErrEmpty`는 `true`, `nil`과 비교하면 `false`예요. `other`는 `errors.New`로 새로 만든 오류라서 메시지가 같아도 `err == other`는 `false`예요. 하지만 `err.Error()`와 `other.Error()`는 둘 다 `"비어 있음"` 문자열이라서 서로 같아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

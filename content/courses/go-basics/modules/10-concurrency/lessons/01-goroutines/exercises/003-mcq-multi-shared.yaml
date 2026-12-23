@@ -1,0 +1,40 @@
+id: go-basics.concurrency.goroutines.mcq-multi-shared
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.goroutine.shared-variable, weight: 1 }
+tags: [goroutine, shared-variable, race]
+estimatedSeconds: 90
+prompt: 고루틴의 클로저와 공유 변수에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: '여러 고루틴이 동기화 없이 같은 변수를 바꾸면 결과가 실행 순서에 따라 달라질 수 있다.'
+    - id: b
+      text: '`go f()`를 먼저 쓰고 `go g()`를 나중에 쓰면 f가 항상 g보다 먼저 실행된다.'
+      misconception: go.mc.goroutine-order-fixed
+      rationale: '고루틴의 실행 순서는 스케줄링에 따라 달라서 코드에 쓴 순서가 보장되지 않아요.'
+    - id: c
+      text: '클로저로 바깥 변수를 붙잡은 고루틴들은 그 변수를 서로 공유한다.'
+    - id: d
+      text: 'Go 런타임이 공유 변수 접근 순서를 알아서 맞춰 데이터 경쟁을 막아 준다.'
+      misconception: go.mc.goroutine-shared-safe
+      rationale: '동기화 없이 같은 변수를 읽고 쓰면 데이터 경쟁이 생겨요. Go가 자동으로 막아 주지 않아요.'
+  correct: [a, c]
+misconceptions: [go.mc.goroutine-order-fixed, go.mc.goroutine-shared-safe]
+hints:
+  - '클로저가 바깥 변수의 값이 아니라 변수 자체를 붙잡는다는 점을 떠올려 보세요.'
+  - '여러 고루틴이 같은 변수를 동시에 바꾸면 어떤 일이 생기는지 생각해 보세요.'
+  - '고루틴의 실행 순서는 정해져 있지 않고, 공유 변수 보호는 직접 해야 해요.'
+explanation: |
+  맞는 설명은 두 가지예요.
+
+  - 여러 고루틴이 동기화 없이 같은 변수를 바꾸면 데이터 경쟁이 생겨 결과가 실행 순서에 따라 달라질 수 있어요.
+  - 클로저는 바깥 변수 자체를 붙잡으므로 여러 고루틴이 그 변수를 함께 읽고 써요.
+
+  고루틴의 실행 순서는 정해져 있지 않고, Go 런타임이 데이터 경쟁을 자동으로 막아 주지도 않아요. 채널이나 뮤텍스로 직접 조율해야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

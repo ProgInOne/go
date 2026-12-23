@@ -1,0 +1,52 @@
+id: go-basics.concurrency.channels.predict-buffer-len-cap
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 여섯 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 3)
+    	fmt.Println(len(ch), cap(ch))
+    	ch <- 10
+    	ch <- 20
+    	fmt.Println(len(ch), cap(ch))
+    	fmt.Println(<-ch)
+    	fmt.Println(len(ch))
+    	close(ch)
+    	v, ok := <-ch
+    	fmt.Println(v, ok)
+    	v, ok = <-ch
+    	fmt.Println(v, ok)
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '빈 채널은 `len`이 0이고 `cap`은 만들 때 정한 3이에요.'
+  - '값을 두 개 보내면 `len`이 2가 되고, 하나를 받으면 다시 1로 줄어요.'
+  - '`close` 뒤에 남은 값 `20`을 받으면 `ok`는 `true`, 그다음 받으면 `0 false`예요.'
+explanation: |
+  출력은 여섯 줄이에요.
+
+  ```text
+  0 3
+  2 3
+  10
+  1
+  20 true
+  0 false
+  ```
+
+  `make(chan int, 3)`은 용량이 3인 채널이라서 처음에는 `len`이 0, `cap`이 3이에요. 값을 두 개 보내면 `len`이 2가 됐다가 `<-ch`로 `10`을 받으면 1로 줄어요. `close(ch)` 뒤에는 버퍼에 남은 `20`을 받으며 `ok`가 `true`이고, 그다음 받으면 채널이 닫혀 있으므로 제로 값 `0`과 `false`가 나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

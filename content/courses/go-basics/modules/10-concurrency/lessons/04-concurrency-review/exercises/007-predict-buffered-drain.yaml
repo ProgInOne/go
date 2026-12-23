@@ -1,0 +1,51 @@
+id: go-basics.concurrency.concurrency-review.predict-buffered-drain
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered, predict-output, assessment]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 다섯 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 2)
+    	ch <- 10
+    	ch <- 20
+    	fmt.Println(len(ch), cap(ch))
+    	fmt.Println(<-ch)
+    	ch <- 30
+    	fmt.Println(len(ch))
+    	close(ch)
+    	for v := range ch {
+    		fmt.Println(v)
+    	}
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '처음에 채널에 두 값을 보내면 버퍼가 가득 차서 `len`과 `cap`이 모두 `2`예요.'
+  - '`<-ch`로 `10`을 꺼내면 자리가 생겨서 `30`을 보낼 수 있어요.'
+  - '`close` 뒤 `range`는 버퍼에 남은 `20`과 `30`을 차례대로 출력해요.'
+explanation: |
+  출력은 다섯 줄이에요.
+
+  ```text
+  2 2
+  10
+  2
+  20
+  30
+  ```
+
+  `make(chan int, 2)`에 `10`, `20`을 보내면 `len`이 2, `cap`이 2예요. `<-ch`로 `10`을 꺼내면 버퍼에 `20` 하나가 남아 `len`이 1이 되고, 그 자리에 `30`을 보내면 다시 `len`이 2가 돼요. `close(ch)` 뒤 `range`는 남은 `20`, `30`을 차례로 받아 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

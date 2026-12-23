@@ -1,0 +1,46 @@
+id: go-basics.interfaces.wrapping.check-01-wrapping
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.error.wrap, weight: 1 }
+tags: [error, wrap, check]
+estimatedSeconds: 45
+prompt: |
+  아래 코드에 대한 설명으로 맞는 것은 무엇인가요?
+
+  ```go
+  var ErrLimit = errors.New("한도 초과")
+  err := fmt.Errorf("주문 실패: %w", ErrLimit)
+  ```
+spec:
+  options:
+    - id: a
+      text: '`errors.Is(err, ErrLimit)`는 `true`이고 `err.Error()`는 `주문 실패: 한도 초과`예요.'
+    - id: b
+      text: '`errors.Is(err, ErrLimit)`는 `false`예요. `err`는 새 오류 값이니까요.'
+      misconception: go.mc.errors-is-ignores-unwrap
+      rationale: '`errors.Is`는 새 오류가 감싼 원래 오류까지 따라가서 찾아요.'
+    - id: c
+      text: '`errors.Is(err, ErrLimit)`는 `true`이고 `err.Error()`는 `주문 실패:`만 담겨요.'
+      misconception: go.mc.wrap-loses-inner-message
+      rationale: '`%w`로 감싼 오류의 `Error()`는 바깥 메시지와 안쪽 메시지를 함께 돌려줘요.'
+    - id: d
+      text: '`%w` 대신 `%v`를 써야 `errors.Is(err, ErrLimit)`가 `true`가 돼요.'
+      misconception: go.mc.wrap-percent-v
+      rationale: '`%v`는 메시지만 넣고 감싸지 않아요. 감싸려면 `%w`를 써야 해요.'
+  correct: a
+misconceptions: [go.mc.errors-is-ignores-unwrap, go.mc.wrap-loses-inner-message, go.mc.wrap-percent-v]
+hints:
+  - '`%w`는 `ErrLimit`을 감싸면서 앞에 `주문 실패: `를 붙여요.'
+  - '`errors.Is`는 감싼 오류 체인을 따라가요.'
+  - '감싼 오류의 `Error()`에는 바깥 메시지와 안쪽 메시지가 함께 나와요.'
+explanation: |
+  정답은 "`errors.Is(err, ErrLimit)`는 `true`이고 `err.Error()`는 `주문 실패: 한도 초과`예요"예요.
+
+  `fmt.Errorf`에서 `%w`를 쓰면 `ErrLimit`을 감싸면서 앞에 `주문 실패: `를 붙인 새 오류를 만들어요. `errors.Is(err, ErrLimit)`는 체인을 따라가 원래 오류를 찾아 `true`를 돌려주고, `Error()`는 `주문 실패: 한도 초과`를 돌려줘요. `%v`는 감싸지 않아 `errors.Is`가 `false`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

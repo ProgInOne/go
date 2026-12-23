@@ -1,0 +1,39 @@
+id: go-basics.concurrency.concurrency-review.mcq-time-after
+type: mcq_single
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.sync.timeout, weight: 1 }
+tags: [time, timeout, assessment]
+estimatedSeconds: 45
+prompt: '`time.After(time.Second)`에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '그 자리에서 1초 동안 실행을 멈춘 뒤 채널을 돌려준다.'
+      misconception: go.mc.after-blocks-like-sleep
+      rationale: '`time.After`는 멈추지 않고 1초 뒤에 값을 보내는 채널을 바로 돌려줘요.'
+    - id: b
+      text: '1초 뒤에 현재 시각을 한 번 보내는 채널을 바로 돌려준다.'
+    - id: c
+      text: '1초 뒤에 채널을 닫아서 다시 받으면 제로 값을 받는다.'
+      misconception: go.mc.after-channel-closed
+      rationale: '채널은 값을 하나 보낼 뿐 닫히지 않아요.'
+    - id: d
+      text: '1초 뒤에 `bool` 값을 보내는 채널을 돌려준다.'
+      rationale: '`time.After`가 돌려주는 채널은 `Time` 값을 보내요.'
+  correct: b
+misconceptions: [go.mc.after-blocks-like-sleep, go.mc.after-channel-closed]
+hints:
+  - '`time.After`가 `time.Sleep`과 어떻게 다른지 떠올려 보세요.'
+  - '`time.After`는 일정 시간 뒤에 값을 보내는 채널을 돌려줘요.'
+  - '채널에는 현재 시각이 한 번 전달되고 닫히지는 않아요.'
+explanation: |
+  정답은 "1초 뒤에 현재 시각을 한 번 보내는 채널을 바로 돌려준다"예요.
+
+  `time.After(time.Second)`는 실행을 멈추지 않고, 1초 뒤에 현재 시각을 한 번 보내는 채널을 바로 돌려줘요. 값을 보낸 뒤 채널이 닫히지는 않아요. 보통 `select`의 `case`로 두어 시간 제한을 만들어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

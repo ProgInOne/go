@@ -1,0 +1,69 @@
+id: go-basics.interfaces.interfaces.fix-interface-signature
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, method-set, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `Dog`이 `Speaker` 인터페이스를 만족해 `멍멍`을 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`Dog does not implement Speaker` 컴파일 오류가 나서 `멍멍`이 출력되지 않아요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Speaker interface {
+    	Speak() string
+    }
+
+    type Dog struct{}
+
+    func (d Dog) Speak() int {
+    	return 1
+    }
+
+    func main() {
+    	var s Speaker = Dog{}
+    	fmt.Println(s.Speak())
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Speaker interface {
+    	Speak() string
+    }
+
+    type Dog struct{}
+
+    func (d Dog) Speak() string {
+    	return "멍멍"
+    }
+
+    func main() {
+    	var s Speaker = Dog{}
+    	fmt.Println(s.Speak())
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "멍멍"
+      description: '`멍멍`이 출력됨'
+  maxEditDistance: 8
+  bugMisconception: go.mc.interface-method-signature
+misconceptions: [go.mc.interface-method-signature]
+hints:
+  - '`Speaker` 인터페이스가 요구하는 메서드의 이름과 반환 타입을 확인해 보세요.'
+  - '`Dog`의 `Speak` 메서드가 `int`를 반환하고 있어서 인터페이스 시그니처와 달라요.'
+  - '`Speak() string`으로 고치고 `return "멍멍"`을 반환해요.'
+explanation: |
+  `Dog`의 `Speak` 메서드 반환 타입을 `string`으로 바꾸면 돼요.
+
+  인터페이스를 만족하려면 메서드 이름뿐 아니라 매개변수와 반환 타입까지 정확히 같아야 해요. `Speaker`는 `Speak() string`을 요구하는데 `Dog`에는 `Speak() int`가 있어서 `Dog does not implement Speaker` 컴파일 오류가 나요. `func (d Dog) Speak() string`으로 고치고 `"멍멍"`을 반환하면 `Dog`이 `Speaker`를 만족해 `멍멍`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

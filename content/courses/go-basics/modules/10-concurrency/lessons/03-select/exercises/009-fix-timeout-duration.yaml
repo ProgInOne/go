@@ -1,0 +1,77 @@
+id: go-basics.concurrency.select.fix-timeout-duration
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.sync.timeout, weight: 1 }
+tags: [time, timeout, select, apply, fix-bug]
+estimatedSeconds: 240
+prompt: '아래 프로그램은 작업이 2초 걸리는데 1초 안에 끝나지 않으면 `시간 초과`를 출력하려고 해요. 그런데 지금은 작업 결과인 `받음: 완료`가 출력돼요. 버그를 고치세요.'
+spec:
+  bugDescription: '`시간 초과`가 출력되어야 하는데 `받음: 완료`가 출력돼요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"time"
+    )
+
+    func main() {
+    	ch := make(chan string)
+    	go func() {
+    		time.Sleep(2 * time.Second)
+    		ch <- "완료"
+    	}()
+    	select {
+    	case msg := <-ch:
+    		fmt.Println("받음:", msg)
+    	case <-time.After(3 * time.Second):
+    		fmt.Println("시간 초과")
+    	}
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"time"
+    )
+
+    func main() {
+    	ch := make(chan string)
+    	go func() {
+    		time.Sleep(2 * time.Second)
+    		ch <- "완료"
+    	}()
+    	select {
+    	case msg := <-ch:
+    		fmt.Println("받음:", msg)
+    	case <-time.After(time.Second):
+    		fmt.Println("시간 초과")
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "시간 초과"
+      description: '`시간 초과`가 출력됨'
+    - id: uses-after
+      kind: source
+      description: '`time.After`로 시간 제한을 둠'
+      require:
+        - { call: time.After }
+  maxEditDistance: 4
+misconceptions: []
+hints:
+  - '작업하는 고루틴은 2초 뒤에 `ch`로 값을 보내요.'
+  - '`time.After`의 시간이 2초보다 길면 작업이 먼저 끝나서 `ch`를 받는 `case`가 실행돼요.'
+  - '`time.After(3 * time.Second)`의 시간을 `time.Second`로 줄여 1초 뒤에 타임아웃이 먼저 실행되게 하세요.'
+explanation: |
+  타임아웃 시간이 작업 시간보다 짧아야 해요.
+
+  작업 고루틴은 `time.Sleep(2 * time.Second)`로 2초 뒤에 `ch`로 값을 보내요. 지금은 `time.After(3 * time.Second)`가 3초라서 2초에 온 `ch` 값을 먼저 받아 `받음: 완료`가 출력돼요. `time.After(time.Second)`로 바꾸면 1초 뒤에 타임아웃 `case`가 먼저 준비되어 `시간 초과`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

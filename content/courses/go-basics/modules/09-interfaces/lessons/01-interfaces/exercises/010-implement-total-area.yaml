@@ -1,0 +1,103 @@
+id: go-basics.interfaces.interfaces.implement-total-area
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  `Shape` 인터페이스(`Area() int`)를 구현한 `Rect`와 `Square`가 있어요. `shapes`를 순회하며 각 도형의 `Area()` 합계를 돌려주는 `TotalArea` 함수를 완성하세요.
+spec:
+  entry: TotalArea
+  starter: |
+    package main
+
+    type Shape interface {
+    	Area() int
+    }
+
+    type Rect struct {
+    	Width  int
+    	Height int
+    }
+
+    func (r Rect) Area() int {
+    	return r.Width * r.Height
+    }
+
+    type Square struct {
+    	Side int
+    }
+
+    func (s Square) Area() int {
+    	return s.Side * s.Side
+    }
+
+    func TotalArea(shapes []Shape) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    type Shape interface {
+    	Area() int
+    }
+
+    type Rect struct {
+    	Width  int
+    	Height int
+    }
+
+    func (r Rect) Area() int {
+    	return r.Width * r.Height
+    }
+
+    type Square struct {
+    	Side int
+    }
+
+    func (s Square) Area() int {
+    	return s.Side * s.Side
+    }
+
+    func TotalArea(shapes []Shape) int {
+    	total := 0
+    	for _, s := range shapes {
+    		total += s.Area()
+    	}
+    	return total
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]Shape{Rect{Width: 2, Height: 3}, Square{Side: 4}}']
+      want: ['22']
+      description: '`Rect(2x3)` 6 + `Square(4)` 16 = 22'
+    - id: empty
+      kind: call
+      args: ['[]Shape{}']
+      want: ['0']
+    - id: uses-range
+      kind: source
+      description: '`range`로 도형 목록을 순회함'
+      require:
+        - { range: true }
+    - id: another
+      kind: call
+      args: ['[]Shape{Rect{Width: 5, Height: 2}, Square{Side: 3}}']
+      want: ['19']
+      hidden: true
+misconceptions: []
+hints:
+  - '`Shape` 인터페이스 변수는 `Area() int`가 있다는 것만 알면 되므로 구체 타입과 상관없이 `s.Area()`를 부를 수 있어요.'
+  - '`total := 0`으로 시작해 `for _, s := range shapes`로 합계를 더해요.'
+  - '반복이 끝나면 `return total`을 써요.'
+explanation: |
+  `shapes`의 각 원소는 `Shape` 인터페이스라서 `s.Area()`를 부르면 원소의 구체 타입(`Rect`나 `Square`)에 구현된 메서드가 실행돼요.
+
+  `total := 0`으로 시작하고 `for _, s := range shapes`로 모든 도형을 돌며 `total += s.Area()`를 해요. `Rect(2x3)`의 넓이는 6, `Square(4)`의 넓이는 16이라서 합계는 22예요. 도형이 없으면 반복이 한 번도 실행되지 않아 0을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,15 @@
+id: go-basics.interfaces.wrapping
+title: 오류 감싸기와 사용자 정의 오류
+summary: fmt.Errorf의 %w로 오류 감싸기와 errors.Is, 사용자 정의 오류 타입과 errors.As, Unwrap과 오류 체인을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 12 }
+concepts:
+  primary: [go.error.wrap, go.error.custom, go.error.unwrap]
+objectives:
+  - fmt.Errorf의 %w로 오류를 감싸고 errors.Is로 원래 오류를 찾을 수 있다.
+  - Error() string을 구현한 사용자 정의 오류 타입을 만들고 errors.As로 꺼낼 수 있다.
+  - errors.Unwrap으로 오류 체인을 한 단계씩 벗기고 체인 전체를 검사하는 방법을 설명할 수 있다.
+  - 오류 감싸기와 사용자 정의 오류 코드의 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

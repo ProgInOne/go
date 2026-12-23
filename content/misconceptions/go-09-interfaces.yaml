@@ -1,0 +1,220 @@
+# Go 오개념
+# 모듈 9. 인터페이스와 오류
+
+# ── interfaces ──
+
+- id: go.mc.interface-explicit-implementation
+  concept: go.interface.definition
+  title: 인터페이스를 implements로 명시해야 한다고 생각함
+  statement: >-
+    인터페이스를 구현하려면 타입 선언에 implements 같은 키워드를 쓰거나 따로 선언해야 한다고
+    생각한다.
+  reality: >-
+    Go 인터페이스는 암묵적으로 구현된다. 타입의 메서드 집합이 인터페이스가 요구하는 메서드를
+    모두 갖추면 별도 선언 없이 그 인터페이스 값으로 쓸 수 있다.
+  remediation:
+    lessonSection: go-basics.interfaces.interfaces#pitfalls
+
+- id: go.mc.interface-method-signature
+  concept: go.interface.definition
+  title: 메서드 이름만 같으면 인터페이스를 만족한다고 생각함
+  statement: >-
+    인터페이스가 `Speak() string`을 요구해도 타입에 이름이 `Speak`인 메서드만 있으면 매개변수나
+    반환 타입이 달라도 인터페이스를 만족한다고 생각한다.
+  reality: >-
+    인터페이스를 만족하려면 메서드 이름과 매개변수·반환 타입까지 정확히 같아야 한다.
+    `Speak() int`를 구현하면 does not implement 컴파일 오류가 난다.
+  remediation:
+    lessonSection: go-basics.interfaces.interfaces#pitfalls
+
+- id: go.mc.any-loses-dynamic-type
+  concept: go.interface.any
+  title: any에 담으면 원래 타입이 사라진다고 생각함
+  statement: >-
+    값을 `any`에 담으면 원래 타입 정보가 사라져서 다시 원래 타입으로 쓸 수 없다고 생각한다.
+  reality: >-
+    인터페이스 변수의 정적 타입은 any여도 담긴 값의 동적 타입은 그대로 남아 있다. 타입 단언이나
+    타입 switch로 동적 타입을 확인해 원래 값을 꺼낼 수 있다.
+  remediation:
+    lessonSection: go-basics.interfaces.interfaces#pitfalls
+
+- id: go.mc.any-typed-nil-is-nil
+  concept: go.interface.any
+  title: nil 값을 any에 담으면 인터페이스도 nil이라고 생각함
+  statement: >-
+    `var s []int`처럼 nil인 값을 `any` 변수에 담으면 그 인터페이스 변수도 `nil`과 같다고
+    생각한다.
+  reality: >-
+    타입이 있는 nil 값을 any에 담으면 인터페이스 값은 동적 타입 `[]int`를 가지므로 nil이 아니다.
+    `var s []int; var x any = s`에서 `x == nil`은 false다.
+  remediation:
+    lessonSection: go-basics.interfaces.interfaces#pitfalls
+
+- id: go.mc.assert-without-ok-panics
+  concept: go.interface.assert
+  title: ok 없는 타입 단언이 실패하면 제로 값이 돌아온다고 생각함
+  statement: >-
+    `v := x.(int)`처럼 ok를 받지 않고 타입 단언을 해도 동적 타입이 다르면 제로 값이 들어가고
+    panic은 나지 않는다고 생각한다.
+  reality: >-
+    ok 없이 쓴 타입 단언은 동적 타입이 맞지 않으면 panic으로 프로그램이 멈춘다. 안전하게 꺼내려면
+    `v, ok := x.(int)`를 쓰고 ok가 true인지 확인한다.
+  remediation:
+    lessonSection: go-basics.interfaces.interfaces#pitfalls
+
+- id: go.mc.assert-converts-type
+  concept: go.interface.assert
+  title: 타입 단언이 값을 다른 타입으로 변환한다고 생각함
+  statement: >-
+    `x.(string)`은 x에 담긴 숫자 `42`를 문자열 `"42"`로 변환해 준다고 생각한다.
+  reality: >-
+    타입 단언은 값을 다른 타입으로 변환하지 않는다. x의 동적 타입이 정확히 단언한 타입인지만
+    확인해 꺼낸다. 숫자를 문자열로 바꾸려면 `strconv.Itoa` 같은 변환을 쓴다.
+  remediation:
+    lessonSection: go-basics.interfaces.interfaces#pitfalls
+
+# ── errors ──
+
+- id: go.mc.error-is-string
+  concept: go.error.interface
+  title: error를 문자열처럼 비교한다고 생각함
+  statement: >-
+    `error`는 문자열이라서 `err == "실패"`처럼 문자열과 직접 비교할 수 있다고 생각한다.
+  reality: >-
+    error는 `Error() string` 메서드를 가진 인터페이스다. 문자열 상수와 비교하면 cannot
+    convert (untyped string constant) to type interface{Error() string}, 문자열 변수와
+    비교하면 mismatched types error and string 컴파일 오류가 나고, 오류 비교는 `err != nil`이나
+    errors.Is를 쓴다.
+  remediation:
+    lessonSection: go-basics.interfaces.errors#pitfalls
+
+- id: go.mc.error-not-customizable
+  concept: go.error.interface
+  title: 직접 만든 타입은 error로 쓸 수 없다고 생각함
+  statement: >-
+    error는 표준 라이브러리에서 만든 타입이라서 직접 만든 타입은 error 값으로 쓸 수 없다고
+    생각한다.
+  reality: >-
+    `Error() string` 메서드를 구현한 타입이면 어떤 타입이든 암묵적으로 error 인터페이스를
+    만족한다. 그래서 사용자 정의 오류 타입을 만들 수 있다.
+  remediation:
+    lessonSection: go-basics.interfaces.errors#pitfalls
+
+- id: go.mc.errors-new-equal-by-message
+  concept: go.error.create
+  title: errors.New로 만든 오류는 메시지가 같으면 같다고 생각함
+  statement: >-
+    `a := errors.New("실패")`와 `b := errors.New("실패")`는 메시지가 같으므로 `a == b`가
+    true라고 생각한다.
+  reality: >-
+    errors.New는 호출할 때마다 새 오류 값을 만든다. 메시지가 같아도 서로 다른 값이라서
+    `a == b`는 false이고, `a.Error() == b.Error()`는 true다.
+  remediation:
+    lessonSection: go-basics.interfaces.errors#pitfalls
+
+- id: go.mc.errorf-returns-string
+  concept: go.error.create
+  title: fmt.Errorf가 문자열을 반환한다고 생각함
+  statement: >-
+    `fmt.Errorf`는 `fmt.Sprintf`처럼 서식으로 만든 문자열을 반환한다고 생각한다.
+  reality: >-
+    fmt.Errorf는 서식을 적용한 `error` 값을 반환한다. 문자열이 필요하면 `Error()`를 부르거나
+    fmt.Sprintf를 쓰고, 오류로 돌려줄 때는 fmt.Errorf를 쓴다.
+  remediation:
+    lessonSection: go-basics.interfaces.errors#pitfalls
+
+- id: go.mc.error-panic-instead
+  concept: go.error.return
+  title: 오류 상황에서는 panic으로 멈추는 것이 관례라고 생각함
+  statement: >-
+    함수 안에서 문제를 발견하면 error를 반환하지 않고 panic으로 프로그램을 멈추는 것이 Go의
+    기본 관례라고 생각한다.
+  reality: >-
+    Go에서는 오류를 값으로 반환해 호출한 쪽이 처리하게 하는 것이 관례다. panic은 프로그램이
+    계속 실행되기 어려운 예외적인 상황에만 쓴다.
+  remediation:
+    lessonSection: go-basics.interfaces.errors#pitfalls
+
+- id: go.mc.error-unchecked
+  concept: go.error.return
+  title: error를 확인하지 않아도 자동으로 panic한다고 생각함
+  statement: >-
+    `v, err := f()`에서 err를 확인하지 않고 v만 쓰면, 오류일 때 Go가 자동으로 panic을 낸다고
+    생각한다.
+  reality: >-
+    error를 확인하지 않으면 오류가 있어도 프로그램은 제로 값과 함께 계속 실행된다. 호출한 쪽이
+    `if err != nil`로 직접 확인하고 처리하거나 반환해야 한다.
+  remediation:
+    lessonSection: go-basics.interfaces.errors#pitfalls
+
+# ── wrapping ──
+
+- id: go.mc.wrap-percent-v
+  concept: go.error.wrap
+  title: '%v로 서식을 맞춰도 오류를 감싼다고 생각함'
+  statement: >-
+    `fmt.Errorf("실패: %v", err)`처럼 `%v`를 쓰거나 문자열을 붙여도 `errors.Is`로 원래 오류를
+    찾을 수 있다고 생각한다.
+  reality: >-
+    원래 오류를 감싸 체인에 남기려면 `%w`를 써야 한다. `%v`는 오류 메시지를 문자열로 넣기만 해서
+    errors.Is로 원래 오류를 찾지 못한다.
+  remediation:
+    lessonSection: go-basics.interfaces.wrapping#pitfalls
+
+- id: go.mc.errors-is-ignores-unwrap
+  concept: go.error.wrap
+  title: errors.Is가 ==로만 비교한다고 생각함
+  statement: >-
+    `errors.Is(err, target)`은 `err == target`과 같아서 감싼 오류 안쪽의 원래 오류는 찾지
+    못한다고 생각한다.
+  reality: >-
+    errors.Is는 오류가 같거나 오류 체인의 Unwrap을 따라가며 target과 같은 오류를 찾는다. %w로
+    감싼 오류도 errors.Is로 찾을 수 있다.
+  remediation:
+    lessonSection: go-basics.interfaces.wrapping#pitfalls
+
+- id: go.mc.as-needs-pointer-target
+  concept: go.error.custom
+  title: errors.As에 오류 변수를 그대로 넘긴다고 생각함
+  statement: >-
+    `var target *MyError` 뒤에 `errors.As(err, target)`처럼 값을 그대로 넘긴다고 생각한다.
+  reality: >-
+    errors.As의 두 번째 인자는 결과를 받을 변수의 포인터여야 한다. `errors.As(err, &target)`처럼
+    주소를 넘겨야 target에 구체 타입의 오류가 들어간다.
+  remediation:
+    lessonSection: go-basics.interfaces.wrapping#pitfalls
+
+- id: go.mc.custom-error-string-method
+  concept: go.error.custom
+  title: String() string 메서드를 구현하면 error가 된다고 생각함
+  statement: >-
+    사용자 정의 타입에 `String() string` 메서드만 구현하면 error 값으로 쓸 수 있다고 생각한다.
+  reality: >-
+    error 인터페이스가 요구하는 메서드는 `Error() string`이다. `String() string`이 아니라
+    `Error() string`을 구현해야 error를 만족한다.
+  remediation:
+    lessonSection: go-basics.interfaces.wrapping#pitfalls
+
+- id: go.mc.unwrap-only-one-level
+  concept: go.error.unwrap
+  title: errors.Unwrap이 체인 끝까지 벗긴다고 생각함
+  statement: >-
+    `err := fmt.Errorf("위: %w", fmt.Errorf("중간: %w", root))`에서 `errors.Unwrap(err)`을 한 번
+    부르면 root까지 꺼낸다고 생각한다.
+  reality: >-
+    errors.Unwrap은 바로 한 단계 안쪽 오류만 돌려준다. 체인이 두 단계 이상이면 반복해서 벗기거나
+    errors.Is·errors.As를 쓴다.
+  remediation:
+    lessonSection: go-basics.interfaces.wrapping#pitfalls
+
+- id: go.mc.wrap-loses-inner-message
+  concept: go.error.unwrap
+  title: '%w로 감싸면 안쪽 오류 메시지가 사라진다고 생각함'
+  statement: >-
+    `fmt.Errorf("바깥: %w", inner)`로 감싸면 `Error()`는 "바깥: "만 돌려주고 inner의 메시지는
+    사라진다고 생각한다.
+  reality: >-
+    %w로 감싼 오류의 Error()는 바깥 메시지 뒤에 `: `와 안쪽 오류 메시지를 이어서 돌려준다. 안쪽
+    오류는 체인에도 그대로 남는다.
+  remediation:
+    lessonSection: go-basics.interfaces.wrapping#pitfalls

@@ -1,0 +1,38 @@
+id: go-basics.concurrency.channels.fill-channel-ops
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 말을 채워, 비버퍼 채널을 만들고 다른 고루틴이 보낸 값을 받아 출력하는 코드 조각으로 만드세요.
+spec:
+  mode: text
+  template: |
+    ch := make({{blank:type}} int)
+    go func() {
+    	ch <- 7
+    }()
+    v := {{blank:recv}}ch
+    fmt.Println(v)
+  blanks:
+    - id: type
+      accept: ['chan']
+      width: 4
+    - id: recv
+      accept: ['<-']
+      width: 2
+misconceptions: []
+hints:
+  - '채널 타입은 `chan` 뒤에 원소 타입을 적어요.'
+  - '채널에서 값을 받을 때는 채널 이름 앞에 화살표를 써요.'
+  - '빈칸은 차례대로 `chan`, `<-`예요.'
+explanation: |
+  빈칸은 차례대로 `chan`, `<-`예요.
+
+  `make(chan int)`는 용량을 정하지 않은 비버퍼 정수 채널을 만들어요. 고루틴이 `ch <- 7`로 보내면, main의 `v := <-ch`가 받을 준비가 될 때까지 송신이 기다렸다가 값이 건네져요. 그래서 `v`에 `7`이 들어가 `7`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,74 @@
+id: go-basics.concurrency.goroutines.implement-double-all
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: go.goroutine.shared-variable, weight: 1 }
+tags: [goroutine, waitgroup, apply, implement]
+estimatedSeconds: 240
+prompt: |
+  슬라이스 `nums`의 모든 원소를 두 배로 만든 새 슬라이스를 원래 순서대로 돌려주는 `DoubleAll` 함수를 완성하세요.
+
+  원소마다 고루틴을 띄워 자기 인덱스 자리에 결과를 저장하고, `wg`라는 이름의 `sync.WaitGroup`의 `Add`·`Done`·`Wait`로 모두 끝날 때까지 기다리세요.
+spec:
+  entry: DoubleAll
+  starter: |
+    package main
+
+    func DoubleAll(nums []int) []int {
+    	out := make([]int, len(nums))
+    	return out
+    }
+  solution: |
+    package main
+
+    import "sync"
+
+    func DoubleAll(nums []int) []int {
+    	out := make([]int, len(nums))
+    	var wg sync.WaitGroup
+    	for i, n := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			out[idx] = val * 2
+    		}(i, n)
+    	}
+    	wg.Wait()
+    	return out
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['[]int{2, 4, 6}']
+      description: '`DoubleAll([]int{1, 2, 3})`은 `[]int{2, 4, 6}`'
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['[]int{}']
+    - id: uses-waitgroup
+      kind: source
+      description: '`wg`라는 이름의 `sync.WaitGroup`에 `Add`와 `Wait`를 사용하고 `range`로 순회함'
+      require:
+        - { call: wg.Add }
+        - { call: wg.Wait }
+        - { range: true }
+    - id: negative
+      kind: call
+      args: ['[]int{-5, 0, 7}']
+      want: ['[]int{-10, 0, 14}']
+      hidden: true
+misconceptions: []
+hints:
+  - '결과 슬라이스 `out`은 `make([]int, len(nums))`로 만들면 원래 길이만큼의 자리가 생겨요.'
+  - '반복에서 `i`와 `n`을 고루틴 인자로 넘기고, 고루틴 안에서 `out[idx] = val * 2`를 한 뒤 `defer wg.Done()`을 예약해요.'
+  - '`wg.Wait()` 뒤에 `out`을 반환하면 인덱스 순서 그대로 결과가 담겨 있어요.'
+explanation: |
+  고루틴마다 자기 인덱스 자리에 두 배 값을 쓰고 `wg.Wait()`로 기다린 뒤 `out`을 반환하면 돼요.
+
+  `out := make([]int, len(nums))`로 결과 자리를 만들고, `for i, n := range nums`로 각 원소를 꺼내요. `wg.Add(1)` 뒤 `go func(idx, val int)`에 `(i, n)`을 넘겨 고루틴이 `out[idx] = val * 2`를 쓰게 해요. 고루틴은 `defer wg.Done()`으로 끝을 알리고, `wg.Wait()` 뒤에 `out`을 반환하면 고루틴 실행 순서와 상관없이 `[2 4 6]`처럼 원래 순서대로 담겨요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

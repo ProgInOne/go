@@ -1,0 +1,59 @@
+id: go-basics.concurrency.concurrency-review.predict-assert-switch
+type: predict_output
+difficulty: 2
+usage: assessment
+concepts:
+  - { id: go.interface.assert, weight: 1 }
+tags: [interface, assert, predict-output, assessment]
+estimatedSeconds: 70
+prompt: 아래 프로그램이 출력하는 다섯 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func describe(x any) string {
+    	switch v := x.(type) {
+    	case int:
+    		return fmt.Sprintf("int %d", v+1)
+    	case string:
+    		return fmt.Sprintf("string %s!", v)
+    	default:
+    		return "other"
+    	}
+    }
+
+    func main() {
+    	xs := []any{4, "go", true}
+    	for _, x := range xs {
+    		fmt.Println(describe(x))
+    	}
+    	n, ok := xs[0].(int)
+    	fmt.Println(n, ok)
+    	_, ok = xs[1].(int)
+    	fmt.Println(ok)
+    }
+  answerKind: output
+misconceptions: [go.mc.assert-without-ok-panics, go.mc.assert-converts-type]
+hints:
+  - '타입 switch는 `x`에 담긴 동적 타입에 맞는 `case`를 실행해요.'
+  - '`xs[0]`은 `int`, `xs[1]`은 `string`, `xs[2]`는 `bool`이에요.'
+  - '`v, ok := x.(T)`는 타입이 맞으면 `ok`가 `true`, 아니면 `false`이고 panic이 나지 않아요.'
+explanation: |
+  출력은 다섯 줄이에요.
+
+  ```text
+  int 5
+  string go!
+  other
+  4 true
+  false
+  ```
+
+  `4`는 `int` case에서 `v+1`이 `5`가 되어 `int 5`, `"go"`는 `string go!`, `true`는 해당 case가 없어 `other`가 출력돼요. `xs[0].(int)`은 `4 true`, `xs[1].(int)`은 타입이 맞지 않아 `ok`가 `false`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

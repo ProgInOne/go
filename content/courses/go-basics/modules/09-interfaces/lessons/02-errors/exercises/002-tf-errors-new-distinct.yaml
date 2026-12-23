@@ -1,0 +1,26 @@
+id: go-basics.interfaces.errors.tf-errors-new-distinct
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.error.create, weight: 1 }
+tags: [error, errors-new]
+estimatedSeconds: 30
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`a := errors.New("실패")`와 `b := errors.New("실패")`는 같은 메시지지만 `a == b`는 `false`다.'
+  answer: true
+  misconceptionIfWrong: go.mc.errors-new-equal-by-message
+misconceptions: [go.mc.errors-new-equal-by-message]
+hints:
+  - '`errors.New`는 부를 때마다 새 오류 값을 만들어요.'
+  - '메시지가 같아도 서로 다른 값이면 `==`는 `false`예요.'
+  - '`a.Error()`와 `b.Error()`는 같지만 `a`와 `b` 자체는 다른 오류 값이에요.'
+explanation: |
+  맞는 설명이에요.
+
+  `errors.New`는 호출할 때마다 새 오류 값을 만들어요. 그래서 메시지가 같아도 `a`와 `b`는 서로 다른 값이라서 `a == b`는 `false`예요. 메시지만 비교하면 `a.Error() == b.Error()`가 `true`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

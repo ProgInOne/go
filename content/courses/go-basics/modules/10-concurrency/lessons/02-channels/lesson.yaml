@@ -1,0 +1,15 @@
+id: go-basics.concurrency.channels
+title: 채널
+summary: 비버퍼 채널의 송신·수신과 기다림, 버퍼 채널의 용량과 가득 참·빈 상태, close와 range 채널·수신 v, ok를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 12 }
+concepts:
+  primary: [go.channel.unbuffered, go.channel.buffered, go.channel.close-range]
+objectives:
+  - 비버퍼 채널의 송신과 수신이 서로 만날 때까지 기다린다는 것을 설명할 수 있다.
+  - 버퍼 채널의 용량과 len·cap, 버퍼가 가득 찼을 때의 동작을 예측할 수 있다.
+  - close와 range, 수신 v, ok로 닫힌 채널을 구분해 다룰 수 있다.
+  - 채널 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

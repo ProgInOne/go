@@ -1,0 +1,245 @@
+<Section kind="objectives">
+- `go` 문으로 새 고루틴을 시작하고, `go` 문이 기다리지 않고 다음 줄로 넘어간다는 것을 설명할 수 있어요.
+- `sync.WaitGroup`의 `Add`·`Done`·`Wait`로 고루틴이 모두 끝날 때까지 기다릴 수 있어요.
+- 클로저와 공유 변수, 실행 순서가 정해지지 않는 이유를 이해하고 결과를 안전하게 모을 수 있어요.
+- 고루틴 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.func.declaration">함수 선언·매개변수·반환값</ConceptLink>
+- <ConceptLink to="go.func.call">여러 매개변수와 함수 호출</ConceptLink>
+- <ConceptLink to="go.func.closures">익명 함수와 클로저</ConceptLink>
+- <ConceptLink to="go.func.defer-order">defer 실행 순서와 인수 평가</ConceptLink>
+</Section>
+
+<Section kind="intro">
+지금까지 작성한 프로그램은 한 번에 한 줄씩 차례대로 실행됐어요. 여러 작업을 동시에 진행하고 싶을 때 Go에서는 **고루틴**을 써요. 고루틴은 Go 런타임이 관리하는 가벼운 실행 흐름이고, `go` 문으로 함수 호출을 새 고루틴에서 시작할 수 있어요.
+
+이 단원에서는 <ConceptLink to="go.goroutine.go-statement">고루틴과 `go` 문</ConceptLink>, 고루틴이 끝날 때까지 기다리는 <ConceptLink to="go.goroutine.waitgroup">`sync.WaitGroup`</ConceptLink>, 그리고 고루틴이 클로저와 변수를 공유할 때 생기는 <ConceptLink to="go.goroutine.shared-variable">데이터 경쟁과 실행 순서의 비결정성</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 고루틴과 go 문
+
+함수 호출 앞에 `go`를 붙이면 그 호출이 새 고루틴에서 시작돼요.
+
+```go
+go worker()
+```
+
+<ConceptLink to="go.goroutine.go-statement">`go` 문</ConceptLink>은 새 고루틴을 만드는 데서 끝나요. 함수가 끝나기를 기다리지 않고 바로 다음 줄로 넘어가요. 그래서 `go` 문 뒤에 있는 코드가 고루틴 안의 코드보다 먼저 실행될 수 있어요.
+
+또 하나 중요한 점은 **`main` 함수가 끝나면 프로그램이 끝난다**는 거예요. Go 런타임은 다른 고루틴이 끝날 때까지 기다려 주지 않아요. `go`로 띄운 고루틴도 동시에 실행되면 편하지만, 지금은 아무 동기화 없이 띄운 고루틴은 너무 일찍 끝나는 문제가 생길 수 있어요. `go` 문으로 띄운 함수 호출의 반환값은 받을 수 없어요(버려져요). 고루틴의 결과는 나중에 배우는 채널이나 공유 변수로 주고받아요.
+
+### sync.WaitGroup으로 고루틴 기다리기
+
+고루틴이 모두 끝날 때까지 기다리려면 `sync` 패키지의 <ConceptLink to="go.goroutine.waitgroup">`WaitGroup`</ConceptLink>을 써요.
+
+- `wg.Add(n)`은 기다릴 고루틴 수를 카운터에 더해요.
+- 고루틴이 끝나면 `wg.Done()`으로 카운터를 1 줄여요.
+- `wg.Wait()`는 카운터가 0이 될 때까지 멈춰서 기다려요.
+
+```go
+var wg sync.WaitGroup
+wg.Add(1)
+go func() {
+	defer wg.Done()
+	fmt.Println("고루틴 작업")
+}()
+wg.Wait()
+fmt.Println("끝")
+```
+
+`Add`는 고루틴을 띄우기 **전에** 불러야 해요. 고루틴 안에서 `Add`를 부르면 `wg.Wait()`가 먼저 실행되어 카운터가 0인 채로 기다림이 끝나 버릴 수 있어요. 그리고 `Done`은 고루틴 안에서 `defer wg.Done()`으로 적어 두면, 고루틴이 어떤 경로로 끝나더라도 카운터를 줄여요.
+
+### 고루틴과 클로저·공유 변수
+
+<ConceptLink to="go.goroutine.shared-variable">클로저</ConceptLink>는 바깥 변수의 값을 복사하지 않고 변수 자체를 붙잡아요. 그래서 여러 고루틴이 같은 변수를 읽고 쓰면 서로 영향을 줘요.
+
+```go
+total := 0
+for _, n := range []int{1, 2, 3} {
+	wg.Add(1)
+	go func(v int) {
+		defer wg.Done()
+		total += v
+	}(n)
+}
+wg.Wait()
+fmt.Println(total)
+```
+
+위 코드는 겉으로 보기에는 `6`이 나올 것 같지만, `total += v`는 값을 읽고, 더하고, 다시 쓰는 여러 단계예요. 두 고루틴이 같은 시점에 `total`을 읽으면 한쪽의 증가가 사라질 수 있어요. 이렇게 동기화 없이 여러 고루틴이 같은 변수를 읽고 쓰는 상태를 **데이터 경쟁**이라고 해요. 이 단원 뒤에서 배우는 채널이나 `sync.Mutex`로 접근을 조율하면 데이터 경쟁을 막을 수 있어요.
+
+고루틴의 실행 순서도 정해져 있지 않아요. `go f()`를 먼저 쓰고 `go g()`를 나중에 썼다고 해서 `f`가 항상 먼저 실행되는 것은 아니에요. 결과를 정해진 순서로 모으고 싶다면 각 고루틴이 자기 자리에만 값을 쓰고, `Wait`로 모두 끝난 뒤에 출력해요.
+
+```go
+results := make([]int, 3)
+for i, n := range []int{2, 3, 4} {
+	wg.Add(1)
+	go func(idx, val int) {
+		defer wg.Done()
+		results[idx] = val * val
+	}(i, n)
+}
+wg.Wait()
+fmt.Println(results) // [4 9 16]
+```
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="goroutine-slots" lang="go" predict>
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	words := []string{"go", "goroutine", "sync"}
+	out := make([]string, len(words))
+	var wg sync.WaitGroup
+	for i, w := range words {
+		wg.Add(1)
+		go func(idx int, s string) {
+			defer wg.Done()
+			out[idx] = fmt.Sprintf("%d:%s", idx, s)
+		}(i, w)
+	}
+	wg.Wait()
+	fmt.Println(out)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="goroutine-wait" lang="go" predict>
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	fmt.Println("시작")
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		fmt.Println("고루틴 작업")
+	}()
+	wg.Wait()
+	fmt.Println("끝")
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="goroutine-double" lang="go" predict>
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	doubled := make([]int, 4)
+	var wg sync.WaitGroup
+	for i := 1; i <= 4; i++ {
+		wg.Add(1)
+		go func(n int) {
+			defer wg.Done()
+			doubled[n-1] = n * 2
+		}(i)
+	}
+	wg.Wait()
+	fmt.Println(doubled)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`goroutine-slots` 예제부터 따라가 봐요.
+
+1. `words`는 문자열 세 개를 담은 슬라이스예요. `out`은 결과를 담을 빈 문자열 슬라이스로 길이가 3이에요.
+2. `for i, w := range words`로 인덱스 `i`와 값 `w`를 꺼내요. `wg.Add(1)`로 기다릴 고루틴 수를 하나 늘리고, `go func(idx int, s string)`를 인자 `(i, w)`와 함께 시작해요.
+3. 각 고루틴은 `defer wg.Done()`을 예약하고 `out[idx]`에 `"인덱스:값"` 문자열을 써요. 고루틴마다 다른 인덱스에 쓰기 때문에 서로 덮어쓰지 않아요.
+4. `wg.Wait()`가 세 고루틴의 `Done`을 모두 기다린 뒤 `fmt.Println(out)`이 실행돼서 `[0:go 1:goroutine 2:sync]`가 출력돼요.
+
+`goroutine-wait` 예제는 `시작`을 먼저 출력하고 고루틴을 띄워요. 고루틴이 `고루틴 작업`을 출력하고 `Done`을 부르면, `wg.Wait()`가 풀려 `끝`이 출력돼요. 그래서 `시작`, `고루틴 작업`, `끝` 순서로 세 줄이 나와요.
+
+`goroutine-double` 예제는 `n`이 1부터 4까지 차례대로 들어가서 각 고루틴이 `doubled[n-1]`에 `n * 2`를 써요. 인덱스마다 다른 자리라 결과는 항상 `[2 4 6 8]`이에요. 고루틴이 어떤 순서로 실행되더라도 `wg.Wait()` 뒤에는 모든 자리가 채워져 있어요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.goroutine-blocks">
+<Wrong>`go f()`를 부르면 f가 끝날 때까지 기다렸다가 다음 줄로 넘어간다.</Wrong>
+<Actual>`go` 문은 새 고루틴에서 f 호출을 시작만 하고 바로 다음 줄로 넘어가요. 그래서 실행 순서에 따라 다음 줄의 출력이 먼저 나올 수 있어요.</Actual>
+<Right>고루틴의 결과가 필요하면 `sync.WaitGroup`의 `Wait`나 채널로 기다린 뒤에 사용해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.main-waits-goroutines">
+<Wrong>main 함수가 return하면 다른 고루틴이 모두 끝날 때까지 Go 런타임이 기다려 준다.</Wrong>
+<Actual>main 고루틴이 끝나면 프로그램이 바로 종료돼요. 아직 실행 중이던 고루틴은 결과를 내지 못한 채 멈춰요.</Actual>
+<Right>기다려야 하는 고루틴이 있으면 `wg.Add`로 개수를 세고, `wg.Wait()`로 모두 끝날 때까지 기다려요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.waitgroup-no-wait">
+<Wrong>`wg.Add`와 `wg.Done`만 해 두면 `wg.Wait`를 부르지 않아도 고루틴이 끝날 때까지 기다릴 수 있다.</Wrong>
+<Actual>`Wait`는 카운터가 0이 될 때까지 기다리는 호출이에요. `Wait`를 부르지 않으면 main은 다음 줄로 넘어가고 고루틴이 끝나기 전에 종료될 수 있어요.</Actual>
+<Right>고루틴을 모두 띄운 뒤에는 반드시 `wg.Wait()`를 불러요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.waitgroup-add-inside-goroutine">
+<Wrong>`go func() { wg.Add(1); ...; wg.Done() }()`처럼 고루틴 안에서 `Add`를 불러도 된다.</Wrong>
+<Actual>고루틴을 띄운 뒤에는 `wg.Wait()`가 먼저 실행되어 카운터가 0이면 기다림이 바로 끝나 버릴 수 있어요.</Actual>
+<Right>`wg.Add(1)`은 `go` 문으로 고루틴을 띄우기 전에 불러요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.goroutine-shared-safe">
+<Wrong>여러 고루틴이 같은 변수를 동시에 바꿔도 Go가 알아서 안전하게 처리해 준다.</Wrong>
+<Actual>동기화 없이 여러 고루틴이 같은 변수를 읽고 쓰면 데이터 경쟁이 생겨요. `total += v`처럼 보이는 한 줄도 읽기·더하기·쓰기로 나뉘어 중간에 끼어들 수 있어요.</Actual>
+<Right>공유 변수는 채널로 주고받거나, 다음 단원에서 배우는 `sync.Mutex`로 한 번에 한 고루틴만 접근하게 해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.goroutine-order-fixed">
+<Wrong>`go f()`를 먼저 쓰고 `go g()`를 나중에 쓰면 f가 g보다 항상 먼저 실행된다.</Wrong>
+<Actual>고루틴의 실행 순서는 스케줄링에 따라 달라서 보장되지 않아요. 출력 순서를 기대하면 실행할 때마다 결과가 달라질 수 있어요.</Actual>
+<Right>결과를 정해진 순서로 모으려면 인덱스가 있는 슬롯에 각자 쓰고 `Wait`로 기다린 뒤 출력하거나, 채널로 모아 순서대로 처리해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+Go 프로그램에서 고루틴은 서버가 여러 요청을 동시에 처리하거나, 여러 파일·네트워크 작업을 동시에 진행할 때 쓰여요. 고루틴을 띄우는 것만으로는 충분하지 않아요. 결과를 기다려야 하면 `sync.WaitGroup`을 쓰고, 여러 고루틴이 같은 값을 다룬다면 데이터 경쟁이 생기지 않게 조율해야 해요. 출력 순서가 정해져야 하는 결과는 각 고루틴이 자기 자리에만 쓰고 `Wait` 뒤에 순서대로 읽는 식으로 모아요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.concurrency.goroutines.check-go-wait" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 `go` 문, `sync.WaitGroup`, 공유 변수와 실행 순서를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `go` 문은 새 고루틴에서 함수 호출을 시작하고 바로 다음 줄로 넘어가요. `main`이 끝나면 남은 고루틴은 기다리지 않아요.
+- `sync.WaitGroup`은 `Add`로 기다릴 개수를 더하고, 고루틴 안의 `defer wg.Done()`으로 줄이고, `Wait`로 0이 될 때까지 기다려요.
+- 클로저는 바깥 변수를 공유해요. 여러 고루틴이 동기화 없이 같은 변수를 바꾸면 데이터 경쟁이 생기고, 고루틴의 실행 순서는 정해져 있지 않아요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 고루틴 사이에 값을 주고받는 <ConceptLink to="go.channel.unbuffered">비버퍼 채널</ConceptLink>, 용량을 둔 <ConceptLink to="go.channel.buffered">버퍼 채널</ConceptLink>, 그리고 <ConceptLink to="go.channel.close-range">`close`와 `range` 채널</ConceptLink>을 배워요.
+</Section>

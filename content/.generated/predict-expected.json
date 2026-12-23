@@ -1,6 +1,75 @@
 {
   "v": 1,
   "entries": {
+    "go-basics.concurrency.channels.predict-buffer-len-cap": {
+      "inputHash": "4bf166c0cc76fc0b1658300481d1c79e6183d73fa99c9d1afcd28a931351abd8",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "0 3",
+          "2 3",
+          "10",
+          "1",
+          "20 true",
+          "0 false"
+        ]
+      }
+    },
+    "go-basics.concurrency.concurrency-review.predict-assert-switch": {
+      "inputHash": "bad11ee0361731a2105bbc72e6f3824b97a1f6922e19bcc0eec3cfb6b62929d6",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "int 5",
+          "string go!",
+          "other",
+          "4 true",
+          "false"
+        ]
+      }
+    },
+    "go-basics.concurrency.concurrency-review.predict-buffered-drain": {
+      "inputHash": "993d8609a4581e138d3e1b96fbd3e07211fa4df0774434f860a6c58a641a0bd5",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "2 2",
+          "10",
+          "2",
+          "20",
+          "30"
+        ]
+      }
+    },
+    "go-basics.concurrency.concurrency-review.predict-waitgroup-strings": {
+      "inputHash": "82c1a39689281f8b6a3827550790bb18151dfd07d0b8c93559e8b64744b6f80e",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[5=25 6=36 7=49]",
+          "3"
+        ]
+      }
+    },
+    "go-basics.concurrency.goroutines.predict-waitgroup-slots": {
+      "inputHash": "aad4bebb6134455db9965bdeedc0d17c2121d0452621171271af284d6d8e10b1",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[4 9 16]",
+          "3"
+        ]
+      }
+    },
+    "go-basics.concurrency.select.predict-select-ready": {
+      "inputHash": "c308432be090392316c9b7fe74fcaeb50624a600a7976d917e35ef3fd0fb6b8b",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "받음: go"
+        ]
+      }
+    },
     "go-basics.control.if.predict-if-chain": {
       "inputHash": "425851f873faa2a211da8d713365b4c24052e43212c2dcac5918b8f05ffa3f70",
       "expected": {
@@ -57,6 +126,42 @@
         "lines": [
           "3 2",
           "2 1"
+        ]
+      }
+    },
+    "go-basics.interfaces.errors.predict-error-values": {
+      "inputHash": "41f81269290ee6b44890c8706c924cee38b0f1362b0824c131bef2be861b798b",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "비어 있음",
+          "true",
+          "false",
+          "false",
+          "true"
+        ]
+      }
+    },
+    "go-basics.interfaces.interfaces.predict-interface-values": {
+      "inputHash": "0acb630b43c516926690e48f82df9db6069f6b95fa802712ae4119a40e32bcf7",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "초코: 멍멍",
+          "나비: 야옹",
+          "초코: 멍멍"
+        ]
+      }
+    },
+    "go-basics.interfaces.wrapping.predict-wrap-is": {
+      "inputHash": "2f60558f593f9d875cd90de2c898bd165a62101054ef9667d13719a02eb705a5",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "값 12: 범위를 벗어남",
+          "true",
+          "false",
+          "한 번 더: 값 12: 범위를 벗어남"
         ]
       }
     },

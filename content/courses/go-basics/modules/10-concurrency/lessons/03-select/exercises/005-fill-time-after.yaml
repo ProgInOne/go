@@ -1,0 +1,36 @@
+id: go-basics.concurrency.select.fill-time-after
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.sync.timeout, weight: 1 }
+tags: [time, timeout, select]
+estimatedSeconds: 60
+prompt: 빈칸에 알맞은 말을 채워, 채널에 값이 오지 않으면 1초 뒤에 `시간 초과`를 출력하는 `select`로 만드세요.
+spec:
+  mode: text
+  template: |
+    select {
+    case v := <-ch:
+    	fmt.Println("값:", v)
+    case <-time.{{blank:after}}(time.Second):
+    	fmt.Println("시간 초과")
+    }
+  blanks:
+    - id: after
+      accept: ['After']
+      width: 6
+      misconceptionMap: { 'Sleep': go.mc.after-blocks-like-sleep }
+misconceptions: [go.mc.after-blocks-like-sleep]
+hints:
+  - '`time` 패키지에서 일정 시간 뒤에 값을 보내는 채널을 돌려주는 함수를 떠올려 보세요.'
+  - '`time.Sleep`은 그 자리에서 멈추는 함수라 `select`의 `case`에 바로 쓸 수 없어요.'
+  - '빈칸에는 `After`가 들어가 `case <-time.After(time.Second):`가 돼요.'
+explanation: |
+  빈칸은 `After`예요.
+
+  `time.After(time.Second)`는 1초 뒤에 현재 시각을 한 번 보내는 채널을 돌려줘요. 이를 `select`의 `case`로 두면 `ch`에 값이 오면 첫 `case`가 실행되고, 값이 없으면 1초 뒤 두 번째 `case`가 실행되어 `시간 초과`가 출력돼요. `After` 자리에 `Sleep`을 넣으면 `time.Sleep`은 채널을 돌려주지 않아 컴파일되지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

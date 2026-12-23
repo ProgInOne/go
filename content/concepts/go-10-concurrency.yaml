@@ -1,0 +1,80 @@
+# Go 개념
+# 모듈 10. 동시성: goroutines, channels, select
+
+# ── goroutines ──
+
+- id: go.goroutine.go-statement
+  title: 고루틴과 go 문
+  importance: standard
+  summary: '`go 함수호출`처럼 `go` 문을 쓰면 그 호출을 새 고루틴에서 시작해요. `go` 문은 시작만 하고 바로 다음 줄로 넘어가며, `main` 함수가 끝나면 남은 고루틴을 기다리지 않고 프로그램이 종료돼요.'
+  prerequisites: [go.func.declaration, go.func.call]
+  misconceptions: [go.mc.goroutine-blocks, go.mc.main-waits-goroutines]
+  doc: https://go.dev/ref/spec#Go_statements
+
+- id: go.goroutine.waitgroup
+  title: sync.WaitGroup으로 고루틴 기다리기
+  importance: standard
+  summary: '`sync.WaitGroup`의 `Add(n)`으로 기다릴 개수를 더하고, 고루틴이 끝나면 `Done()`을 불러 줄이며, `Wait()`로 카운터가 0이 될 때까지 기다려요. 보통 고루틴을 띄우기 전에 `Add(1)`을 하고 고루틴 안에서 `defer wg.Done()`을 불러요.'
+  prerequisites: [go.goroutine.go-statement, go.func.defer-order]
+  misconceptions: [go.mc.waitgroup-no-wait, go.mc.waitgroup-add-inside-goroutine]
+  doc: https://pkg.go.dev/sync#WaitGroup
+
+- id: go.goroutine.shared-variable
+  title: 고루틴과 클로저·공유 변수
+  importance: standard
+  summary: '고루틴이 클로저로 바깥 변수를 붙잡으면 변수를 복사하지 않고 함께 읽고 써요. 여러 고루틴이 같은 변수를 동시에 바꾸면 결과가 실행 순서에 따라 달라지는 데이터 경쟁이 생기고, 고루틴이 실행되는 순서도 정해져 있지 않아요.'
+  prerequisites: [go.goroutine.go-statement, go.func.closures]
+  misconceptions: [go.mc.goroutine-shared-safe, go.mc.goroutine-order-fixed]
+  doc: https://go.dev/doc/effective_go#concurrency
+
+# ── channels ──
+
+- id: go.channel.unbuffered
+  title: 비버퍼 채널과 송신·수신
+  importance: standard
+  summary: '`make(chan T)`로 만든 비버퍼 채널은 송신 `ch <- v`와 수신 `v := <-ch`가 서로 만날 때까지 양쪽이 멈춰서 기다려요. 그래서 같은 고루틴에서 보내고 바로 받으면 영원히 멈추는 교착이 생겨요.'
+  prerequisites: [go.goroutine.go-statement, go.vars.short-declaration]
+  misconceptions: [go.mc.unbuffered-does-not-block, go.mc.same-goroutine-send-receive]
+  doc: https://go.dev/ref/spec#Channel_types
+
+- id: go.channel.buffered
+  title: 버퍼 채널과 용량
+  importance: standard
+  summary: '`make(chan T, n)`은 용량 `n`짜리 버퍼를 둔 채널을 만들어요. 수신자가 없어도 용량까지는 송신이 바로 끝나고, 버퍼가 가득 차면 다음 송신은 수신자가 생길 때까지 멈춰요. `len(ch)`는 버퍼에 든 값 수, `cap(ch)`는 용량이에요.'
+  prerequisites: [go.channel.unbuffered]
+  misconceptions: [go.mc.buffered-unlimited, go.mc.channel-len-is-cap]
+  doc: https://go.dev/ref/spec#Making_slices_maps_and_channels
+
+- id: go.channel.close-range
+  title: 'close와 range 채널, 수신 v, ok'
+  importance: standard
+  summary: '보내는 쪽에서 `close(ch)`로 채널을 닫으면 더 이상 값을 보낼 수 없어요. 닫힌 채널을 받으면 남은 값을 다 받은 뒤 제로 값과 `ok=false`가 오고, `for v := range ch`는 채널이 닫히면 반복을 끝내요. 닫힌 채널에 송신하면 panic이 나요.'
+  prerequisites: [go.channel.unbuffered, go.range.slice]
+  misconceptions: [go.mc.send-on-closed, go.mc.range-channel-without-close]
+  doc: https://go.dev/ref/spec#Close
+
+# ── select ──
+
+- id: go.channel.select
+  title: select 문과 default
+  importance: standard
+  summary: '`select`는 여러 채널 송신·수신 case 중 지금 준비된 하나를 실행해요. 준비된 case가 여러 개면 그중 하나를 무작위로 고르고, 하나도 준비되지 않았을 때 `default`가 있으면 기다리지 않고 default를 실행해요.'
+  prerequisites: [go.channel.unbuffered, go.channel.buffered]
+  misconceptions: [go.mc.select-default-blocks, go.mc.select-picks-in-order]
+  doc: https://go.dev/ref/spec#Select_statements
+
+- id: go.sync.timeout
+  title: time.After로 시간 제한 두기
+  importance: standard
+  summary: '`time.After(d)`는 `d`가 지난 뒤 현재 시각을 한 번 보내는 채널을 돌려줘요. 이를 `select`의 case로 두면 다른 채널을 기다리다가 시간이 지나면 타임아웃 처리를 할 수 있어요. `time.After` 자체는 기다리지 않고 바로 채널을 돌려줘요.'
+  prerequisites: [go.channel.select]
+  misconceptions: [go.mc.after-blocks-like-sleep, go.mc.after-channel-closed]
+  doc: https://pkg.go.dev/time#After
+
+- id: go.sync.mutex
+  title: sync.Mutex와 데이터 경쟁 방지
+  importance: standard
+  summary: '`sync.Mutex`의 `Lock()`으로 잠그고 `Unlock()`으로 풀어서 한 번에 한 고루틴만 공유 변수를 바꾸게 해요. 공유 변수를 읽고 쓰는 구간을 잠그면 데이터 경쟁을 막을 수 있고, 보통 `Lock()` 바로 뒤에 `defer mu.Unlock()`을 적어요.'
+  prerequisites: [go.goroutine.shared-variable, go.goroutine.waitgroup]
+  misconceptions: [go.mc.mutex-not-needed, go.mc.mutex-unlock-manual]
+  doc: https://pkg.go.dev/sync#Mutex

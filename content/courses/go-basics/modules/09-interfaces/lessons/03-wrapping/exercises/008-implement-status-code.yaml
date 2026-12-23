@@ -1,0 +1,109 @@
+id: go-basics.interfaces.wrapping.implement-status-code
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.error.custom, weight: 1 }
+tags: [error, custom, errors-as, implement]
+estimatedSeconds: 180
+prompt: |
+  `StatusCode(err error) (int, bool)` 함수를 완성하세요.
+
+  오류 체인에 `*HTTPError`가 있으면 그 `Status`와 `true`를 반환하고, 없으면 `0`과 `false`를 반환해요. `err`는 `wrappedError`처럼 다른 오류를 감싼 오류일 수도 있어요.
+spec:
+  entry: StatusCode
+  starter: |
+    package main
+
+    type HTTPError struct {
+    	Status int
+    }
+
+    func (e *HTTPError) Error() string {
+    	return "HTTP 오류"
+    }
+
+    type wrappedError struct {
+    	err error
+    }
+
+    func (w *wrappedError) Error() string {
+    	return "요청 실패: " + w.err.Error()
+    }
+
+    func (w *wrappedError) Unwrap() error {
+    	return w.err
+    }
+
+    func StatusCode(err error) (int, bool) {
+    	return 0, false
+    }
+  solution: |
+    package main
+
+    import "errors"
+
+    type HTTPError struct {
+    	Status int
+    }
+
+    func (e *HTTPError) Error() string {
+    	return "HTTP 오류"
+    }
+
+    type wrappedError struct {
+    	err error
+    }
+
+    func (w *wrappedError) Error() string {
+    	return "요청 실패: " + w.err.Error()
+    }
+
+    func (w *wrappedError) Unwrap() error {
+    	return w.err
+    }
+
+    func StatusCode(err error) (int, bool) {
+    	var target *HTTPError
+    	if errors.As(err, &target) {
+    		return target.Status, true
+    	}
+    	return 0, false
+    }
+  checks:
+    - id: direct
+      kind: call
+      args: ['&HTTPError{Status: 404}']
+      want: ['404', 'true']
+      description: '`&HTTPError{Status: 404}`는 `404, true`'
+    - id: wrapped
+      kind: call
+      args: ['&wrappedError{err: &HTTPError{Status: 500}}']
+      want: ['500', 'true']
+    - id: other
+      kind: call
+      args: ['errors.New("다른 오류")']
+      want: ['0', 'false']
+    - id: uses-errors-as
+      kind: source
+      description: '`errors.As`로 오류 체인에서 `*HTTPError`를 꺼냄'
+      require:
+        - { call: errors.As }
+    - id: nil-error
+      kind: call
+      args: ['nil']
+      want: ['0', 'false']
+      hidden: true
+misconceptions: []
+hints:
+  - '먼저 `var target *HTTPError`로 결과를 받을 포인터 변수를 만들어요.'
+  - '`errors.As(err, &target)`는 오류 체인에서 `*HTTPError`를 찾아 `target`에 넣어요.'
+  - '찾으면 `target.Status, true`를, 못 찾으면 `0, false`를 반환해요.'
+explanation: |
+  `errors.As`로 오류 체인에서 `*HTTPError`를 찾아 `Status`를 꺼내면 돼요.
+
+  `var target *HTTPError`로 변수를 만들고 `errors.As(err, &target)`를 불러요. `err`가 `*HTTPError`이거나 그것을 감싼 `wrappedError`이면 체인을 따라가 `target`에 `*HTTPError`가 들어가요. 찾았으면 `target.Status, true`를 반환하고, 아니면 `0, false`를 반환해요. `errors.As`의 두 번째 인자는 변수의 포인터인 `&target`이어야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

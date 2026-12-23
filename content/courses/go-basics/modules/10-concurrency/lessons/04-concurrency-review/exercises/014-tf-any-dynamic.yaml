@@ -1,0 +1,27 @@
+id: go-basics.concurrency.concurrency-review.tf-any-dynamic
+type: true_false
+difficulty: 1
+usage: assessment
+concepts:
+  - { id: go.interface.any, weight: 1 }
+tags: [interface, any, assessment]
+estimatedSeconds: 40
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`var x any = 42`처럼 `any` 변수에 정수를 담아도 동적 타입은 `int`로 남아 있어서 `v, ok := x.(int)`로 `42`를 꺼낼 수 있다.'
+  answer: true
+  misconceptionIfWrong: go.mc.any-loses-dynamic-type
+misconceptions: [go.mc.any-loses-dynamic-type]
+hints:
+  - '인터페이스 변수에는 값과 함께 그 값의 동적 타입이 저장돼요.'
+  - '`x.(int)`는 `x`에 담긴 값의 동적 타입이 `int`인지 확인해요.'
+  - '`x`에는 정수 `42`가 들어 있으므로 `int` 단언이 성공해요.'
+explanation: |
+  맞는 설명이에요.
+
+  `any`는 빈 인터페이스라서 어떤 값이든 담을 수 있지만, 담긴 값의 동적 타입은 `int`로 남아 있어요. 그래서 `v, ok := x.(int)`를 하면 `v`에 `42`, `ok`에 `true`가 들어가요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

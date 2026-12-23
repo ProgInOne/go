@@ -1,0 +1,79 @@
+id: go-basics.concurrency.select.implement-count-even
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.sync.mutex, weight: 1 }
+tags: [mutex, goroutine, implement]
+estimatedSeconds: 150
+prompt: |
+  슬라이스 `nums`에서 짝수인 원소의 개수를 고루틴으로 나눠 센 뒤 돌려주는 `CountEven` 함수를 완성하세요.
+
+  `range`로 `nums`를 돌며 원소마다 고루틴을 띄워 짝수일 때 공유 변수 `count`를 늘리되, `mu`라는 이름의 `sync.Mutex`로 `Lock`과 `Unlock`을 사용해 보호하고 `wg.Wait()`로 모두 끝날 때까지 기다리세요.
+spec:
+  entry: CountEven
+  starter: |
+    package main
+
+    func CountEven(nums []int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    import "sync"
+
+    func CountEven(nums []int) int {
+    	count := 0
+    	var mu sync.Mutex
+    	var wg sync.WaitGroup
+    	for _, n := range nums {
+    		wg.Add(1)
+    		go func(v int) {
+    			defer wg.Done()
+    			if v%2 == 0 {
+    				mu.Lock()
+    				count++
+    				mu.Unlock()
+    			}
+    		}(n)
+    	}
+    	wg.Wait()
+    	return count
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]int{2, 3, 4, 5, 6}']
+      want: ['3']
+      description: '`CountEven([]int{2, 3, 4, 5, 6})`은 `3`'
+    - id: none
+      kind: call
+      args: ['[]int{1, 3}']
+      want: ['0']
+    - id: uses-mutex
+      kind: source
+      description: '`range`로 돌며 `mu`라는 이름의 뮤텍스에 `Lock`과 `Unlock`을 사용하고 `wg.Wait()`로 기다림'
+      require:
+        - { call: mu.Lock }
+        - { call: mu.Unlock }
+        - { call: wg.Wait }
+        - { range: true }
+    - id: all-even
+      kind: call
+      args: ['[]int{0, 2, 4, 6}']
+      want: ['4']
+      hidden: true
+misconceptions: []
+hints:
+  - '짝수는 `2`로 나눈 나머지가 `0`인 수예요.'
+  - '고루틴이 `count++`를 할 때 여러 고루틴이 동시에 실행되지 않게 `mu.Lock()`과 `mu.Unlock()`으로 감싸요.'
+  - '반복이 끝난 뒤 `wg.Wait()`로 고루틴을 모두 기다리고 `count`를 반환하세요.'
+explanation: |
+  고루틴마다 짝수인지 확인하고, 공유 변수 `count`를 뮤텍스로 보호하며 늘리면 돼요.
+
+  `for _, n := range nums`로 원소를 꺼내 고루틴 안에서 `v%2 == 0`인지 확인해요. 짝수이면 `mu.Lock()`으로 잠그고 `count++`를 한 뒤 `mu.Unlock()`으로 풀어요. 여러 고루틴이 동시에 `count`를 바꾸지 못하게 뮤텍스가 한 번에 하나만 들어가게 해요. `wg.Wait()`로 모두 끝난 뒤 `count`를 반환하면 짝수의 개수가 정확히 나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

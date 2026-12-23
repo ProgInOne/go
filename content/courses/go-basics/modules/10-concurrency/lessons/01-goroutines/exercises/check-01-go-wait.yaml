@@ -1,0 +1,40 @@
+id: go-basics.concurrency.goroutines.check-go-wait
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: go.goroutine.go-statement, weight: 1 }
+tags: [goroutine, waitgroup]
+estimatedSeconds: 40
+prompt: '`go` 문으로 고루틴을 시작하고 `wg.Wait()`로 기다리는 코드에 대한 설명으로 맞는 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`go` 문은 고루틴 함수가 끝날 때까지 기다린 뒤 `wg.Wait()`를 실행한다.'
+      misconception: go.mc.goroutine-blocks
+      rationale: '`go` 문은 기다리지 않고 바로 다음 줄로 넘어가요. 기다리는 것은 `wg.Wait()`예요.'
+    - id: b
+      text: '`go` 문은 새 고루틴에서 함수를 시작하고 바로 다음 줄로 넘어가며, `wg.Wait()`는 `Done`이 모두 불려 카운터가 0이 될 때까지 기다린다.'
+    - id: c
+      text: '`wg.Wait()`를 부르지 않아도 main은 고루틴이 끝날 때까지 기다려 준다.'
+      misconception: go.mc.main-waits-goroutines
+      rationale: 'main이 끝나면 다른 고루틴을 기다리지 않고 프로그램이 종료돼요.'
+    - id: d
+      text: '`wg.Add(1)`는 고루틴 안에서 불러야 안전하다.'
+      misconception: go.mc.waitgroup-add-inside-goroutine
+      rationale: '`Add`는 고루틴을 띄우기 전에 불러야 `Wait`가 일찍 끝나지 않아요.'
+  correct: b
+misconceptions: [go.mc.goroutine-blocks, go.mc.main-waits-goroutines, go.mc.waitgroup-add-inside-goroutine]
+hints:
+  - '`go` 문과 `wg.Wait()`가 각각 무엇을 하는지 떠올려 보세요.'
+  - '`wg.Add`는 고루틴을 띄우기 전에, `wg.Done`은 고루틴 안에서 불러요.'
+  - '`go` 문은 기다리지 않고, `wg.Wait()`가 카운터가 0이 될 때까지 기다려요.'
+explanation: |
+  정답은 "`go` 문은 새 고루틴에서 함수를 시작하고 바로 다음 줄로 넘어가며, `wg.Wait()`는 `Done`이 모두 불려 카운터가 0이 될 때까지 기다린다"예요.
+
+  `go` 문은 고루틴을 시작만 하고 바로 다음 줄로 넘어가요. `wg.Wait()`가 카운터가 0이 될 때까지 기다려 주므로, `wg.Add(1)`은 고루틴을 띄우기 전에 하고 고루틴 안에서 `defer wg.Done()`을 불러요. `wg.Wait()`가 없으면 main이 먼저 끝나 프로그램이 종료될 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

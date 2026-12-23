@@ -1,0 +1,40 @@
+id: go-basics.interfaces.wrapping.mcq-multi-unwrap-chain
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.error.unwrap, weight: 1 }
+tags: [error, unwrap, chain]
+estimatedSeconds: 90
+prompt: 감싼 오류와 `Unwrap`에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: '`errors.Unwrap(err)`은 `err`가 바로 감싼 오류 하나를 돌려줘요.'
+    - id: b
+      text: '더 감싼 오류가 없으면 `errors.Unwrap(err)`은 `nil`을 돌려줘요.'
+    - id: c
+      text: '`errors.Unwrap(outer)`를 한 번 부르면 체인 끝의 원래 오류까지 모두 꺼내요.'
+      misconception: go.mc.unwrap-only-one-level
+      rationale: '`errors.Unwrap`은 한 단계 안쪽 오류만 돌려줘요. 체인 전체는 반복하거나 `errors.Is`·`errors.As`를 써요.'
+    - id: d
+      text: '`fmt.Errorf("바깥: %w", inner)`의 `Error()`는 `inner` 메시지 없이 `바깥:`만 돌려줘요.'
+      misconception: go.mc.wrap-loses-inner-message
+      rationale: '`%w`로 감싼 오류의 `Error()`는 바깥 메시지 뒤에 `: `와 안쪽 메시지를 이어서 돌려줘요.'
+  correct: [a, b]
+misconceptions: [go.mc.unwrap-only-one-level, go.mc.wrap-loses-inner-message]
+hints:
+  - '`errors.Unwrap`이 몇 단계를 벗기는지 생각해 보세요.'
+  - '`errors.Unwrap`은 `Unwrap() error` 메서드가 돌려주는 바로 안쪽 오류 하나만 꺼내요.'
+  - '감싼 오류의 `Error()`에는 바깥 메시지와 안쪽 메시지가 함께 나와요.'
+explanation: |
+  맞는 설명은 두 가지예요.
+
+  - `errors.Unwrap(err)`은 바로 한 단계 안쪽 오류만 돌려줘요.
+  - 더 감싼 오류가 없으면 `nil`을 돌려줘요.
+
+  `errors.Unwrap`은 한 번에 한 단계만 벗기므로 체인이 여러 단계일 때는 반복하거나 `errors.Is`·`errors.As`를 써요. `%w`로 감싼 오류의 `Error()`는 바깥 메시지와 안쪽 메시지를 함께 보여 줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

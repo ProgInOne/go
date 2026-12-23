@@ -1,0 +1,74 @@
+id: go-basics.interfaces.errors.fix-return-error
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.error.return, weight: 1 }
+tags: [error, return, apply, fix-bug]
+estimatedSeconds: 240
+prompt: '아래 프로그램은 `half(-4)`가 오류를 반환해 `오류: 음수는 반으로 나눌 수 없어요`를 출력하려고 해요. 그런데 `결과: 0`까지 출력돼요. 버그를 고치세요.'
+spec:
+  bugDescription: '`오류: 음수는 반으로 나눌 수 없어요`만 출력되어야 하는데 `음수는 반으로 나눌 수 없어요`와 `결과: 0`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func half(n int) (int, error) {
+    	if n < 0 {
+    		fmt.Println("음수는 반으로 나눌 수 없어요")
+    		return 0, nil
+    	}
+    	return n / 2, nil
+    }
+
+    func main() {
+    	v, err := half(-4)
+    	if err != nil {
+    		fmt.Println("오류:", err)
+    		return
+    	}
+    	fmt.Println("결과:", v)
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func half(n int) (int, error) {
+    	if n < 0 {
+    		return 0, errors.New("음수는 반으로 나눌 수 없어요")
+    	}
+    	return n / 2, nil
+    }
+
+    func main() {
+    	v, err := half(-4)
+    	if err != nil {
+    		fmt.Println("오류:", err)
+    		return
+    	}
+    	fmt.Println("결과:", v)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "오류: 음수는 반으로 나눌 수 없어요"
+      description: '`오류: 음수는 반으로 나눌 수 없어요`만 출력됨'
+  maxEditDistance: 25
+misconceptions: []
+hints:
+  - '`half`는 오류 상황에서 호출자에게 `error`를 돌려줘야 해요.'
+  - '함수 안에서 메시지를 출력하고 `nil`을 반환하면 호출자의 `if err != nil`이 실행되지 않아요.'
+  - '`return 0, errors.New("음수는 반으로 나눌 수 없어요")`로 오류를 반환하고 `import "errors"`를 추가하세요.'
+explanation: |
+  `half`가 오류를 직접 출력하고 `nil`을 반환하는 대신, `error`를 만들어 호출자에게 돌려줘야 해요.
+
+  버그 코드는 `fmt.Println`으로 메시지를 출력한 뒤 `return 0, nil`을 해요. 그러면 호출한 쪽의 `err`가 `nil`이라서 `if err != nil` 블록을 건너뛰고 `결과: 0`을 출력해요. `return 0, errors.New("음수는 반으로 나눌 수 없어요")`로 바꾸면 `main`의 `if err != nil`이 실행되어 `오류: 음수는 반으로 나눌 수 없어요`만 출력하고 `return`으로 끝나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

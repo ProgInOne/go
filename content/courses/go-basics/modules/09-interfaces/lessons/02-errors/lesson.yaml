@@ -1,0 +1,15 @@
+id: go-basics.interfaces.errors
+title: error 값
+summary: error 인터페이스와 Error() string, errors.New·fmt.Errorf로 오류 만들기, 오류를 반환하고 확인하는 관례를 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 12 }
+concepts:
+  primary: [go.error.interface, go.error.create, go.error.return]
+objectives:
+  - error가 Error() string 메서드를 가진 인터페이스이고, 직접 만든 타입도 error를 만족할 수 있다는 것을 설명할 수 있다.
+  - errors.New와 fmt.Errorf로 오류 값을 만들고, 같은 메시지의 오류 값이 서로 다르다는 것을 구분할 수 있다.
+  - 함수에서 (값, error)로 오류를 반환하고 호출한 쪽에서 if err != nil로 확인할 수 있다.
+  - error를 무시하거나 panic으로 처리하는 코드의 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

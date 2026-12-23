@@ -1,0 +1,57 @@
+id: go-basics.concurrency.select.parsons-mutex-count
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.sync.mutex, weight: 1 }
+tags: [mutex, waitgroup, parsons]
+estimatedSeconds: 120
+prompt: |
+  고루틴 두 개가 뮤텍스로 공유 변수 `count`를 보호하며 하나씩 늘리고, 모두 끝난 뒤 `2`를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  2
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp-fmt, code: 'import "fmt"' }
+    - { id: imp-sync, code: 'import "sync"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: mu, code: 'mu := sync.Mutex{}' }
+    - { id: count, code: 'count := 0' }
+    - { id: wg, code: 'var wg sync.WaitGroup' }
+    - { id: loop, code: 'for i := 0; i < 2; i++ {' }
+    - { id: add, code: 'wg.Add(1)' }
+    - { id: worker, code: 'go func() {' }
+    - { id: done, code: 'defer wg.Done()' }
+    - { id: lock, code: 'mu.Lock()' }
+    - { id: inc, code: 'count++' }
+    - { id: unlock, code: 'mu.Unlock()' }
+    - { id: close-worker, code: '}()' }
+    - { id: close-loop, code: '}' }
+    - { id: wait, code: 'wg.Wait()' }
+    - { id: print, code: 'fmt.Println(count)' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: wrong-inc
+      code: 'count += 2'
+      replaces: inc
+  checks:
+    - id: output
+      kind: stdout
+      text: "2"
+      description: '`2`가 출력됨'
+misconceptions: []
+hints:
+  - '`package`, `import`, `func main` 뼈대와 뮤텍스·WaitGroup 변수를 먼저 놓아요.'
+  - '고루틴 안에서 `defer wg.Done()`을 예약하고, `mu.Lock()`과 `mu.Unlock()` 사이에서 `count++`를 해요.'
+  - '`count++`를 `count += 2`로 바꾸면 두 고루틴이 각각 2씩 늘려 `4`가 출력돼요.'
+explanation: |
+  `package main` → `import "fmt"` → `import "sync"` → `func main() {` → `mu`, `count`, `wg` 준비 → `for` 반복 안에서 `wg.Add(1)`와 고루틴 시작 → 고루틴 안에서 `defer wg.Done()`, `mu.Lock()`, `count++`, `mu.Unlock()` → 반복 끝 → `wg.Wait()` → `fmt.Println(count)` → `}` 순서예요.
+
+  고루틴 두 개가 각각 `count++`를 한 번씩 하되 `mu.Lock()`과 `mu.Unlock()`으로 한 번에 하나만 실행하므로 `count`는 `2`가 돼요. 방해 조각 `count += 2`를 넣으면 `4`가 출력돼서 맞지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

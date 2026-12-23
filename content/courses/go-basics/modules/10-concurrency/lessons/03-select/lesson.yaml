@@ -1,0 +1,15 @@
+id: go-basics.concurrency.select
+title: select와 뮤텍스
+summary: 여러 채널 중 준비된 것을 고르는 select와 default, time.After로 시간 제한을 두는 방법, sync.Mutex로 공유 변수의 데이터 경쟁을 막는 방법을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 12 }
+concepts:
+  primary: [go.channel.select, go.sync.timeout, go.sync.mutex]
+objectives:
+  - select가 준비된 채널 case를 고르고 default가 있을 때 바로 실행하는 방식을 설명할 수 있다.
+  - time.After를 select와 함께 써서 시간 제한과 타임아웃 처리를 만들 수 있다.
+  - sync.Mutex의 Lock·Unlock으로 공유 변수의 데이터 경쟁을 막을 수 있다.
+  - select와 뮤텍스 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
+practice:
+  targetCount: 10

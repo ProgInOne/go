@@ -1,0 +1,52 @@
+id: go-basics.concurrency.goroutines.predict-waitgroup-slots
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: go.goroutine.waitgroup, weight: 1 }
+tags: [goroutine, waitgroup, predict-output]
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	nums := []int{2, 3, 4}
+    	results := make([]int, len(nums))
+    	var wg sync.WaitGroup
+    	for i, n := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			results[idx] = val * val
+    		}(i, n)
+    	}
+    	wg.Wait()
+    	fmt.Println(results)
+    	fmt.Println(len(results))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - '각 고루틴은 `wg.Done()`이 실행되면 카운터를 하나 줄여요.'
+  - '`wg.Wait()`는 세 고루틴이 모두 `Done`을 부를 때까지 기다려요.'
+  - '고루틴마다 `results[idx]`에 서로 다른 자리의 제곱이 들어가요.'
+explanation: |
+  출력은 두 줄이에요.
+
+  ```text
+  [4 9 16]
+  3
+  ```
+
+  `nums`의 세 원소마다 `wg.Add(1)`로 카운터를 늘리고 고루틴을 띄워요. 각 고루틴은 자기 인덱스 자리 `results[idx]`에 `val * val`을 쓰고 `defer wg.Done()`으로 카운터를 줄여요. `wg.Wait()` 뒤에는 모든 자리가 채워져 `[4 9 16]`이 되고, `len(results)`는 `3`이에요. 고루틴의 실행 순서와 상관없이 인덱스가 서로 달라 결과가 정해져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

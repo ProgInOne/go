@@ -1,0 +1,89 @@
+id: go-basics.concurrency.channels.fix-multiple-close
+type: fix_bug
+difficulty: 4
+concepts:
+  - { id: go.channel.close-range, weight: 1 }
+tags: [channel, close, apply, fix-bug]
+estimatedSeconds: 240
+prompt: 아래 프로그램은 세 고루틴이 `10`, `20`, `30`을 보내면 main이 모두 받아 합계 `60`을 출력하려고 해요. 그런데 실행하면 panic으로 멈춰요. 버그를 고치세요.
+spec:
+  bugDescription: '`60`이 출력되어야 하는데 실행하면 panic으로 멈춰요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	ch := make(chan int, 3)
+    	var wg sync.WaitGroup
+    	for i := 1; i <= 3; i++ {
+    		wg.Add(1)
+    		go func(n int) {
+    			defer wg.Done()
+    			ch <- n * 10
+    			close(ch)
+    		}(i)
+    	}
+    	wg.Wait()
+    	total := 0
+    	for v := range ch {
+    		total += v
+    	}
+    	fmt.Println(total)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	ch := make(chan int, 3)
+    	var wg sync.WaitGroup
+    	for i := 1; i <= 3; i++ {
+    		wg.Add(1)
+    		go func(n int) {
+    			defer wg.Done()
+    			ch <- n * 10
+    		}(i)
+    	}
+    	wg.Wait()
+    	close(ch)
+    	total := 0
+    	for v := range ch {
+    		total += v
+    	}
+    	fmt.Println(total)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "60"
+      description: '`60`이 출력됨'
+    - id: closes-once
+      kind: source
+      description: '`close`를 한 번만 부르고 `wg.Wait()`로 모든 송신이 끝난 뒤에 닫고 `range`로 받음'
+      require:
+        - { call: close }
+        - { call: wg.Wait }
+        - { range: true }
+  maxEditDistance: 12
+misconceptions: []
+hints:
+  - '고루틴 세 개가 모두 `close(ch)`를 부르고 있어요. 채널은 한 번만 닫을 수 있어요.'
+  - '`close`는 보내는 일이 모두 끝난 뒤 한 곳에서만 불러야 해요.'
+  - '고루틴 안의 `close(ch)`를 지우고, `wg.Wait()` 뒤에 `close(ch)`를 한 번 부르세요.'
+explanation: |
+  채널은 한 번만 닫을 수 있어서, 여러 고루틴이 각자 `close(ch)`를 부르면 먼저 끝난 고루틴이 채널을 닫은 뒤 다른 고루틴이 닫힌 채널에 보내다 `panic: send on closed channel`이 나거나 `close(ch)`를 하다 `panic: close of closed channel`이 나요.
+
+  고루틴 안의 `close(ch)`를 지우고, 모든 고루틴이 끝난 것을 확인한 `wg.Wait()` 뒤에 `close(ch)`를 한 번만 부르면 돼요. 그러면 버퍼에 쌓인 `10`, `20`, `30`을 `range`로 모두 받아 합계 `60`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

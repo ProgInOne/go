@@ -1,0 +1,40 @@
+id: go-basics.interfaces.errors.mcq-multi-error-return
+type: mcq_multi
+difficulty: 3
+concepts:
+  - { id: go.error.return, weight: 1 }
+tags: [error, return, convention]
+estimatedSeconds: 90
+prompt: Go에서 오류를 반환하고 확인하는 방법에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: '실패할 수 있는 함수는 보통 `(값, error)` 모양으로 `error`를 마지막 반환값에 둬요.'
+    - id: b
+      text: '호출한 쪽은 `if err != nil`로 오류가 있는지 확인해요.'
+    - id: c
+      text: '오류가 나면 함수 안에서 `panic`으로 멈추는 것이 Go의 기본 관례예요.'
+      misconception: go.mc.error-panic-instead
+      rationale: 'Go에서는 오류를 `error` 값으로 반환해 호출한 쪽이 처리하는 것이 관례예요. panic은 예외적인 경우에만 써요.'
+    - id: d
+      text: '`err`를 확인하지 않고 값만 쓰면 오류일 때 Go가 자동으로 panic을 내요.'
+      misconception: go.mc.error-unchecked
+      rationale: '`error`를 확인하지 않으면 오류가 있어도 제로 값으로 프로그램이 계속 실행돼요.'
+  correct: [a, b]
+misconceptions: [go.mc.error-panic-instead, go.mc.error-unchecked]
+hints:
+  - 'Go에서 오류는 값으로 주고받아요.'
+  - '함수의 마지막 반환값에 `error`를 두고, 호출한 쪽이 `nil`인지 확인해요.'
+  - '오류를 무시하면 오류가 있어도 제로 값이 조용히 쓰여요.'
+explanation: |
+  맞는 설명은 두 가지예요.
+
+  - 실패할 수 있는 함수는 보통 `error`를 마지막 반환값에 두어요.
+  - 호출한 쪽은 `if err != nil`로 오류가 있는지 확인해요.
+
+  Go에서는 오류를 반환해 호출한 쪽이 처리하는 것이 관례이고, `err`를 확인하지 않으면 제로 값과 함께 프로그램이 계속 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

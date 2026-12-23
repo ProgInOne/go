@@ -1,0 +1,66 @@
+id: go-basics.concurrency.goroutines.fix-go-call
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.goroutine.go-statement, weight: 1 }
+tags: [goroutine, go-statement, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `worker`를 출력하려고 해요. 그런데 컴파일 오류가 나서 실행되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`worker`가 출력되어야 하는데 컴파일 오류가 나서 실행되지 않아요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	var wg sync.WaitGroup
+    	wg.Add(1)
+    	go func() {
+    		defer wg.Done()
+    		fmt.Println("worker")
+    	}
+    	wg.Wait()
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func main() {
+    	var wg sync.WaitGroup
+    	wg.Add(1)
+    	go func() {
+    		defer wg.Done()
+    		fmt.Println("worker")
+    	}()
+    	wg.Wait()
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "worker"
+      description: '`worker`가 출력됨'
+    - id: compiles
+      kind: compile
+  maxEditDistance: 4
+misconceptions: []
+hints:
+  - '`go` 문 뒤에는 함수 호출 식이 와야 해요.'
+  - '익명 함수 리터럴을 만든 것만으로는 호출이 되지 않아요.'
+  - '`}` 뒤에 `()`를 붙여 익명 함수를 바로 호출하세요.'
+explanation: |
+  `go` 문에는 함수 호출이 와야 해요.
+
+  `go func() { ... }`는 익명 함수 리터럴을 만든 것이지 호출한 것이 아니에요. 그래서 `go` 문에 함수 호출이 아니라는 컴파일 오류가 나요. `}` 뒤에 `()`를 붙여 `go func() { ... }()`로 만들면 새 고루틴에서 익명 함수를 호출하고, `wg.Wait()`가 그 고루틴이 `worker`를 출력할 때까지 기다려요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

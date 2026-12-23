@@ -1,0 +1,55 @@
+id: go-basics.interfaces.errors.fix-error-compare
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.error.interface, weight: 1 }
+tags: [error, interface, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 오류 메시지 `값이 너무 커요`를 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`err == "값이 너무 커요"`에서 컴파일 오류가 나서 오류 메시지가 출력되지 않아요.'
+  buggy: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func main() {
+    	var err error = errors.New("값이 너무 커요")
+    	fmt.Println(err == "값이 너무 커요")
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func main() {
+    	var err error = errors.New("값이 너무 커요")
+    	fmt.Println(err.Error())
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "값이 너무 커요"
+      description: '`값이 너무 커요`가 출력됨'
+  maxEditDistance: 8
+  bugMisconception: go.mc.error-is-string
+misconceptions: [go.mc.error-is-string]
+hints:
+  - '`err`는 문자열이 아니라 `error` 인터페이스 값이에요.'
+  - '오류 메시지를 읽으려면 `err.Error()`를 써요.'
+  - '`err == "값이 너무 커요"` 대신 `err.Error()`를 출력하세요.'
+explanation: |
+  `err`를 문자열과 비교하는 부분을 `err.Error()`로 바꾸면 돼요.
+
+  `error`는 `Error() string` 메서드를 가진 인터페이스라서 문자열 상수와 `==`로 비교하면 `cannot convert "값이 너무 커요" (untyped string constant) to type interface{Error() string}` 컴파일 오류가 나요. 오류 메시지를 출력하려면 `err.Error()`를 쓰거나 `fmt.Println(err)`처럼 오류 값 자체를 출력해요. `fmt.Println(err.Error())`를 하면 `값이 너무 커요`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,80 @@
+id: go-basics.interfaces.interfaces.implement-describe-any
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.interface.any, weight: 1 }
+tags: [interface, any, type-switch, implement]
+estimatedSeconds: 150
+prompt: |
+  `any` 값 `x`를 받아 동적 타입에 따라 문자열을 돌려주는 `Describe` 함수를 완성하세요.
+
+  - `int`는 `int:값` (예: `42`는 `int:42`)
+  - `string`은 `string:값` (예: `"go"`는 `string:go`)
+  - `bool`은 `bool:true` 또는 `bool:false`
+  - 그 밖의 타입은 `other`
+spec:
+  entry: Describe
+  starter: |
+    package main
+
+    import "fmt"
+
+    func Describe(x any) string {
+    	return fmt.Sprint(x)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func Describe(x any) string {
+    	switch v := x.(type) {
+    	case int:
+    		return fmt.Sprintf("int:%d", v)
+    	case string:
+    		return "string:" + v
+    	case bool:
+    		return fmt.Sprintf("bool:%t", v)
+    	default:
+    		return "other"
+    	}
+    }
+  checks:
+    - id: int-value
+      kind: call
+      args: ['42']
+      want: ['"int:42"']
+      description: '`Describe(42)`는 `"int:42"`'
+    - id: string-value
+      kind: call
+      args: ['"go"']
+      want: ['"string:go"']
+      description: '`Describe("go")`는 `"string:go"`'
+    - id: bool-value
+      kind: call
+      args: ['true']
+      want: ['"bool:true"']
+    - id: uses-switch
+      kind: source
+      description: '`switch`로 동적 타입을 나눠 처리함'
+      require:
+        - { switch: true }
+    - id: float-is-other
+      kind: call
+      args: ['3.5']
+      want: ['"other"']
+      hidden: true
+misconceptions: []
+hints:
+  - '`switch v := x.(type)`로 `x`의 동적 타입을 나눠 처리해요.'
+  - '각 `case`에서 `fmt.Sprintf`나 문자열 결합으로 정해진 모양의 문자열을 만들어요.'
+  - '`bool`은 참일 때 `bool:true`, 거짓일 때 `bool:false`가 되고, 나머지 타입은 `default`에서 `"other"`를 반환해요.'
+explanation: |
+  `switch v := x.(type)`로 동적 타입마다 다른 문자열을 돌려주면 돼요.
+
+  `int` case에서는 `fmt.Sprintf("int:%d", v)`로, `string` case에서는 `"string:" + v`로, `bool` case에서는 `fmt.Sprintf("bool:%t", v)`로 만들어요. `float64`처럼 어느 case에도 맞지 않는 타입은 `default`에서 `"other"`를 반환해요. 각 `case` 안의 `v`는 그 타입으로 꺼내져 있어서 `%d`, `+`, `%t`를 그대로 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

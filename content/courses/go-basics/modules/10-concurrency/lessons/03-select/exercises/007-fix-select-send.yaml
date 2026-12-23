@@ -1,0 +1,65 @@
+id: go-basics.concurrency.select.fix-select-send
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, default, fix-bug]
+estimatedSeconds: 120
+prompt: '아래 프로그램은 `results` 채널에 `42`가 준비돼 있어서 `결과: 42`를 출력하려고 해요. 그런데 `없음`이 출력돼요. 버그를 고치세요.'
+spec:
+  bugDescription: '`결과: 42`가 출력되어야 하는데 `없음`이 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	results := make(chan int, 1)
+    	other := make(chan int, 1)
+    	select {
+    	case v := <-results:
+    		fmt.Println("결과:", v)
+    	case v := <-other:
+    		fmt.Println("기타:", v)
+    	default:
+    		fmt.Println("없음")
+    	}
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	results := make(chan int, 1)
+    	other := make(chan int, 1)
+    	results <- 42
+    	select {
+    	case v := <-results:
+    		fmt.Println("결과:", v)
+    	case v := <-other:
+    		fmt.Println("기타:", v)
+    	default:
+    		fmt.Println("없음")
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "결과: 42"
+      description: '`결과: 42`가 출력됨'
+  maxEditDistance: 6
+misconceptions: []
+hints:
+  - '`select`에 있는 `case` 중 지금 준비된 것이 있어야 `default` 대신 그 `case`가 실행돼요.'
+  - '`results` 채널에 `42`를 넣는 코드가 없어요.'
+  - '`select` 전에 `results <- 42`를 넣으면 `results`에서 받는 `case`가 준비돼요.'
+explanation: |
+  `results` 채널에 `42`를 넣어야 받는 `case`가 준비돼요.
+
+  `results`와 `other`가 모두 비어 있으면 준비된 `case`가 없어서 `default`가 실행되고 `없음`이 출력돼요. `select` 전에 `results <- 42`를 넣으면 `case v := <-results`가 준비되어 `결과: 42`가 출력돼요. 준비된 `case`가 있으면 `select`는 `default`를 고르지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

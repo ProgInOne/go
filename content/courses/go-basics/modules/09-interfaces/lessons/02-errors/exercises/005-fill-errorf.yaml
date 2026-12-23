@@ -1,0 +1,45 @@
+id: go-basics.interfaces.errors.fill-errorf
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: go.error.create, weight: 1 }
+tags: [error, errorf, fill-blank]
+estimatedSeconds: 60
+prompt: '빈칸을 채워 `checkAge(-1)`이 `나이 -1: 음수는 허용되지 않아요`와 `true`를 출력하도록 하세요.'
+spec:
+  mode: text
+  template: |
+    func checkAge(age int) error {
+    	if age < 0 {
+    		return {{blank:make}}("나이 %d: 음수는 허용되지 않아요", age)
+    	}
+    	return nil
+    }
+
+    func main() {
+    	err := checkAge(-1)
+    	fmt.Println(err)
+    	fmt.Println(err {{blank:cmp}} nil)
+    }
+  blanks:
+    - id: make
+      accept: ['fmt.Errorf']
+      width: 12
+      misconceptionMap: { 'fmt.Sprintf': go.mc.errorf-returns-string }
+    - id: cmp
+      accept: ['!=']
+      width: 3
+misconceptions: [go.mc.errorf-returns-string]
+hints:
+  - '서식이 들어간 오류를 만들려면 `fmt.Errorf`를 써요.'
+  - '`fmt.Sprintf`는 문자열을 반환하고, `fmt.Errorf`는 `error` 값을 반환해요.'
+  - '오류가 있는지 확인하려면 `err != nil`을 써요.'
+explanation: |
+  빈칸은 차례대로 `fmt.Errorf`, `!=`예요.
+
+  `fmt.Errorf`는 서식을 적용한 `error` 값을 반환해요. `age`가 `-1`이라서 `나이 -1: 음수는 허용되지 않아요`라는 오류가 만들어져요. 오류가 있으므로 `err != nil`은 `true`이고, 출력은 `나이 -1: 음수는 허용되지 않아요` 다음 줄에 `true`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

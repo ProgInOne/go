@@ -1,0 +1,216 @@
+<Section kind="objectives">
+- 비버퍼 채널의 송신과 수신이 서로 만날 때까지 기다린다는 것을 설명할 수 있어요.
+- 버퍼 채널의 용량과 `len`·`cap`, 버퍼가 가득 찼을 때의 동작을 예측할 수 있어요.
+- `close`와 `range`, 수신 `v, ok`로 닫힌 채널을 구분해 다룰 수 있어요.
+- 채널 코드에서 자주 하는 실수를 찾아 고칠 수 있어요.
+</Section>
+
+<Section kind="prerequisites">
+- <ConceptLink to="go.goroutine.go-statement">고루틴과 `go` 문</ConceptLink>
+- <ConceptLink to="go.goroutine.waitgroup">`sync.WaitGroup`으로 고루틴 기다리기</ConceptLink>
+- <ConceptLink to="go.vars.short-declaration">`:=`로 변수 선언하기</ConceptLink>
+- <ConceptLink to="go.range.slice">슬라이스 `range` 순회(인덱스와 값)</ConceptLink>
+</Section>
+
+<Section kind="intro">
+고루틴끼리 값을 주고받으려면 공유 변수를 직접 다루기보다 **채널**을 쓰는 편이 안전해요. 채널은 고루틴 사이에 값을 보내고 받는 통로예요. 보내는 쪽은 `ch <- 값`, 받는 쪽은 `<-ch`로 값을 주고받아요.
+
+이 단원에서는 상대가 올 때까지 기다리는 <ConceptLink to="go.channel.unbuffered">비버퍼 채널</ConceptLink>, 용량을 두고 미리 값을 쌓을 수 있는 <ConceptLink to="go.channel.buffered">버퍼 채널</ConceptLink>, 그리고 보내기를 마치고 <ConceptLink to="go.channel.close-range">닫는 `close`와 `range` 채널</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 비버퍼 채널과 송신·수신
+
+`make(chan T)`로 채널을 만들어요. 채널에 값을 보낼 때는 `ch <- 값`, 받을 때는 `값 := <-ch`처럼 화살표 방향으로 보내고 받는 쪽을 구분해요.
+
+```go
+ch := make(chan string)
+go func() {
+	ch <- "안녕"
+}()
+fmt.Println(<-ch) // 안녕
+```
+
+<ConceptLink to="go.channel.unbuffered">비버퍼 채널</ConceptLink>은 버퍼가 없어요. 그래서 송신 `ch <- v`는 다른 고루틴이 `<-ch`로 받을 준비가 될 때까지 멈춰서 기다려요. 수신 `<-ch`도 값이 올 때까지 기다려요. 송신과 수신이 서로 만나는 순간에 값이 건네지고 둘 다 다음 줄로 넘어가요.
+
+이 성질 때문에 같은 고루틴에서 `ch <- 1`을 한 다음 줄에 `<-ch`를 쓰면, 송신이 수신 줄에 도달하지 못한 채 계속 기다려서 프로그램이 멈춰요. 보내는 쪽과 받는 쪽은 서로 다른 고루틴이어야 해요.
+
+### 버퍼 채널과 용량
+
+`make(chan T, n)`은 용량이 `n`인 <ConceptLink to="go.channel.buffered">버퍼 채널</ConceptLink>을 만들어요. 버퍼가 있으면 받는 고루틴이 아직 없어도 용량까지는 송신이 바로 끝나요.
+
+```go
+ch := make(chan int, 2)
+ch <- 10
+ch <- 20
+fmt.Println(len(ch), cap(ch)) // 2 2
+fmt.Println(<-ch)             // 10
+```
+
+- `len(ch)`는 버퍼에 현재 들어 있는 값의 개수예요.
+- `cap(ch)`는 채널을 만들 때 정한 용량이에요.
+- 버퍼가 가득 찬 상태에서 또 보내면, 받는 고루틴이 값을 꺼내 용량이 생길 때까지 송신이 멈춰요. 버퍼 채널도 마음대로 무한히 쌓을 수는 없어요.
+
+### close와 range 채널, 수신 v, ok
+
+보내는 쪽에서 더 이상 보낼 값이 없으면 `close(ch)`로 채널을 닫아요. <ConceptLink to="go.channel.close-range">`close`</ConceptLink>는 보내는 쪽이 마지막에 한 번만 불러요. 닫힌 채널에 다시 값을 보내면 panic이 나요.
+
+받는 쪽은 `for v := range ch`로 닫힐 때까지 차례로 값을 받을 수 있어요. 채널이 닫히고 남은 값까지 다 받으면 `range` 반복이 끝나요. 채널을 닫지 않으면 `range`는 다음 값이 올 때까지 계속 기다려요.
+
+한 번씩 받을 때는 `v, ok := <-ch`처럼 두 번째 값을 함께 받을 수 있어요. `ok`는 받은 값이 실제로 보낸 값이면 `true`이고, 채널이 닫혀 버퍼에 남은 값도 없어서 제로 값을 받으면 `false`예요.
+
+```go
+ch := make(chan int, 1)
+ch <- 7
+close(ch)
+v, ok := <-ch
+fmt.Println(v, ok) // 7 true
+v, ok = <-ch
+fmt.Println(v, ok) // 0 false
+```
+</Section>
+
+<Section kind="examples">
+아래 예제를 실행하기 전에 무엇이 출력될지 먼저 적어 보세요.
+
+<RunnableExample id="unbuffered-pair" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	ch := make(chan string)
+	go func() {
+		ch <- "안녕"
+		ch <- "채널"
+	}()
+	fmt.Println(<-ch)
+	fmt.Println(<-ch)
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="buffered-capacity" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	ch := make(chan int, 2)
+	fmt.Println(len(ch), cap(ch))
+	ch <- 10
+	ch <- 20
+	fmt.Println(len(ch), cap(ch))
+	fmt.Println(<-ch)
+	fmt.Println(<-ch)
+	fmt.Println(len(ch))
+}
+```
+
+</RunnableExample>
+
+<RunnableExample id="close-range" lang="go" predict>
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	ch := make(chan int, 3)
+	go func() {
+		for i := 1; i <= 3; i++ {
+			ch <- i * 10
+		}
+		close(ch)
+	}()
+	total := 0
+	for v := range ch {
+		total += v
+	}
+	fmt.Println(total)
+	v, ok := <-ch
+	fmt.Println(v, ok)
+}
+```
+
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`unbuffered-pair` 예제부터 따라가 봐요.
+
+1. `ch := make(chan string)`은 비버퍼 문자열 채널을 만들어요.
+2. 고루틴이 `ch <- "안녕"`을 실행하지만, main이 아직 받지 않았기 때문에 송신은 멈춰서 기다려요.
+3. main이 `fmt.Println(<-ch)`로 받을 준비를 하면 첫 번째 송신과 만나 `"안녕"`이 건네지고 출력돼요.
+4. 고루틴은 다음 줄에서 `ch <- "채널"`을 보내고, main의 두 번째 수신이 이를 받아 `"채널"`을 출력해요.
+
+`buffered-capacity` 예제는 빈 채널의 `len`이 `0`, `cap`이 `2`임을 먼저 출력해요. 값을 두 개 보내면 `len`이 `2`가 되고, 받을 때마다 하나씩 줄어들어 마지막에는 `0`이 출력돼요. 그래서 `0 2`, `2 2`, `10`, `20`, `0`이 차례대로 나와요.
+
+`close-range` 예제에서 고루틴은 `10`, `20`, `30`을 보내고 `close(ch)`로 채널을 닫아요. main의 `for v := range ch`는 세 값을 받아 `total`에 더하고, 채널이 닫혀 더 받을 값이 없으면 반복을 끝내서 `60`을 출력해요. 그 뒤 닫힌 채널에서 다시 받으면 `v`에는 `int`의 제로 값 `0`, `ok`에는 `false`가 들어가서 `0 false`가 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="go.mc.unbuffered-does-not-block">
+<Wrong>비버퍼 채널에 `ch <- v`을 하면 받는 고루틴이 없어도 바로 다음 줄로 넘어간다.</Wrong>
+<Actual>비버퍼 채널은 송신과 수신이 서로 만날 때까지 양쪽이 멈춰서 기다려요. 받을 고루틴이 없으면 송신은 계속 기다려요.</Actual>
+<Right>보내는 쪽과 받는 쪽을 서로 다른 고루틴에 두고, 받을 준비가 될 때까지 송신이 기다린다고 생각해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.same-goroutine-send-receive">
+<Wrong>같은 고루틴에서 `ch <- 1` 다음 줄에 `v := <-ch`를 쓰면 보내고 바로 받아 `1`이 들어간다.</Wrong>
+<Actual>비버퍼 채널의 송신은 수신자가 준비될 때까지 멈춰서 같은 고루틴은 다음 줄의 수신에 도달하지 못해요.</Actual>
+<Right>비버퍼 채널로 값을 주고받을 때는 보내는 고루틴과 받는 고루틴을 나눠요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.buffered-unlimited">
+<Wrong>버퍼 채널은 용량과 상관없이 계속 값을 보낼 수 있다.</Wrong>
+<Actual>버퍼가 가득 차면 다음 송신은 받는 고루틴이 값을 꺼내 용량이 생길 때까지 멈춰요.</Actual>
+<Right>버퍼 채널은 용량만큼만 미리 보낼 수 있다고 기억하고, 받는 쪽과 함께 설계해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.channel-len-is-cap">
+<Wrong>`make(chan int, 3)`에서 `len(ch)`가 용량 `3`을 돌려준다.</Wrong>
+<Actual>`len(ch)`는 버퍼에 현재 들어 있는 값의 개수이고, `cap(ch)`가 채널의 용량이에요. 빈 채널은 `len`이 `0`, `cap`이 `3`이에요.</Actual>
+<Right>현재 쌓인 값 수는 `len(ch)`, 만들 때 정한 용량은 `cap(ch)`로 구분해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.send-on-closed">
+<Wrong>채널을 `close`한 뒤에도 `ch <- v`로 값을 보내면 버퍼에 쌓인다.</Wrong>
+<Actual>닫힌 채널에 송신하면 `panic: send on closed channel`이 나요. `close`는 더 이상 보낼 값이 없을 때 보내는 쪽이 한 번만 불러요.</Actual>
+<Right>보내는 쪽에서 마지막 값을 다 보낸 뒤에 `close(ch)`를 한 번만 불러요.</Right>
+</Pitfall>
+
+<Pitfall misconception="go.mc.range-channel-without-close">
+<Wrong>`for v := range ch`는 지금 값이 없으면 저절로 반복을 끝낸다.</Wrong>
+<Actual>`range` 채널은 채널이 닫힐 때까지 다음 값을 기다려요. 보내는 쪽에서 `close`를 불러야 `range`가 끝나요.</Actual>
+<Right>보내는 쪽이 값을 다 보낸 뒤 `close(ch)`를 부르고, 받는 쪽은 `range`로 닫힐 때까지 받아요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+Go 프로그램에서 채널은 고루틴 사이에 결과를 전달하거나 작업을 나눠 줄 때 자주 써요. 비버퍼 채널은 보내는 쪽과 받는 쪽이 만날 때까지 기다리게 해서 작업 순서를 맞춰 주고, 버퍼 채널은 잠깐 값이 쌓여도 송신이 막히지 않게 해 줘요. 여러 고루틴이 결과를 보내면 보내는 쪽에서 `close`로 끝을 알리고 받는 쪽에서 `range`로 받으면 정리가 쉬워요. `len(ch)`와 `cap(ch)`의 차이, 닫힌 채널에 보내면 panic이 난다는 점도 기억해요.
+</Section>
+
+<Section kind="check">
+<InlineExercise ref="go-basics.concurrency.channels.check-buffer-full" />
+</Section>
+
+<Section kind="practice">
+아래 문제로 비버퍼·버퍼 채널과 `close`·`range`를 확인해요.
+</Section>
+
+<Section kind="summary">
+- `make(chan T)` 비버퍼 채널은 송신과 수신이 만날 때까지 서로 기다려요.
+- `make(chan T, n)` 버퍼 채널은 용량 `n`까지 바로 보낼 수 있고, 가득 차면 수신자가 생길 때까지 멈춰요. `len`은 값 수, `cap`은 용량이에요.
+- 보내는 쪽에서 `close(ch)`를 한 번 부르고, 받는 쪽은 `range`로 닫힐 때까지 받거나 `v, ok`로 열려 있는지 확인해요. 닫힌 채널에 보내면 panic이 나요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 여러 채널 중 준비된 것을 고르는 <ConceptLink to="go.channel.select">`select` 문</ConceptLink>, 시간 제한을 두는 <ConceptLink to="go.sync.timeout">`time.After`</ConceptLink>, 공유 변수를 보호하는 <ConceptLink to="go.sync.mutex">`sync.Mutex`</ConceptLink>를 배워요.
+</Section>
