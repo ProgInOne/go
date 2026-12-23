@@ -46,6 +46,11 @@ ProgInOne Go 저장소의 모든 문서 목록과 읽는 순서입니다.
 | [Go 기초 난이도 3 문제 검토 (2026-11-24)](/docs/reviews/2026-11-24-go-basics-level3-review.md) | 난이도 3 문제 2개 (`go-basics.start`), 레슨 연습 목표 수 |
 | [Go 기초 실행 예제·코드 문제 검토 (2026-11-25)](/docs/reviews/2026-11-25-go-basics-code-review.md) | 레슨 실행 예제 3개, 출력 예측 2개·코드 작성 2개 (`go-basics.start`), 레슨 연습 목표 수 |
 | [Go 기초 버그 고치기·빈칸 채우기 검토 (2026-11-29)](/docs/reviews/2026-11-29-go-basics-fix-fill-review.md) | 버그 고치기 2개·빈칸 채우기 1개, 코드 작성 2개의 소스 검사 (`go-basics.start`), 레슨 연습 목표 수 |
+| [Go 기초 변수 단원 오개념 추가 검토 (2026-11-30)](/docs/reviews/2026-11-30-go-basics-variables-misconceptions-review.md) | 변수 단원 오개념 3개 추가와 오답 보기 연결 (`go-basics.start`) |
+| [Go 기초 값과 연산·조건과 분기 검토 (2026-12-23)](/docs/reviews/2026-12-23-values-control-review.md) | 모듈 2·3 전체와 모듈 1 추가 문제 2개 (개념 18개, 문제 80개) |
+| [Go 기초 반복문·함수·배열과 슬라이스 검토 (2026-12-23)](/docs/reviews/2026-12-23-loops-functions-slices-review.md) | 모듈 4~6 전체 (개념 27개, 문제 138개) |
+| [Go 기초 맵·문자열과 포인터·구조체 검토 (2026-12-23)](/docs/reviews/2026-12-23-maps-strings-structs-review.md) | 모듈 7~8 전체 (개념 18개, 문제 98개) |
+| [Go 기초 인터페이스·오류와 동시성 검토 (2026-12-23)](/docs/reviews/2026-12-23-interfaces-concurrency-review.md) | 모듈 9~10 전체 (개념 18개, 문제 87개) |
 
 ## 예정 문서
 

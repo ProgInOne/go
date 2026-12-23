@@ -98,7 +98,8 @@ content-cli의 Go 분량 규칙(`tools/content-cli/src/quantity.ts`)으로 검�
    `status: approved`, `reviewedBy: ai:reviewer`로 바꿉니다.
 4. 빌드: `pnpm content:build`로 `content/dist/content.db`와 공개 slug 목록을 갱신합니다.
 5. 분량 규칙 수준: 콘텐츠를 작성하는 동안 Go 분량 규칙은 `warning`으로 두어 증분 PR이
-   통과하게 하고, 과정을 다 채운 마지막 PR에서 `error`로 올립니다(기준 위반이 빌드를 막음).
+   통과하게 하고, 과정을 다 채운 마지막 PR에서 `unit-count`·`concept-min`·`type-mix`·
+   `type-diversity`·`assessment-coverage`를 `error`로 올렸습니다(기준 위반이 빌드를 막음).
 
 ## 작업 순서
 

@@ -1,13 +1,14 @@
-# 뼈대용 예시 과정입니다(G-001). Go 코드 실행이 없어 레슨과 선택형 문제만 있습니다.
 id: go-basics
 title: Go 기초
-summary: Go 프로그램의 기본 모양과 출력, 변수 선언을 배웁니다.
+summary: Go 프로그램의 기본 모양부터 자료형·조건·반복·함수·슬라이스·맵·문자열·구조체·인터페이스·오류·동시성까지 Go 기초를 단계별로 배웁니다.
 language: go
 level: intro
 depth: full
-status: preview
+status: published
 objectives:
-  - package main과 func main으로 이루어진 Go 프로그램의 모양을 설명할 수 있다.
-  - fmt.Println으로 값을 출력하고, 출력 모양을 예측할 수 있다.
-  - := 와 = 를 구분해 변수를 선언하고 값을 바꿀 수 있다.
+  - package main과 func main으로 이루어진 Go 프로그램을 작성하고 실행 결과를 예측할 수 있다.
+  - 자료형·상수·형 변환, 조건과 분기, 반복문, 함수와 클로저, defer를 활용할 수 있다.
+  - 배열·슬라이스·맵과 문자열의 동작과 복사·공유를 이해하고 코드를 작성할 수 있다.
+  - 포인터·구조체·메서드·임베딩, 인터페이스와 오류 처리를 활용할 수 있다.
+  - 고루틴·채널·select·뮤텍스로 동시성 프로그램을 작성하고 데이터 경쟁을 막을 수 있다.
 modules: [start, values, control, loops, functions, slices, maps-strings, structs, interfaces, concurrency]

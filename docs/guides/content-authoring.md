@@ -6,7 +6,7 @@ Go 과정의 콘텐츠를 쓰고 검사하고 `content.db`로 빌드하는 방�
 
 ## 지금 쓸 수 있는 것
 
-레슨의 실행 예제는 학습자의 Go로 로컬 서버에서 실행합니다([G-002](/docs/decisions.md#g-002-go-코드-실행과-채점--확정)). 문제는 선택형, 출력 예측(`predict_output`), 코드 작성(`implement_function`)을 씁니다([G-003](/docs/decisions.md#g-003-go-코드-문제의-채점-세부--확정)).
+레슨의 실행 예제는 학습자의 Go로 로컬 서버에서 실행합니다([G-002](/docs/decisions.md#g-002-go-코드-실행과-채점--확정)). 문제는 선택형 3종, 출력 예측(`predict_output`), 코드 작성(`implement_function`), 버그 고치기(`fix_bug`), 빈칸 채우기(`fill_blank`), 버그 줄 찾기(`find_bug_line`), 줄 순서 맞추기(`parsons`)를 씁니다([G-003](/docs/decisions.md#g-003-go-코드-문제의-채점-세부--확정), [G-004](/docs/decisions.md#g-004-소스-구조-검사--확정), [G-005](/docs/decisions.md#g-005-버그-고치기빈칸-채우기와-compileexit-체크--확정), [G-006](/docs/decisions.md#g-006-버그-줄-찾기와-코드-줄-순서-맞추기--확정)).
 
 | 항목 | 지금 | 이유 |
 |---|---|---|
@@ -271,6 +271,6 @@ CI는 `pnpm content:check`와 `.go-version`의 Go로 `pnpm content:check:run`을
 
 ## 예시 과정
 
-`content/courses/go-basics`는 뼈대를 확인하기 위한 예시 과정입니다. 레슨 2개에 실행 예제 3개, 문제 18개(선택형 8개, 출력 예측 2개, 코드 작성 2개, 버그 고치기 2개, 빈칸 채우기 1개, 버그 줄 찾기 1개, 줄 순서 맞추기 2개)가 있고, 문제는 독립 AI 검토자가 승인했습니다(검토 기록: [처음 6개](/docs/reviews/2026-11-23-go-basics-start-review.md), [난이도 3 문제 2개](/docs/reviews/2026-11-24-go-basics-level3-review.md), [실행 예제와 코드 문제 4개](/docs/reviews/2026-11-25-go-basics-code-review.md), [버그 고치기·빈칸 채우기 3개와 소스 검사](/docs/reviews/2026-11-29-go-basics-fix-fill-review.md), [버그 줄 찾기·줄 순서 맞추기 3개](/docs/reviews/2026-11-29-go-basics-find-order-review.md)). 그래서 `pnpm content:build`에 문제 18개가 모두 들어갑니다.
+`content/courses/go-basics`는 공개한 Go 기초 과정입니다. 모듈 10개, 레슨 30개, 모듈 평가 5개, 실행 예제 87개, 개념 84개, 문제 421개(연습 298개, 이해도 확인 30개, 모듈 평가 93개)로 이루어져 있고, 모든 단원이 Go 분량 기준을 만족해요. 모든 문제는 독립 AI 검토자가 승인했습니다(검토 기록: [처음 6개](/docs/reviews/2026-11-23-go-basics-start-review.md), [난이도 3 문제 2개](/docs/reviews/2026-11-24-go-basics-level3-review.md), [실행 예제와 코드 문제 4개](/docs/reviews/2026-11-25-go-basics-code-review.md), [버그 고치기·빈칸 채우기 3개와 소스 검사](/docs/reviews/2026-11-29-go-basics-fix-fill-review.md), [버그 줄 찾기·줄 순서 맞추기 3개](/docs/reviews/2026-11-29-go-basics-find-order-review.md), [오개념 추가](/docs/reviews/2026-11-30-go-basics-variables-misconceptions-review.md), [모듈 1~3](/docs/reviews/2026-12-23-values-control-review.md), [모듈 4~6](/docs/reviews/2026-12-23-loops-functions-slices-review.md), [모듈 7~8](/docs/reviews/2026-12-23-maps-strings-structs-review.md), [모듈 9~10](/docs/reviews/2026-12-23-interfaces-concurrency-review.md)). 그래서 `pnpm content:build`에 승인된 문제 421개가 모두 들어갑니다.
 
 연습 세트는 난이도 구간(준비 1~2, 중심 2~3, 도전 3~4)에서 문제를 고르므로, 레슨마다 난이도 3 이상 연습 문제를 하나 이상 둡니다. `importance: core` 레슨은 난이도 3 이상 문제를 처음 시도에 하나 이상 맞혀야 통과하므로 반드시 필요합니다.
