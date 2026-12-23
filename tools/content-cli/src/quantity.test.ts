@@ -28,4 +28,15 @@ describe('GO_QUANTITY', () => {
     expect(GO_QUANTITY.conceptMinimums['go']).toEqual({ core: 5, standard: 3, minor: 2 });
     expect(GO_QUANTITY.assessmentRange?.({} as never)).toEqual({ min: 10, max: 20 });
   });
+
+  it('enforces the quantity rules as errors except the upper bound (G-007)', () => {
+    expect(GO_QUANTITY.levels['go']).toEqual({
+      'unit-count': 'error',
+      'unit-count-over': 'warning',
+      'concept-min': 'error',
+      'type-mix': 'error',
+      'type-diversity': 'error',
+      'assessment-coverage': 'error',
+    });
+  });
 });

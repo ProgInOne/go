@@ -1,9 +1,9 @@
 # 시작하기
 
-ProgInOne Go 앱(서버와 웹)을 내 컴퓨터에서 실행하는 방법입니다. 지금은 뼈대 단계라 Go 코드 실행 없이 레슨과 선택형 문제만 있습니다([G-001](/docs/decisions.md#g-001-go-앱의-형태와-저장소-운영--확정)).
+ProgInOne Go 앱(서버와 웹)을 내 컴퓨터에서 실행하는 방법입니다. Go 기초 과정을 공개해 레슨의 Go 예제 실행, 9가지 문제 유형 풀이, 복습, AI 튜터, AI 생성 모의고사를 쓸 수 있습니다([Go 기초 커리큘럼](/docs/design/go-curriculum.md)).
 
 - 대상: 기여자(개발)
-- 최종 수정: 2026-11-24 (웹 뼈대)
+- 최종 수정: 2026-12-23 (Go 기초 과정 공개)
 
 ## 필요한 도구
 
@@ -20,7 +20,7 @@ ProgInOne Go 앱(서버와 웹)을 내 컴퓨터에서 실행하는 방법입니
 
 ```shell
 pnpm install
-pnpm content:build       # 예시 과정으로 content/dist/content.db 만들기
+pnpm content:build       # Go 기초 과정으로 content/dist/content.db 만들기
 pnpm dev                 # 개발 모드: 서버(:4311) + Vite(:5174). http://127.0.0.1:5174
 pnpm build && pnpm start # 프로덕션 모드: http://127.0.0.1:4311 (브라우저 자동 열림)
 ```
