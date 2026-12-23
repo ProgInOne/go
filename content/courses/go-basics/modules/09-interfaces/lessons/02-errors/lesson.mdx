@@ -35,7 +35,7 @@ var err error = errors.New("파일을 찾을 수 없어요")
 fmt.Println(err == nil, err.Error()) // false 파일을 찾을 수 없어요
 ```
 
-`error`는 문자열 그 자체가 아니라 인터페이스 값이에요. 그래서 `err == "파일을 찾을 수 없어요"`처럼 문자열과 바로 비교하면 `mismatched types` 컴파일 오류가 나요. 오류를 확인할 때는 `err != nil`이나 다음 단원에서 배우는 `errors.Is`를 써요.
+`error`는 문자열 그 자체가 아니라 인터페이스 값이에요. 그래서 `err == "파일을 찾을 수 없어요"`처럼 문자열 상수와 바로 비교하면 `cannot convert "파일을 찾을 수 없어요" (untyped string constant) to type interface{Error() string}` 컴파일 오류가 나요. 문자열 변수와 비교하면 `mismatched types error and string` 오류가 나요. 오류를 확인할 때는 `err != nil`이나 다음 단원에서 배우는 `errors.Is`를 써요.
 
 ### errors.New와 fmt.Errorf로 오류 만들기
 
@@ -175,7 +175,7 @@ func main() {
 <Section kind="pitfalls">
 <Pitfall misconception="go.mc.error-is-string">
 <Wrong>`error`는 문자열이라서 `err == "파일을 찾을 수 없어요"`처럼 문자열과 바로 비교할 수 있다.</Wrong>
-<Actual>`error`는 `Error() string` 메서드를 가진 인터페이스예요. 문자열과 비교하면 `mismatched types` 컴파일 오류가 나요.</Actual>
+<Actual>`error`는 `Error() string` 메서드를 가진 인터페이스예요. 문자열 상수와 비교하면 `cannot convert "..." (untyped string constant) to type interface{Error() string}`, 문자열 변수와 비교하면 `mismatched types error and string` 컴파일 오류가 나요.</Actual>
 <Right>오류의 유무는 `err != nil`로 확인하고, 메시지를 비교해야 하면 `err.Error()`를 쓰거나 다음 단원에서 배우는 `errors.Is`를 써요.</Right>
 </Pitfall>
 

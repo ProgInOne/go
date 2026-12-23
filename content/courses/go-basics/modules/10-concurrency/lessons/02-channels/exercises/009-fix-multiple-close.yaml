@@ -79,7 +79,7 @@ hints:
   - '`close`는 보내는 일이 모두 끝난 뒤 한 곳에서만 불러야 해요.'
   - '고루틴 안의 `close(ch)`를 지우고, `wg.Wait()` 뒤에 `close(ch)`를 한 번 부르세요.'
 explanation: |
-  채널은 한 번만 닫을 수 있어서, 여러 고루틴이 각자 `close(ch)`를 부르면 두 번째 `close`에서 panic이 나요.
+  채널은 한 번만 닫을 수 있어서, 여러 고루틴이 각자 `close(ch)`를 부르면 먼저 끝난 고루틴이 채널을 닫은 뒤 다른 고루틴이 닫힌 채널에 보내다 `panic: send on closed channel`이 나거나 `close(ch)`를 하다 `panic: close of closed channel`이 나요.
 
   고루틴 안의 `close(ch)`를 지우고, 모든 고루틴이 끝난 것을 확인한 `wg.Wait()` 뒤에 `close(ch)`를 한 번만 부르면 돼요. 그러면 버퍼에 쌓인 `10`, `20`, `30`을 `range`로 모두 받아 합계 `60`이 출력돼요.
 origin: authored

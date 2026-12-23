@@ -68,7 +68,7 @@ if errors.As(err, &target) {
 }
 ```
 
-`errors.As`의 두 번째 인자는 결과를 받을 변수의 **포인터**여야 해요. `errors.As(err, target)`처럼 값을 그대로 넘기면 컴파일되지 않아요. `&target`을 넘기면 오류 체인에서 `*ValidationError`를 찾아 `target`에 넣어 주고, `target.Field`처럼 추가 정보를 읽을 수 있어요.
+`errors.As`의 두 번째 인자는 결과를 받을 변수의 **포인터**여야 해요. `errors.As(err, target)`처럼 값을 그대로 넘기면 실행할 때 `panic: errors: target must be a non-nil pointer`가 나요. `&target`을 넘기면 오류 체인에서 `*ValidationError`를 찾아 `target`에 넣어 주고, `target.Field`처럼 추가 정보를 읽을 수 있어요.
 
 ### Unwrap과 오류 체인
 

@@ -47,7 +47,7 @@ hints:
 explanation: |
   `err`를 문자열과 비교하는 부분을 `err.Error()`로 바꾸면 돼요.
 
-  `error`는 `Error() string` 메서드를 가진 인터페이스라서 문자열과 `==`로 비교하면 `mismatched types` 컴파일 오류가 나요. 오류 메시지를 출력하려면 `err.Error()`를 쓰거나 `fmt.Println(err)`처럼 오류 값 자체를 출력해요. `fmt.Println(err.Error())`를 하면 `값이 너무 커요`가 출력돼요.
+  `error`는 `Error() string` 메서드를 가진 인터페이스라서 문자열 상수와 `==`로 비교하면 `cannot convert "값이 너무 커요" (untyped string constant) to type interface{Error() string}` 컴파일 오류가 나요. 오류 메시지를 출력하려면 `err.Error()`를 쓰거나 `fmt.Println(err)`처럼 오류 값 자체를 출력해요. `fmt.Println(err.Error())`를 하면 `값이 너무 커요`가 출력돼요.
 origin: authored
 review:
   status: approved

@@ -81,8 +81,10 @@
   statement: >-
     `error`는 문자열이라서 `err == "실패"`처럼 문자열과 직접 비교할 수 있다고 생각한다.
   reality: >-
-    error는 `Error() string` 메서드를 가진 인터페이스다. 문자열과 비교하면 mismatched types
-    컴파일 오류가 나고, 오류 비교는 `err != nil`이나 errors.Is를 쓴다.
+    error는 `Error() string` 메서드를 가진 인터페이스다. 문자열 상수와 비교하면 cannot
+    convert (untyped string constant) to type interface{Error() string}, 문자열 변수와
+    비교하면 mismatched types error and string 컴파일 오류가 나고, 오류 비교는 `err != nil`이나
+    errors.Is를 쓴다.
   remediation:
     lessonSection: go-basics.interfaces.errors#pitfalls
 

@@ -8,7 +8,7 @@ estimatedSeconds: 240
 prompt: |
   슬라이스 `nums`의 합을 고루틴에서 계산해 돌려주되, 결과가 오기를 `select`로 기다리는 `SumOrTimeout` 함수를 완성하세요.
 
-  `done := make(chan int)`로 결과 채널을 만들고 고루틴에서 합을 계산해 `done <- total`로 보내게 하세요. `select`에서 `done`을 받으면 `(합, true)`를, `time.After(time.Hour)`가 먼저 오면 `(0, false)`를 반환하세요.
+  `done := make(chan int)`로 결과 채널을 만들고 고루틴에서 `range`로 `nums`를 돌며 합을 계산해 `done <- total`로 보내게 하세요. `select`에서 `done`을 받으면 `(합, true)`를, `time.After(time.Hour)`가 먼저 오면 `(0, false)`를 반환하세요.
 spec:
   entry: SumOrTimeout
   starter: |
@@ -50,7 +50,7 @@ spec:
       want: ['-6', 'true']
     - id: uses-select-timeout
       kind: source
-      description: '`make`로 채널을 만들고 `select`에서 `time.After`를 함께 기다림'
+      description: '`make`로 채널을 만들고 `range`로 합을 계산해 `select`에서 `time.After`를 함께 기다림'
       require:
         - { call: make }
         - { call: time.After }

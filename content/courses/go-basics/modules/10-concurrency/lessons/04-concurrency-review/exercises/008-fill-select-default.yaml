@@ -26,8 +26,8 @@ spec:
       width: 7
 misconceptions: []
 hints:
-  - '여러 채널 `case` 중 준비된 것을 고르는 키워드는 `select`예요.'
-  - '준비된 `case`가 없을 때 바로 실행할 `case`의 이름은 `default`예요.'
+  - '`case`가 여러 개이고 준비된 채널을 기다리는 구문이 필요해요.'
+  - '준비된 `case`가 하나도 없을 때 기다리지 않고 바로 실행되는 `case`가 있어요.'
   - '빈칸은 차례대로 `select`, `default`예요.'
 explanation: |
   빈칸은 차례대로 `select`, `default`예요.
