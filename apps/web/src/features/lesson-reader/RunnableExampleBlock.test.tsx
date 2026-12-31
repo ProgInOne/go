@@ -128,6 +128,21 @@ describe('RunnableExampleBlock', () => {
     expect(await screen.findByText(/내 예측/)).toHaveTextContent('합계: 7');
   });
 
+  it('shows the learner prediction with the line breaks they typed', async () => {
+    setup({ run: ok('첫째 줄\n  들여쓴 둘째 줄\n'), props: { predict: true } });
+    const user = userEvent.setup();
+    const run = await screen.findByRole('button', { name: /^실행/ });
+    await vi.waitFor(() => {
+      expect(screen.getByLabelText('예상한 출력')).toBeInTheDocument();
+    });
+    await user.type(screen.getByLabelText('예상한 출력'), '첫째 줄{enter}  들여쓴 둘째 줄');
+    await user.click(run);
+
+    const predicted = (await screen.findByText('내 예측:')).querySelector('span');
+    expect(predicted?.textContent).toBe('첫째 줄\n  들여쓴 둘째 줄');
+    expect(predicted).toHaveClass('mt-1 block whitespace-pre-wrap break-words font-mono text-fg');
+  });
+
   it('shows compiler errors and says when an example is meant to fail', async () => {
     setup({
       props: { expectError: true },
