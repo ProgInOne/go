@@ -276,7 +276,10 @@ export function RunnableExampleBlock({
           {failure && <p className="m-0 text-fg-secondary">{failure}</p>}
           {predict && result && prediction.trim() !== '' && (
             <p className="mb-2 text-fg-secondary type-small">
-              내 예측: <span className="font-mono text-fg">{prediction.trim()}</span>
+              내 예측:
+              <span className="mt-1 block font-mono break-words whitespace-pre-wrap text-fg">
+                {prediction.trim()}
+              </span>
             </p>
           )}
           {expectedFailure && (
