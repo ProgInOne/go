@@ -360,6 +360,7 @@ const resultItem = (
   concept: typeof varConcept,
   correct: boolean,
   text: { prompt: string; answer: string; explanation: string },
+  myAnswer = text.answer,
 ) => ({
   itemId: `01JD3Z8Q6V2K9M4T7R1X5W0AI${String(n)}`,
   position: n,
@@ -373,6 +374,7 @@ const resultItem = (
   correct,
   misconceptions: [],
   explanation: text.explanation,
+  answer: { kind: 'choice', choiceId: correct ? 'a' : 'b', text: myAnswer },
   solution: { kind: 'choice', choiceId: 'a', text: text.answer },
 });
 const FINISHED_ASSESSMENT = {
@@ -413,11 +415,18 @@ const FINISHED_ASSESSMENT = {
           answer: '`var`',
           explanation: '`var` 변수는 다시 대입할 수 있어요.',
         }),
-        resultItem(1, 'mcq-reassign', reassignConcept, false, {
-          prompt: '`n := 1` 다음 `n = n + 1` 뒤의 `n`은?',
-          answer: '`2`',
-          explanation: '다시 대입한 값 `2`가 들어 있어요.',
-        }),
+        resultItem(
+          1,
+          'mcq-reassign',
+          reassignConcept,
+          false,
+          {
+            prompt: '`n := 1` 다음 `n = n + 1` 뒤의 `n`은?',
+            answer: '`2`',
+            explanation: '다시 대입한 값 `2`가 들어 있어요.',
+          },
+          '`1`',
+        ),
       ],
       concepts: [
         { concept: varConcept, total: 1, correct: 1 },
