@@ -1,0 +1,66 @@
+id: go-basics.maps-strings.maps.implement-present-count
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.map.lookup, weight: 1 }
+tags: [map, lookup, comma-ok, implement]
+estimatedSeconds: 120
+prompt: |
+  맵 `m`에 `keys`의 키가 실제로 들어 있는 개수를 세어 돌려주는 `PresentCount` 함수를 완성하세요.
+
+  값이 `0`인 키도 맵에 있으면 세어야 해요. `range`로 `keys`를 돌며 `v, ok := m[k]`의 `ok`로 키가 있는지 확인하세요.
+spec:
+  entry: PresentCount
+  starter: |
+    package main
+
+    func PresentCount(m map[string]int, keys []string) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func PresentCount(m map[string]int, keys []string) int {
+    	count := 0
+    	for _, k := range keys {
+    		if _, ok := m[k]; ok {
+    			count++
+    		}
+    	}
+    	return count
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['map[string]int{"사과": 3, "배": 0}', '[]string{"사과", "배", "없음"}']
+      want: ['2']
+      description: '값이 `0`인 `"배"`도 맵에 있으므로 `"사과"`, `"배"` 둘을 세어 `2`'
+    - id: none
+      kind: call
+      args: ['map[string]int{"사과": 3}', '[]string{"포도", "배"}']
+      want: ['0']
+      description: '없는 키만 있으면 `0`'
+    - id: uses-range
+      kind: source
+      description: '`range`로 `keys`를 순회하며 키의 존재를 셈'
+      require:
+        - { range: true }
+    - id: zero-present
+      kind: call
+      args: ['map[string]int{"x": 0}', '[]string{"x"}']
+      want: ['1']
+      hidden: true
+misconceptions: [go.mc.map-zero-value-present]
+hints:
+  - '`range`로 `keys`의 키를 하나씩 꺼내요.'
+  - '값이 `0`이어도 키가 있으면 `ok`가 `true`예요.'
+  - '`if _, ok := m[k]; ok { count++ }`처럼 `ok`만 확인해요.'
+explanation: |
+  `range`로 키를 돌며 `if _, ok := m[k]; ok`가 참일 때만 세면 돼요.
+
+  `_, ok := m[k]`는 키가 맵에 있는지만 알려 줘요. 값이 `0`인 키도 맵에 있으면 `ok`가 `true`라서 개수에 들어가요. 없는 키는 `ok`가 `false`라서 세지 않아요. `"사과"`와 값이 `0`인 `"배"`가 있는 맵에서 `["사과", "배", "없음"]`을 확인하면 `2`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

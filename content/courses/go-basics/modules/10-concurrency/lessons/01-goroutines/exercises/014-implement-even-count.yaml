@@ -1,0 +1,86 @@
+id: go-basics.concurrency.goroutines.implement-even-count
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.goroutine.waitgroup, weight: 1 }
+tags: [goroutine, waitgroup, implement]
+estimatedSeconds: 150
+prompt: |
+  슬라이스 `nums`에서 짝수인 원소의 개수를 고루틴으로 나눠 센 뒤 돌려주는 `EvenCount` 함수를 완성하세요.
+
+  `wg`라는 이름의 `sync.WaitGroup`에 `Add`·`Done`·`Wait`를 쓰고, `range`로 `nums`를 돌며 원소마다 고루틴이 자기 인덱스 자리 `flags[i]`에 짝수인지 저장하게 하세요.
+spec:
+  entry: EvenCount
+  starter: |
+    package main
+
+    func EvenCount(nums []int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    import "sync"
+
+    func EvenCount(nums []int) int {
+    	flags := make([]bool, len(nums))
+    	var wg sync.WaitGroup
+    	for i, n := range nums {
+    		wg.Add(1)
+    		go func(idx, val int) {
+    			defer wg.Done()
+    			flags[idx] = val%2 == 0
+    		}(i, n)
+    	}
+    	wg.Wait()
+    	count := 0
+    	for _, ok := range flags {
+    		if ok {
+    			count++
+    		}
+    	}
+    	return count
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]int{1, 2, 3, 4, 5, 6}']
+      want: ['3']
+      description: '짝수 `2`, `4`, `6` 세 개라서 `3`'
+    - id: none
+      kind: call
+      args: ['[]int{1, 3, 5}']
+      want: ['0']
+      description: '짝수가 없으면 `0`'
+    - id: uses-waitgroup
+      kind: source
+      description: '`wg`라는 이름의 `sync.WaitGroup`에 `Add`·`Done`·`Wait`를 사용하고 `range`로 순회함'
+      require:
+        - { call: wg.Add }
+        - { call: wg.Done }
+        - { call: wg.Wait }
+        - { range: true }
+    - id: negatives
+      kind: call
+      args: ['[]int{-2, -1, 0}']
+      want: ['2']
+      hidden: true
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['0']
+      hidden: true
+misconceptions: []
+hints:
+  - '`flags := make([]bool, len(nums))`로 인덱스마다 결과를 저장할 자리를 만들어요.'
+  - '`for i, n := range nums`에서 `wg.Add(1)`을 부르고, 고루틴에 `(i, n)`을 넘겨 `flags[idx] = val%2 == 0`을 저장하며 `defer wg.Done()`을 예약해요.'
+  - '`wg.Wait()` 뒤에 `flags`에서 `true`인 개수를 세어 반환해요.'
+explanation: |
+  고루틴마다 자기 인덱스 자리에 짝수인지 저장하고, `wg.Wait()` 뒤에 개수를 세면 돼요.
+
+  `flags := make([]bool, len(nums))`로 결과 자리를 만들고, `for i, n := range nums`에서 `wg.Add(1)` 뒤 고루틴에 `(i, n)`을 넘겨요. 각 고루틴은 `defer wg.Done()`을 예약하고 `flags[idx] = val%2 == 0`을 저장해요. 고루틴마다 다른 인덱스에 쓰므로 경쟁이 없고, `wg.Wait()`로 모두 끝난 뒤 `flags`에서 `true`인 개수를 세면 `[]int{1, 2, 3, 4, 5, 6}`은 `3`, `[]int{-2, -1, 0}`은 `2`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

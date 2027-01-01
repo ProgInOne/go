@@ -1,0 +1,78 @@
+id: go-basics.concurrency.select.find-mutex-copy-receiver
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.sync.mutex, weight: 1 }
+tags: [mutex, receiver, find-bug]
+estimatedSeconds: 110
+prompt: |
+  아래 프로그램은 `c.Inc()`로 `c.n`을 1 늘려 `1`을 출력하려고 해요. 그런데 `0`이 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`1`이 출력되어야 하는데 `0`이 출력돼요.'
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    type Counter struct {
+    	mu sync.Mutex
+    	n  int
+    }
+
+    func (c Counter) Inc() {
+    	c.mu.Lock()
+    	c.n++
+    	c.mu.Unlock()
+    }
+
+    func main() {
+    	c := Counter{}
+    	c.Inc()
+    	fmt.Println(c.n)
+    }
+  bugLines: [13]
+  symptomCheck: { stdout: ['0'] }
+  fixedCode: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    type Counter struct {
+    	mu sync.Mutex
+    	n  int
+    }
+
+    func (c *Counter) Inc() {
+    	c.mu.Lock()
+    	c.n++
+    	c.mu.Unlock()
+    }
+
+    func main() {
+    	c := Counter{}
+    	c.Inc()
+    	fmt.Println(c.n)
+    }
+  causeOptions:
+    - { id: copies, text: '`Inc`가 값 수신자라서 `mu`와 `n`이 든 `Counter`가 복사되고, 잠금과 증가가 복사본에만 적용돼요.', correct: true }
+    - { id: zero-mutex, text: '`sync.Mutex`는 제로 값으로 만들면 `Lock`을 부를 수 없어서요.' }
+misconceptions: []
+hints:
+  - '`Inc`의 수신자가 값 `Counter`인지 포인터 `*Counter`인지 확인해 보세요.'
+  - '값 수신자는 구조체 전체를 복사해서 받아요. `sync.Mutex`가 든 구조체를 복사하면 복사본의 `mu`와 `n`만 바뀌어요.'
+  - '13번째 줄을 `func (c *Counter) Inc() {`로 바꾸면 원래 `c.n`이 1이 되어 `1`이 출력돼요.'
+explanation: |
+  원인은 13번째 줄 `func (c Counter) Inc() {`예요.
+
+  `Inc`가 값 수신자라서 `Counter` 구조체 전체가 복사되어 매개변수 `c`에 들어와요. `c.mu.Lock()`, `c.n++`, `c.mu.Unlock()`은 모두 복사본의 `mu`와 `n`에 적용돼서 원래 `c.n`은 `0` 그대로예요. 수신자를 `*Counter`로 바꾸면 원래 `c`의 `mu`를 잠그고 `c.n`을 늘려서 `1`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

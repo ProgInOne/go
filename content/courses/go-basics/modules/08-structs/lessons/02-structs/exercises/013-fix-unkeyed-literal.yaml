@@ -1,0 +1,59 @@
+id: go-basics.structs.structs.fix-unkeyed-literal
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.struct.type-literal, weight: 1 }
+tags: [struct, literal, zero-value, fix-bug]
+estimatedSeconds: 110
+prompt: 아래 프로그램은 `Point`의 `X`만 `3`으로 정하고 `Y`는 제로 값 `0`으로 두어 `3 0`을 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`3 0`이 출력되어야 하는데 `Point{3}`에서 `too few values in struct literal of type Point` 컴파일 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func main() {
+    	p := Point{3}
+    	fmt.Println(p.X, p.Y)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Point struct {
+    	X int
+    	Y int
+    }
+
+    func main() {
+    	p := Point{X: 3}
+    	fmt.Println(p.X, p.Y)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "3 0"
+      description: '`3 0`이 출력됨'
+  maxEditDistance: 4
+  bugMisconception: go.mc.struct-missing-field-nonzero
+misconceptions: [go.mc.struct-missing-field-nonzero]
+hints:
+  - '필드 이름 없는 `Point{3}`는 모든 필드 값을 순서대로 적어야 해요.'
+  - '일부 필드만 정하려면 필드 이름을 붙인 리터럴을 써요.'
+  - '`p := Point{3}`을 `p := Point{X: 3}`으로 바꾸면 `Y`는 제로 값 `0`으로 채워져요.'
+explanation: |
+  `p := Point{3}`을 `p := Point{X: 3}`으로 바꾸면 돼요.
+
+  필드 이름 없이 쓰는 `Point{3}`는 모든 필드 값을 순서대로 적어야 해요. 필드가 두 개라서 `Point{3}`는 `too few values in struct literal of type Point` 컴파일 오류가 나요. `Point{X: 3}`처럼 필드 이름을 붙이면 적지 않은 `Y`는 `int`의 제로 값 `0`으로 채워져서 `3 0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

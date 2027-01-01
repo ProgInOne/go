@@ -1,0 +1,26 @@
+id: go-basics.concurrency.select.tf-after-not-closed
+type: true_false
+difficulty: 2
+concepts:
+  - { id: go.sync.timeout, weight: 1 }
+tags: [time, timeout, after]
+estimatedSeconds: 35
+prompt: '`time.After`가 돌려주는 채널의 동작을 설명한 문장이 맞는지 판단하세요.'
+spec:
+  statement: '`time.After(time.Second)`가 돌려주는 채널은 1초 뒤에 현재 시각을 한 번 보낸 뒤에도 닫히지 않아요.'
+  answer: true
+  misconceptionIfWrong: go.mc.after-channel-closed
+misconceptions: [go.mc.after-channel-closed]
+hints:
+  - '`time.After`가 돌려준 채널에서 값을 한 번 받은 뒤 채널이 닫히는지 생각해 보세요.'
+  - '`time.After`는 한 번 값을 보내는 채널을 돌려주고, 그 채널을 닫지는 않아요.'
+  - '채널이 닫혔다면 두 번째 수신이 바로 제로 값을 돌려주겠지만, `time.After` 채널은 두 번째 수신에서 기다려요.'
+explanation: |
+  맞는 설명이에요.
+
+  `time.After(time.Second)`는 1초 뒤에 현재 시각을 한 번 보내는 채널을 돌려줘요. 값을 한 번 보낸 뒤에도 채널을 닫지 않아서, 그 채널에서 두 번째 값을 받으려고 하면 바로 제로 값이 나오지 않고 계속 기다려요. 그래서 `time.After` 채널은 보통 `select`에서 한 번만 받아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -12,4 +12,4 @@ objectives:
   - errors.Unwrap으로 오류 체인을 한 단계씩 벗기고 체인 전체를 검사하는 방법을 설명할 수 있다.
   - 오류 감싸기와 사용자 정의 오류 코드의 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

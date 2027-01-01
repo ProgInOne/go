@@ -1,0 +1,61 @@
+id: go-basics.concurrency.select.fix-missing-default
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.channel.select, weight: 1 }
+tags: [select, default, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 빈 채널 `ch`에서 값을 받으려고 `select`로 확인하고, 준비된 `case`가 없으면 `없음`을 출력한 뒤 `끝`을 출력하려고 해요. 그런데 `fatal error: all goroutines are asleep - deadlock!`로 멈춰요. 버그를 고치세요.
+spec:
+  bugDescription: '`없음`과 `끝`이 출력되어야 하는데 `select`에 `default`가 없어 기다리다 `fatal error: all goroutines are asleep - deadlock!`로 멈춰요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 1)
+    	select {
+    	case v := <-ch:
+    		fmt.Println("받음:", v)
+    	}
+    	fmt.Println("끝")
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int, 1)
+    	select {
+    	case v := <-ch:
+    		fmt.Println("받음:", v)
+    	default:
+    		fmt.Println("없음")
+    	}
+    	fmt.Println("끝")
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        없음
+        끝
+      description: '`없음` 다음 줄에 `끝`이 출력됨'
+  maxEditDistance: 10
+misconceptions: []
+hints:
+  - '`ch`는 버퍼 채널이지만 비어 있어서 `<-ch` `case`가 준비되지 않았어요.'
+  - '준비된 `case`가 없을 때 기다리지 않고 바로 실행할 `case`를 추가해야 해요.'
+  - '`select` 안에 `default:`와 `fmt.Println("없음")`을 추가하면 `없음`과 `끝`이 출력돼요.'
+explanation: |
+  `select`에 `default`를 추가하면 돼요.
+
+  `ch`는 용량 1인 버퍼 채널이지만 비어 있어서 `<-ch` `case`가 준비되지 않았어요. `default`가 없는 `select`는 준비된 `case`가 생길 때까지 기다리고, 다른 고루틴이 없어서 `fatal error: all goroutines are asleep - deadlock!`로 멈춰요. `default:`에서 `fmt.Println("없음")`을 실행하도록 추가하면 준비된 `case`가 없을 때 바로 `default`가 실행되어 `없음`이 출력되고, 이어서 `끝`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

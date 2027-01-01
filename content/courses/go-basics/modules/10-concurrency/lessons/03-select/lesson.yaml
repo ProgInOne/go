@@ -12,4 +12,4 @@ objectives:
   - sync.Mutex의 Lock·Unlock으로 공유 변수의 데이터 경쟁을 막을 수 있다.
   - select와 뮤텍스 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

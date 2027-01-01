@@ -1,0 +1,66 @@
+id: go-basics.structs.embedding.fix-named-field
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `Employee`에 `Person`을 임베딩해 `e.Name`으로 이름을 출력하고 `고퍼 ProgInOne`을 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`고퍼 ProgInOne`이 출력되어야 하는데 `Person Person`으로 필드 이름을 붙여서 `e.Name`에서 `e.Name undefined (type Employee has no field or method Name)` 컴파일 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Person struct {
+    	Name string
+    }
+
+    type Employee struct {
+    	Person  Person
+    	Company string
+    }
+
+    func main() {
+    	e := Employee{Person: Person{Name: "고퍼"}, Company: "ProgInOne"}
+    	fmt.Println(e.Name, e.Company)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Person struct {
+    	Name string
+    }
+
+    type Employee struct {
+    	Person
+    	Company string
+    }
+
+    func main() {
+    	e := Employee{Person: Person{Name: "고퍼"}, Company: "ProgInOne"}
+    	fmt.Println(e.Name, e.Company)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "고퍼 ProgInOne"
+      description: '`고퍼 ProgInOne`이 출력됨'
+  maxEditDistance: 3
+misconceptions: []
+hints:
+  - '`Person Person`은 `Person` 타입의 `Person`이라는 이름 있는 필드예요. 임베딩이 아니에요.'
+  - '임베딩하려면 필드 이름을 생략하고 타입 이름만 적어요.'
+  - '10번째 줄 `Person Person`을 `Person`으로 바꾸면 `Name`이 승격되어 `e.Name`을 쓸 수 있어요.'
+explanation: |
+  `Person Person`을 `Person`으로 바꿔 임베딩하면 돼요.
+
+  `Person Person`은 `Person` 타입의 `Person`이라는 이름 있는 필드라서 `Person`의 필드 `Name`이 `Employee`로 승격되지 않아요. 그래서 `e.Name`에서 `e.Name undefined (type Employee has no field or method Name)` 컴파일 오류가 나요. 필드 이름을 생략하고 `Person`만 적어 임베딩하면 `Name`이 승격되어 `e.Name`으로 바로 접근할 수 있고, 계속 `Employee{Person: Person{Name: "고퍼"}, Company: "ProgInOne"}`처럼 임베딩한 필드 이름 `Person`으로 리터럴을 만들 수 있어서 `고퍼 ProgInOne`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

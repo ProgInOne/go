@@ -1,0 +1,38 @@
+id: go-basics.concurrency.goroutines.mcq-waitgroup-usage
+type: mcq_single
+difficulty: 2
+concepts:
+  - { id: go.goroutine.waitgroup, weight: 1 }
+tags: [goroutine, waitgroup]
+estimatedSeconds: 50
+prompt: '`sync.WaitGroup`으로 고루틴이 끝나기를 기다리는 방법으로 올바른 것은 무엇인가요?'
+spec:
+  options:
+    - id: a
+      text: '`wg.Add(1)`을 고루틴을 띄우기 전에 부르고, 고루틴 안에서 `defer wg.Done()`을 부른 뒤, `wg.Wait()`로 기다려요.'
+    - id: b
+      text: '`wg.Add(1)`을 고루틴 안에서 맨 먼저 부르고, `wg.Wait()`만 부르면 돼요.'
+      misconception: go.mc.waitgroup-add-inside-goroutine
+      rationale: '`wg.Add(1)`을 고루틴 안에서 부르면 `wg.Wait()`가 먼저 실행되어 카운터가 0인 채로 지나가 버릴 수 있어요. 기다릴 개수는 고루틴을 띄우기 전에 더해요.'
+    - id: c
+      text: '`wg.Done()`만 부르면 `wg.Wait()`를 부르지 않아도 `main`이 고루틴을 기다려요.'
+      misconception: go.mc.waitgroup-no-wait
+      rationale: '`wg.Wait()`를 불러야 카운터가 0이 될 때까지 기다려요.'
+    - id: d
+      text: '`wg.Done()`을 `Add`한 횟수보다 많이 불러도 카운터는 0 아래로 내려가지 않아요.'
+      rationale: '`Done`을 너무 많이 부르면 `sync: negative WaitGroup counter` panic이 나요.'
+  correct: a
+misconceptions: [go.mc.waitgroup-add-inside-goroutine, go.mc.waitgroup-no-wait]
+hints:
+  - '`wg.Add`는 `wg.Wait`보다 먼저 불려야 해요.'
+  - '고루틴이 끝났다는 표시는 고루틴 안의 `defer wg.Done()`으로 해요.'
+  - '`wg.Add(1)`을 먼저 부르고 고루틴 안에서 `defer wg.Done()`을 부른 뒤 `wg.Wait()`로 기다려요.'
+explanation: |
+  정답은 "`wg.Add(1)`을 고루틴을 띄우기 전에 부르고, 고루틴 안에서 `defer wg.Done()`을 부른 뒤, `wg.Wait()`로 기다려요"예요.
+
+  `wg.Add(1)`로 기다릴 개수를 먼저 더하고 고루틴을 띄워요. 고루틴은 `defer wg.Done()`으로 끝났음을 알리고, `wg.Wait()`는 카운터가 0이 될 때까지 기다려요. `Add`를 고루틴 안에서 부르면 `Wait`가 먼저 실행될 수 있고, `Wait`를 부르지 않으면 기다리지 않아요. `Done`을 너무 많이 부르면 카운터가 음수가 되어 panic이 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,57 @@
+id: go-basics.maps-strings.strings.find-split-separator
+type: find_bug_line
+difficulty: 2
+concepts:
+  - { id: go.string.packages, weight: 1 }
+tags: [string, strings, split, join, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `"go,map,string"`을 쉼표로 나눈 뒤 `"-"`로 이어 `go-map-string`을 출력하려고 해요. 그런데 다른 결과가 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`go-map-string`이 출력되어야 하는데 `g-o-,-m-a-p-,-s-t-r-i-n-g`가 출력돼요.'
+  code: |
+    package main
+
+    import (
+    	"fmt"
+    	"strings"
+    )
+
+    func main() {
+    	s := "go,map,string"
+    	parts := strings.Split(s, "")
+    	fmt.Println(strings.Join(parts, "-"))
+    }
+  bugLines: [10]
+  symptomCheck: { stdout: ['g-o-,-m-a-p-,-s-t-r-i-n-g'] }
+  fixedCode: |
+    package main
+
+    import (
+    	"fmt"
+    	"strings"
+    )
+
+    func main() {
+    	s := "go,map,string"
+    	parts := strings.Split(s, ",")
+    	fmt.Println(strings.Join(parts, "-"))
+    }
+  causeOptions:
+    - { id: empty-sep, text: '`strings.Split`의 구분자에 빈 문자열 `""`을 넘겨서 한 글자씩 나눠요.', correct: true }
+    - { id: join-no-sep, text: '`strings.Join`이 조각 사이에 구분자를 넣지 않아서요.' }
+    - { id: split-count, text: '`strings.Split`의 두 번째 인자는 구분자가 아니라 나눌 최대 조각 수라서요.' }
+misconceptions: []
+hints:
+  - '`strings.Split`이 나눈 결과가 글자마다 나뉜 슬라이스인지 확인해 보세요.'
+  - '두 번째 인자 `""`는 빈 구분자라서 문자열을 글자마다 나눠요.'
+  - '10번째 줄을 `parts := strings.Split(s, ",")`로 바꾸면 `go-map-string`이 출력돼요.'
+explanation: |
+  원인은 10번째 줄 `parts := strings.Split(s, "")`예요.
+
+  `strings.Split(s, "")`는 빈 구분자로 나눠서 문자열을 글자마다 조각내요. 그래서 `"g"`, `"o"`, `","`, `"m"`처럼 나뉘고, `strings.Join(parts, "-")`가 사이마다 `"-"`를 넣어 `g-o-,-m-a-p-,-s-t-r-i-n-g`가 출력돼요. 구분자를 `","`로 바꾸면 `["go", "map", "string"]`으로 나뉘어 `go-map-string`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

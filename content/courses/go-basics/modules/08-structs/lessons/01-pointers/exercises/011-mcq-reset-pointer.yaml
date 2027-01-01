@@ -1,0 +1,51 @@
+id: go-basics.structs.pointers.mcq-reset-pointer
+type: mcq_single
+difficulty: 2
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument, new]
+estimatedSeconds: 60
+prompt: |
+  다음 코드에서 `fmt.Println(x)`가 출력하는 값은 무엇인가요?
+
+  ```go
+  func reset(p *int) {
+  	p = new(int)
+  	*p = 7
+  }
+
+  func main() {
+  	x := 3
+  	reset(&x)
+  	fmt.Println(x)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`3`'
+    - id: b
+      text: '`7`'
+      misconception: go.mc.pointer-reassign-caller
+      rationale: '`p = new(int)`는 함수 안 매개변수 `p`가 새 `int`를 가리키게 할 뿐, 호출한 쪽 `x`의 저장 공간과는 다른 곳이에요.'
+    - id: c
+      text: '`0`'
+      rationale: '`new(int)`가 만든 새 `int`는 `0`이지만 `x`는 처음 값 `3` 그대로예요.'
+    - id: d
+      text: '컴파일 오류가 나요. 포인터 매개변수에 `new(int)`를 넣을 수 없어요.'
+      rationale: '`p`는 `*int`이고 `new(int)`도 `*int`라서 타입이 맞아요.'
+  correct: a
+misconceptions: [go.mc.pointer-reassign-caller]
+hints:
+  - '`reset`에 `&x`를 넘겨도 함수 안에서 `p`에 새 주소를 넣으면 어떻게 될까요?'
+  - '`p = new(int)`는 매개변수 `p`만 새 `int`를 가리키게 바꿔요.'
+  - '그래서 `*p = 7`은 새로 만든 `int`를 바꾸고 `x`는 `3` 그대로예요.'
+explanation: |
+  정답은 `3`이에요.
+
+  `reset(&x)`로 `x`의 주소를 넘기면 매개변수 `p`가 `x`를 가리켜요. 하지만 `p = new(int)`는 함수 안의 매개변수 `p`에 새 `int`의 주소를 넣어 다른 곳을 가리키게 해요. 그다음 `*p = 7`은 새로 만든 `int`를 7로 바꿀 뿐 `x`와는 상관이 없어요. 그래서 호출한 쪽 `x`는 `3` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,62 @@
+id: go-basics.structs.structs.find-pointer-alias
+type: find_bug_line
+difficulty: 2
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `base`는 `web`, `alt`는 `api`를 출력하려고 해요. 그런데 `api api`가 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`web api`가 출력되어야 하는데 `api api`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    type Config struct {
+    	Name string
+    	Port int
+    }
+
+    func main() {
+    	base := Config{Name: "web", Port: 80}
+    	alt := &base
+    	alt.Name = "api"
+    	fmt.Println(base.Name, alt.Name)
+    }
+  bugLines: [12]
+  symptomCheck: { stdout: ['api api'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    type Config struct {
+    	Name string
+    	Port int
+    }
+
+    func main() {
+    	base := Config{Name: "web", Port: 80}
+    	alt := base
+    	alt.Name = "api"
+    	fmt.Println(base.Name, alt.Name)
+    }
+  causeOptions:
+    - { id: ptr-alias, text: '`alt := &base`는 복사본이 아니라 `base`를 가리키는 포인터라서 `alt.Name`을 바꾸면 `base.Name`도 바뀌어요.', correct: true }
+    - { id: assign-shares, text: '구조체를 대입하면 같은 구조체를 공유하기 때문이에요.', misconception: go.mc.struct-assign-shares }
+misconceptions: [go.mc.struct-assign-shares]
+hints:
+  - '`alt := &base`는 `base`의 주소를 담아요.'
+  - '`&base`는 구조체 복사본이 아니라 `base`를 가리켜요.'
+  - '12번째 줄을 `alt := base`로 바꾸면 `alt.Name`을 바꿔도 `base.Name`은 `web` 그대로예요.'
+explanation: |
+  원인은 12번째 줄 `alt := &base`예요.
+
+  `alt := &base`는 구조체를 복사하지 않고 `base`의 주소를 담아요. 그래서 `alt.Name = "api"`가 `base.Name`도 `"api"`로 바꿔 `api api`가 출력돼요. `alt := base`로 바꾸면 구조체 값이 복사되어 `alt`를 바꿔도 `base`는 그대로라서 `web api`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

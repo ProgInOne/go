@@ -1,0 +1,72 @@
+id: go-basics.structs.methods.implement-add-one
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, callability, implement]
+estimatedSeconds: 120
+prompt: |
+  `Counter` 값을 받아 포인터 수신자 메서드 `Inc`를 `&` 없이 `c.Inc()`로 한 번 호출한 뒤, 늘어난 `Counter`를 돌려주는 `AddOne` 함수를 완성하세요.
+
+  `c`는 변수라서 `c.Inc()`가 `(&c).Inc()`로 자동 변환돼요.
+spec:
+  entry: AddOne
+  starter: |
+    package main
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Inc() {
+    	c.N++
+    }
+
+    func AddOne(c Counter) Counter {
+    	return c
+    }
+  solution: |
+    package main
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Inc() {
+    	c.N++
+    }
+
+    func AddOne(c Counter) Counter {
+    	c.Inc()
+    	return c
+    }
+  checks:
+    - id: one
+      kind: call
+      args: ['Counter{N: 1}']
+      want: ['Counter{N: 2}']
+      description: '`AddOne(Counter{N: 1})`은 `{N: 2}`'
+    - id: calls-inc
+      kind: source
+      description: '`c.Inc()`를 `&` 없이 호출함'
+      require:
+        - { call: c.Inc }
+    - id: zero
+      kind: call
+      args: ['Counter{N: 0}']
+      want: ['Counter{N: 1}']
+      hidden: true
+misconceptions: [go.mc.pointer-method-needs-amp]
+hints:
+  - '`c`는 함수 매개변수 변수라서 주소가 있어요.'
+  - '변수에 포인터 수신자 메서드를 부를 때는 `&`를 쓰지 않고 `c.Inc()`로 불러요.'
+  - '`c.Inc()`를 부른 뒤 `c`를 반환하면 돼요.'
+explanation: |
+  `c.Inc()`를 부른 뒤 `c`를 반환하면 돼요.
+
+  `c`는 함수 매개변수로 들어온 변수라서 주소가 있어요. 그래서 포인터 수신자 메서드 `Inc`를 `c.Inc()`로 부르면 Go가 `(&c).Inc()`로 자동으로 바꿔 원래 `c.N`을 1 늘려요. `AddOne(Counter{N: 1})`은 `Counter{N: 2}`를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

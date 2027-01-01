@@ -1,0 +1,68 @@
+id: go-basics.structs.pointers.find-nil-sum
+type: find_bug_line
+difficulty: 2
+concepts:
+  - { id: go.pointer.nil, weight: 1 }
+tags: [pointer, nil, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 포인터 슬라이스 `[&a, nil, &b]`에서 `nil`을 건너뛰고 `3 + 4`의 합 `7`을 출력하려고 해요. 그런데 panic이 나면서 멈춰요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`7`이 출력되어야 하는데 `nil` 포인터를 역참조하면서 `nil pointer dereference` panic이 나요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func sumNonNil(ps []*int) int {
+    	sum := 0
+    	for _, p := range ps {
+    		if p == nil {
+    			sum += *p
+    		}
+    	}
+    	return sum
+    }
+
+    func main() {
+    	a, b := 3, 4
+    	fmt.Println(sumNonNil([]*int{&a, nil, &b}))
+    }
+  bugLines: [8]
+  symptomCheck: { panic: 'nil pointer dereference' }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func sumNonNil(ps []*int) int {
+    	sum := 0
+    	for _, p := range ps {
+    		if p != nil {
+    			sum += *p
+    		}
+    	}
+    	return sum
+    }
+
+    func main() {
+    	a, b := 3, 4
+    	fmt.Println(sumNonNil([]*int{&a, nil, &b}))
+    }
+  causeOptions:
+    - { id: inverted, text: '`if p == nil`이 반대라서 `nil` 포인터일 때만 `*p`를 읽어 panic이 나요.', correct: true }
+    - { id: nil-ok, text: '`nil` 포인터를 역참조하면 제로 값 `0`이 나오니 panic 원인은 다른 데 있어요.', misconception: go.mc.nil-pointer-deref-ok }
+misconceptions: [go.mc.nil-pointer-deref-ok]
+hints:
+  - '`p`가 `nil`인데 `*p`를 읽으면 panic이 나요.'
+  - '`if p == nil`은 `nil`일 때 `*p`를 읽으라는 뜻이 돼요.'
+  - '8번째 줄을 `if p != nil {`로 바꾸면 `nil` 포인터를 건너뛰고 `7`이 출력돼요.'
+explanation: |
+  원인은 8번째 줄 `if p == nil {`예요.
+
+  조건이 반대라서 `p`가 `nil`일 때 `sum += *p`를 실행해 nil 포인터를 역참조하고 `nil pointer dereference` panic이 나요. `if p != nil`로 바꾸면 `nil`이 아닌 `&a`, `&b`의 값만 더해서 `3 + 4 = 7`이 출력돼요. `nil` 포인터를 역참조하면 제로 값이 아니라 panic이 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

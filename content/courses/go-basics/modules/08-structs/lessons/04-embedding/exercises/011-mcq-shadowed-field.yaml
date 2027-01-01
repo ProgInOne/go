@@ -1,0 +1,53 @@
+id: go-basics.structs.embedding.mcq-shadowed-field
+type: mcq_single
+difficulty: 2
+concepts:
+  - { id: go.struct.embedding, weight: 1 }
+tags: [struct, embedding, field]
+estimatedSeconds: 50
+prompt: |
+  다음 코드에서 `fmt.Println(d.Name, d.Animal.Name)`이 출력하는 값은 무엇인가요?
+
+  ```go
+  type Animal struct {
+  	Name string
+  }
+
+  type Dog struct {
+  	Animal
+  	Name string
+  }
+
+  func main() {
+  	d := Dog{Animal: Animal{Name: "동물"}, Name: "강아지"}
+  	fmt.Println(d.Name, d.Animal.Name)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: '`강아지 동물`'
+    - id: b
+      text: '`동물 강아지`'
+      rationale: '바깥 구조체 `Dog`의 필드 `Name`이 우선하고, 안쪽 `Animal.Name`은 `d.Animal.Name`으로 접근해요.'
+    - id: c
+      text: '컴파일 오류가 나요. 같은 이름의 필드가 두 개면 안 돼요.'
+      rationale: '바깥 필드와 임베딩한 필드의 이름이 같아도 바깥 필드가 우선할 뿐 컴파일 오류는 나지 않아요.'
+    - id: d
+      text: '`강아지 강아지`'
+      rationale: '`d.Animal.Name`은 안쪽 `Animal`의 필드라서 `"동물"`이에요.'
+  correct: a
+misconceptions: []
+hints:
+  - '`Dog`에는 임베딩한 `Animal.Name`과 바깥 필드 `Name`이 둘 다 있어요.'
+  - '이름이 겹치면 바깥 구조체의 필드가 우선해요.'
+  - '안쪽 필드는 `d.Animal.Name`처럼 임베딩한 타입 이름으로 접근해요.'
+explanation: |
+  정답은 "`강아지 동물`"이에요.
+
+  `Dog`에는 임베딩한 `Animal`의 `Name`과 `Dog` 자신의 `Name`이 둘 다 있어요. 이름이 겹치면 바깥 구조체의 필드가 우선해서 `d.Name`은 `"강아지"`예요. 안쪽 `Animal`의 필드는 `d.Animal.Name`처럼 임베딩한 타입 이름을 붙여 접근하고 `"동물"`이에요. 그래서 `강아지 동물`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

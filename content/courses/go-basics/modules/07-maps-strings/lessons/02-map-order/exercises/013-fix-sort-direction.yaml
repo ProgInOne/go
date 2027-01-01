@@ -1,0 +1,68 @@
+id: go-basics.maps-strings.map-order.fix-sort-direction
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.map.sort-keys, weight: 1 }
+tags: [map, sort, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 맵 `ages`의 키를 사전순으로 정렬해 `[a b c]`를 출력하려고 해요. 그런데 `[c b a]`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`[a b c]`가 출력되어야 하는데 `[c b a]`가 출력돼요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"sort"
+    )
+
+    func main() {
+    	ages := map[string]int{"c": 30, "a": 10, "b": 20}
+    	keys := make([]string, 0, len(ages))
+    	for k := range ages {
+    		keys = append(keys, k)
+    	}
+    	sort.Slice(keys, func(i, j int) bool {
+    		return keys[i] > keys[j]
+    	})
+    	fmt.Println(keys)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"sort"
+    )
+
+    func main() {
+    	ages := map[string]int{"c": 30, "a": 10, "b": 20}
+    	keys := make([]string, 0, len(ages))
+    	for k := range ages {
+    		keys = append(keys, k)
+    	}
+    	sort.Slice(keys, func(i, j int) bool {
+    		return keys[i] < keys[j]
+    	})
+    	fmt.Println(keys)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "[a b c]"
+      description: '`[a b c]`가 출력됨'
+  maxEditDistance: 3
+misconceptions: []
+hints:
+  - '`sort.Slice`의 비교 함수는 첫 번째 원소가 앞에 와야 할 때 `true`를 돌려줘야 해요.'
+  - '`keys[i] > keys[j]`는 큰 값이 앞에 오도록 정렬해서 내림차순이 돼요.'
+  - '비교 함수의 `>`를 `<`로 바꾸면 오름차순이 되어 `[a b c]`가 출력돼요.'
+explanation: |
+  비교 함수의 `>`를 `<`로 바꾸면 돼요.
+
+  `sort.Slice`는 비교 함수가 `true`를 돌려줄 때 첫 번째 원소 `keys[i]`를 앞에 둬요. `keys[i] > keys[j]`는 큰 값이 앞으로 가게 해서 `[c b a]`처럼 내림차순으로 정렬돼요. `keys[i] < keys[j]`로 바꾸면 작은 값이 앞으로 가서 `[a b c]`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

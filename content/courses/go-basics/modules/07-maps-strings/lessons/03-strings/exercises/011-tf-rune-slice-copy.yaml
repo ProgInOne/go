@@ -1,0 +1,26 @@
+id: go-basics.maps-strings.strings.tf-rune-slice-copy
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.string.range-rune, weight: 1 }
+tags: [string, rune, slice]
+estimatedSeconds: 35
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`rs := []rune("가나")`로 만든 슬라이스의 원소를 바꾸면 원래 문자열도 바뀌어요.'
+  answer: false
+  misconceptionIfWrong: go.mc.string-rune-slice-shares
+misconceptions: [go.mc.string-rune-slice-shares]
+hints:
+  - '`[]rune(s)` 변환은 문자열과 같은 저장 공간을 공유할까요?'
+  - 'Go 문자열은 바꿀 수 없는 값이고, `[]rune(s)`는 글자를 복사해 새 슬라이스를 만들어요.'
+  - '`rs[0]`을 다른 글자로 바꿔도 원래 문자열은 그대로예요.'
+explanation: |
+  맞지 않는 설명이에요.
+
+  `[]rune(s)`는 문자열의 글자를 복사해 새 rune 슬라이스를 만들어요. 그래서 `rs`의 원소를 바꿔도 원래 문자열 `s`는 바뀌지 않아요. Go 문자열은 읽기 전용 값이라서 `s[0] = '나'`처럼 직접 바꿀 수도 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

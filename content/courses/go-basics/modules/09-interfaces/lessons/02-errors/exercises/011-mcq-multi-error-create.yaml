@@ -1,0 +1,43 @@
+id: go-basics.interfaces.errors.mcq-multi-error-create
+type: mcq_multi
+difficulty: 2
+concepts:
+  - { id: go.error.create, weight: 1 }
+tags: [error, errors-new, errorf]
+estimatedSeconds: 70
+prompt: '`errors.New`와 `fmt.Errorf`에 대한 설명으로 맞는 것을 모두 고르세요.'
+spec:
+  options:
+    - id: a
+      text: '`fmt.Errorf("값 %d", 7)`은 `"값 7"` 메시지를 가진 `error` 값을 돌려줘요.'
+    - id: b
+      text: '`fmt.Sprintf("값 %d", 7)`은 `error`가 아니라 `string`을 돌려줘요.'
+    - id: c
+      text: '`errors.New("실패")`와 `errors.New("실패")`는 `==`로 비교하면 `true`예요.'
+      misconception: go.mc.errors-new-equal-by-message
+      rationale: '`errors.New`는 부를 때마다 새 오류 값을 만들어서 메시지가 같아도 `==`는 `false`예요.'
+    - id: d
+      text: '`fmt.Errorf`가 돌려주는 값은 문자열이라서 `err != nil`로 오류를 확인할 수 없어요.'
+      misconception: go.mc.errorf-returns-string
+      rationale: '`fmt.Errorf`는 `error` 값을 돌려주므로 `err != nil`로 확인할 수 있어요.'
+    - id: e
+      text: '`errors.New("")`처럼 빈 메시지로도 `nil`이 아닌 오류 값을 만들 수 있어요.'
+  correct: [a, b, e]
+misconceptions: [go.mc.errors-new-equal-by-message, go.mc.errorf-returns-string]
+hints:
+  - '`fmt.Errorf`가 돌려주는 타입은 문자열인지 `error`인지 떠올려 보세요.'
+  - '`errors.New`는 부를 때마다 새 오류 값을 만들어요.'
+  - '`fmt.Sprintf`는 문자열, `fmt.Errorf`는 `error`를 돌려줘요.'
+explanation: |
+  맞는 설명은 세 가지예요.
+
+  - `fmt.Errorf("값 %d", 7)`은 서식을 적용한 `"값 7"` 메시지를 가진 `error` 값을 돌려줘요.
+  - `fmt.Sprintf`는 `error`가 아니라 `string`을 돌려줘요.
+  - `errors.New("")`처럼 빈 메시지로도 `nil`이 아닌 오류 값을 만들어요.
+
+  `errors.New`는 부를 때마다 새 오류 값을 만들어서 메시지가 같아도 `==`는 `false`예요. `fmt.Errorf`는 문자열이 아니라 `error` 값을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

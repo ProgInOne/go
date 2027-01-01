@@ -1,0 +1,83 @@
+id: go-basics.interfaces.errors.implement-check-limit
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.error.create, weight: 1 }
+tags: [error, errorf, errors-new, implement]
+estimatedSeconds: 140
+prompt: |
+  `n`을 검사해 `n`이 음수이면 `errors.New("음수는 쓸 수 없어요")`를, `n`이 `100`보다 크면 `fmt.Errorf("%d: 100을 넘을 수 없어요", n)`을, 그 사이면 `nil`을 돌려주는 `CheckLimit` 함수를 완성하세요.
+
+  `if`로 범위를 확인하고 `errors.New`와 `fmt.Errorf`로 오류 값을 만드세요.
+spec:
+  entry: CheckLimit
+  starter: |
+    package main
+
+    func CheckLimit(n int) error {
+    	return nil
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func CheckLimit(n int) error {
+    	if n < 0 {
+    		return errors.New("음수는 쓸 수 없어요")
+    	}
+    	if n > 100 {
+    		return fmt.Errorf("%d: 100을 넘을 수 없어요", n)
+    	}
+    	return nil
+    }
+  checks:
+    - id: valid
+      kind: call
+      args: ['50']
+      want: ['nil']
+      description: '`CheckLimit(50)`은 `nil`'
+    - id: negative
+      kind: call
+      args: ['-1']
+      want: ['errors.New("음수는 쓸 수 없어요")']
+      description: '`CheckLimit(-1)`은 음수 오류'
+    - id: over
+      kind: call
+      args: ['120']
+      want: ['errors.New("120: 100을 넘을 수 없어요")']
+      description: '`CheckLimit(120)`은 `120: 100을 넘을 수 없어요` 오류'
+    - id: uses-creators
+      kind: source
+      description: '`if`로 확인하고 `errors.New`와 `fmt.Errorf`로 오류를 만듦'
+      require:
+        - { if: true }
+        - { call: errors.New }
+        - { call: fmt.Errorf }
+    - id: boundary
+      kind: call
+      args: ['100']
+      want: ['nil']
+      hidden: true
+    - id: over-one
+      kind: call
+      args: ['101']
+      want: ['errors.New("101: 100을 넘을 수 없어요")']
+      hidden: true
+misconceptions: []
+hints:
+  - '`n < 0`이면 `errors.New("음수는 쓸 수 없어요")`를 반환해요.'
+  - '`n > 100`이면 `fmt.Errorf("%d: 100을 넘을 수 없어요", n)`을 반환해요.'
+  - '두 조건에 맞지 않으면 `nil`을 반환해요.'
+explanation: |
+  음수와 `100` 초과를 차례로 검사해 각각 다른 방법으로 오류를 만들면 돼요.
+
+  `if n < 0`이면 `errors.New("음수는 쓸 수 없어요")`를 반환해요. `if n > 100`이면 `fmt.Errorf("%d: 100을 넘을 수 없어요", n)`로 `n` 값을 메시지에 넣어 오류를 만들어요. 둘 다 아니면 `nil`을 반환해요. 그래서 `CheckLimit(-1)`은 음수 오류, `CheckLimit(120)`은 `120: 100을 넘을 수 없어요` 오류를 돌려주고, `100`과 `50`은 `nil`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

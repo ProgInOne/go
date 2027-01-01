@@ -1,0 +1,71 @@
+id: go-basics.concurrency.channels.implement-fill-drain
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.channel.buffered, weight: 1 }
+tags: [channel, buffered, implement]
+estimatedSeconds: 130
+prompt: |
+  슬라이스 `nums`의 원소를 버퍼 채널에 넣었다가 그대로 꺼내 새 슬라이스로 돌려주는 `FillAndDrain` 함수를 완성하세요.
+
+  `make(chan int, len(nums))`로 버퍼 채널을 만들고, 고루틴 없이 `range`로 모든 원소를 보낸 뒤 `close(ch)`하고, `range`로 받아 `append`하세요. 빈 슬라이스면 빈 슬라이스 `[]int{}`를 돌려주세요.
+spec:
+  entry: FillAndDrain
+  starter: |
+    package main
+
+    func FillAndDrain(nums []int) []int {
+    	return []int{}
+    }
+  solution: |
+    package main
+
+    func FillAndDrain(nums []int) []int {
+    	ch := make(chan int, len(nums))
+    	for _, n := range nums {
+    		ch <- n
+    	}
+    	close(ch)
+    	out := make([]int, 0, len(nums))
+    	for v := range ch {
+    		out = append(out, v)
+    	}
+    	return out
+    }
+  checks:
+    - id: small
+      kind: call
+      args: ['[]int{1, 2, 3}']
+      want: ['[]int{1, 2, 3}']
+      description: '보낸 순서대로 `[]int{1, 2, 3}`을 돌려줌'
+    - id: empty
+      kind: call
+      args: ['[]int{}']
+      want: ['[]int{}']
+      description: '빈 슬라이스는 빈 슬라이스'
+    - id: uses-buffered-range
+      kind: source
+      description: '`make`로 채널을 만들고 `close`한 뒤 `range`로 받음'
+      require:
+        - { call: make }
+        - { call: close }
+        - { range: true }
+    - id: negative
+      kind: call
+      args: ['[]int{-1, 5}']
+      want: ['[]int{-1, 5}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`make(chan int, len(nums))`로 버퍼 용량이 `len(nums)`인 채널을 만들어요.'
+  - '버퍼에 자리가 있으니 고루틴 없이 `range`로 원소를 차례로 보내도 멈추지 않아요.'
+  - '모두 보낸 뒤 `close(ch)`하고, `for v := range ch`로 받아 `append`한 슬라이스를 반환해요.'
+explanation: |
+  버퍼 용량이 `len(nums)`인 채널에 모두 보낸 뒤 닫고, `range`로 받아 슬라이스에 담으면 돼요.
+
+  `ch := make(chan int, len(nums))`는 원소 수만큼 버퍼가 있어서 받는 고루틴이 없어도 모든 송신이 멈추지 않아요. `for _, n := range nums`로 `ch <- n`을 보내고 `close(ch)`로 닫은 뒤, `for v := range ch`로 받아 `out`에 `append`해요. 채널은 보낸 순서대로 꺼내지므로 `[]int{1, 2, 3}`은 그대로 `[1 2 3]`이 되고, 빈 슬라이스는 빈 슬라이스를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

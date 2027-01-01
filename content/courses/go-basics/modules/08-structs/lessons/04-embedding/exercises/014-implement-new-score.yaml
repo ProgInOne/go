@@ -1,0 +1,77 @@
+id: go-basics.structs.embedding.implement-new-score
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, implement]
+estimatedSeconds: 130
+prompt: |
+  `name`과 `points`를 받아 `Pass`가 `points >= 60`인 `*Score`를 돌려주는 `NewScore` 함수를 완성하세요.
+
+  `>=` 연산으로 합격 여부를 계산해 `&Score{...}` 리터럴의 `Pass` 필드에 채워요.
+spec:
+  entry: NewScore
+  starter: |
+    package main
+
+    type Score struct {
+    	Name   string
+    	Points int
+    	Pass   bool
+    }
+
+    func NewScore(name string, points int) *Score {
+    	return &Score{Name: name, Points: points}
+    }
+  solution: |
+    package main
+
+    type Score struct {
+    	Name   string
+    	Points int
+    	Pass   bool
+    }
+
+    func NewScore(name string, points int) *Score {
+    	return &Score{Name: name, Points: points, Pass: points >= 60}
+    }
+  checks:
+    - id: pass
+      kind: call
+      args: ['"고퍼"', '75']
+      want: ['&Score{Name: "고퍼", Points: 75, Pass: true}']
+      description: '75점은 `Pass`가 `true`'
+    - id: fail
+      kind: call
+      args: ['"지수"', '40']
+      want: ['&Score{Name: "지수", Points: 40, Pass: false}']
+      description: '40점은 `Pass`가 `false`'
+    - id: uses-gte
+      kind: source
+      description: '`>=` 연산으로 합격 여부를 계산함'
+      require:
+        - { binaryOp: '>=' }
+    - id: boundary
+      kind: call
+      args: ['"민수"', '60']
+      want: ['&Score{Name: "민수", Points: 60, Pass: true}']
+      hidden: true
+    - id: zero
+      kind: call
+      args: ['"x"', '0']
+      want: ['&Score{Name: "x", Points: 0, Pass: false}']
+      hidden: true
+misconceptions: []
+hints:
+  - '`Pass`는 `points`가 `60` 이상인지 비교한 결과예요.'
+  - '`points >= 60`을 `Pass` 필드에 넣어요.'
+  - '`return &Score{Name: name, Points: points, Pass: points >= 60}`을 써요.'
+explanation: |
+  생성자 함수 안에서 `Pass` 필드를 `points >= 60`으로 채워 `&Score{...}`를 반환하면 돼요.
+
+  `NewScore`는 `Name`, `Points`, `Pass`를 모두 채운 `Score`를 만들고 그 주소를 반환해요. `Pass: points >= 60`이라서 `75`는 `true`, `40`은 `false`, 경계인 `60`도 `true`예요. 생성자 함수가 리터럴로 필드를 채워 돌려주면 호출한 쪽은 반환된 포인터로 완성된 `Score`를 바로 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

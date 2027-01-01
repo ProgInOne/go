@@ -1,0 +1,44 @@
+id: go-basics.interfaces.interfaces.mcq-typed-nil-any
+type: mcq_single
+difficulty: 2
+concepts:
+  - { id: go.interface.any, weight: 1 }
+tags: [interface, any, nil]
+estimatedSeconds: 50
+prompt: |
+  다음 코드에서 `fmt.Println(x == nil)`이 출력하는 값은 무엇인가요?
+
+  ```go
+  var s []int
+  var x any = s
+  fmt.Println(x == nil)
+  ```
+spec:
+  options:
+    - id: a
+      text: '`false`'
+    - id: b
+      text: '`true`'
+      misconception: go.mc.any-typed-nil-is-nil
+      rationale: '`s`는 nil 슬라이스지만 `x`에 담기면서 동적 타입 `[]int`가 붙어 인터페이스 값 자체는 `nil`이 아니에요.'
+    - id: c
+      text: '컴파일 오류가 나요. nil 슬라이스는 `any`에 담을 수 없어요.'
+      rationale: '`any`는 어떤 타입의 값이든 담을 수 있어서 nil 슬라이스도 담을 수 있어요.'
+    - id: d
+      text: '`panic`이 나요. nil 슬라이스를 인터페이스로 바꿀 수 없어요.'
+      rationale: 'nil 슬라이스를 `any`에 담는 것은 문제없고 panic도 나지 않아요.'
+  correct: a
+misconceptions: [go.mc.any-typed-nil-is-nil]
+hints:
+  - '`s`는 nil 슬라이스지만 `var x any = s`는 `x`에 무엇을 함께 담을까요?'
+  - '인터페이스 변수는 담긴 값의 동적 타입을 함께 저장해요.'
+  - '`x`에는 동적 타입 `[]int`가 있어서 `x == nil`은 `false`예요.'
+explanation: |
+  정답은 `false`예요.
+
+  `var s []int`는 nil 슬라이스지만 `var x any = s`로 담으면 `x`에는 nil 슬라이스 값과 함께 동적 타입 `[]int`가 저장돼요. 인터페이스 값이 `nil`이려면 동적 타입과 값이 모두 없어야 해요. `x`는 동적 타입 `[]int`를 가지고 있어서 `x == nil`은 `false`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
