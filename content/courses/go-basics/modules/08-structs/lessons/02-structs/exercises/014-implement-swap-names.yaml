@@ -1,0 +1,66 @@
+id: go-basics.structs.structs.implement-swap-names
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.struct.value-copy, weight: 1 }
+tags: [struct, copy, implement]
+estimatedSeconds: 130
+prompt: |
+  구조체 `a`와 `b`의 `Name`만 서로 맞바꾼 `Person` 두 개를 돌려주는 `SwapNames` 함수를 완성하세요. `Age`는 그대로 두어야 해요.
+
+  구조체는 값으로 복사되어 전달되므로, 매개변수 `a`, `b`의 `Name`을 맞바꾼 뒤 `a, b`를 반환하세요.
+spec:
+  entry: SwapNames
+  starter: |
+    package main
+
+    type Person struct {
+    	Name string
+    	Age  int
+    }
+
+    func SwapNames(a, b Person) (Person, Person) {
+    	return a, b
+    }
+  solution: |
+    package main
+
+    type Person struct {
+    	Name string
+    	Age  int
+    }
+
+    func SwapNames(a, b Person) (Person, Person) {
+    	a.Name, b.Name = b.Name, a.Name
+    	return a, b
+    }
+  checks:
+    - id: swapped
+      kind: call
+      args: ['Person{Name: "고퍼", Age: 20}', 'Person{Name: "지수", Age: 30}']
+      want: ['Person{Name: "지수", Age: 20}', 'Person{Name: "고퍼", Age: 30}']
+      description: '`Name`만 서로 바뀌고 `Age`는 그대로인 두 구조체를 돌려줌'
+    - id: zero-age
+      kind: call
+      args: ['Person{Name: "a", Age: 0}', 'Person{Name: "b", Age: 5}']
+      want: ['Person{Name: "b", Age: 0}', 'Person{Name: "a", Age: 5}']
+      hidden: true
+    - id: same-name
+      kind: call
+      args: ['Person{Name: "같음", Age: 1}', 'Person{Name: "같음", Age: 2}']
+      want: ['Person{Name: "같음", Age: 1}', 'Person{Name: "같음", Age: 2}']
+      hidden: true
+misconceptions: []
+hints:
+  - '매개변수 `a`, `b`는 호출한 쪽 구조체의 복사본이에요.'
+  - '`a.Name, b.Name = b.Name, a.Name`처럼 두 필드를 한 번에 맞바꿔요.'
+  - '맞바꾼 `a, b`를 그대로 반환해요.'
+explanation: |
+  `a`와 `b`의 `Name`만 서로 바꿔 반환하면 돼요.
+
+  함수에 구조체를 넘기면 값이 복사되어 `a`, `b`에 들어와요. `a.Name, b.Name = b.Name, a.Name`으로 두 `Name`을 맞바꾸고, `Age`는 그대로 둔 채 `return a, b`로 돌려줘요. `{고퍼 20}`과 `{지수 30}`을 넣으면 `{지수 20}`과 `{고퍼 30}`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

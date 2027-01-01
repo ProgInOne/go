@@ -12,4 +12,4 @@ objectives:
   - 맵을 대입하거나 함수에 넘기면 같은 맵을 공유한다는 것을 설명할 수 있다.
   - 맵 순회와 공유에서 생기는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

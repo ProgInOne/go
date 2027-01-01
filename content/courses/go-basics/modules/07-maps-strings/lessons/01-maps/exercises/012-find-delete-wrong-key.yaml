@@ -1,0 +1,51 @@
+id: go-basics.maps-strings.maps.find-delete-wrong-key
+type: find_bug_line
+difficulty: 2
+concepts:
+  - { id: go.map.delete-len, weight: 1 }
+tags: [map, delete, len, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `nums`에서 `"b"` 키를 지우고 남은 키 개수와 `nums["b"]`를 `2 0`으로 출력하려고 해요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`2 0`이 출력되어야 하는데 `2 2`가 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	nums := map[string]int{"a": 1, "b": 2, "c": 3}
+    	delete(nums, "a")
+    	fmt.Println(len(nums), nums["b"])
+    }
+  bugLines: [7]
+  symptomCheck: { stdout: ['2 2'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	nums := map[string]int{"a": 1, "b": 2, "c": 3}
+    	delete(nums, "b")
+    	fmt.Println(len(nums), nums["b"])
+    }
+  causeOptions:
+    - { id: key, text: '`delete(nums, "a")`가 `"b"`가 아니라 `"a"` 키를 지워요.', correct: true }
+    - { id: keeps-key, text: '`delete`가 키를 남기고 값만 `0`으로 바꿔서요.', misconception: go.mc.map-delete-keeps-key }
+    - { id: missing-panic, text: '맵에 없는 키를 `delete`해서 panic이 나요.', misconception: go.mc.map-delete-missing-panics }
+misconceptions: [go.mc.map-delete-keeps-key, go.mc.map-delete-missing-panics]
+hints:
+  - '프로그램은 `"b"` 키를 지우고 싶어 해요. `delete`에 넘긴 키를 확인해 보세요.'
+  - '`delete(nums, "a")`는 `"a"`를 지워서 `"b"`가 맵에 남아 있어요.'
+  - '7번째 줄을 `delete(nums, "b")`로 바꾸면 `len(nums)`는 2, `nums["b"]`는 0이 돼요.'
+explanation: |
+  원인은 7번째 줄 `delete(nums, "a")`예요.
+
+  `delete(nums, "a")`는 `"a"` 키를 지우고 `"b"`는 그대로 두어서 `len(nums)`는 2, `nums["b"]`는 2가 출력돼요. `delete(nums, "b")`로 바꾸면 `"b"`가 지워져서 `len(nums)`는 2, 없는 키 `"b"`를 읽은 값은 `int`의 제로 값 `0`이라서 `2 0`이 출력돼요. `delete`는 키와 값을 함께 지우고 없는 키를 지워도 panic이 나지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,75 @@
+id: go-basics.structs.pointers.implement-add-all
+type: implement_function
+difficulty: 3
+concepts:
+  - { id: go.pointer.arg-mutation, weight: 1 }
+tags: [pointer, argument, implement]
+estimatedSeconds: 150
+prompt: |
+  포인터 슬라이스 `ps`의 각 포인터가 가리키는 값에 `delta`를 더하고, 더한 뒤 값들의 합을 돌려주는 `AddAll` 함수를 완성하세요.
+
+  `range`로 포인터를 돌며 `*p += delta`처럼 `*p`에 값을 다시 대입하고, 바뀐 값을 `total`에 더하세요.
+spec:
+  entry: AddAll
+  starter: |
+    package main
+
+    func AddAll(ps []*int, delta int) int {
+    	total := 0
+    	for _, p := range ps {
+    		total += *p
+    	}
+    	return total
+    }
+  solution: |
+    package main
+
+    func AddAll(ps []*int, delta int) int {
+    	total := 0
+    	for _, p := range ps {
+    		*p += delta
+    		total += *p
+    	}
+    	return total
+    }
+  checks:
+    - id: positives
+      kind: call
+      args: ['func() []*int { a, b := 1, 2; return []*int{&a, &b} }()', '3']
+      want: ['9']
+      description: '`1`과 `2`에 `3`을 더한 `4 + 5 = 9`를 돌려줌'
+    - id: negatives
+      kind: call
+      args: ['func() []*int { a, b := 5, 6; return []*int{&a, &b} }()', '-2']
+      want: ['7']
+      description: '`5`와 `6`에서 `2`를 뺀 `3 + 4 = 7`을 돌려줌'
+    - id: empty
+      kind: call
+      args: ['[]*int{}', '5']
+      want: ['0']
+      description: '빈 슬라이스는 `0`'
+    - id: mutates-pointers
+      kind: source
+      description: '`range`로 포인터를 돌며 `*p`에 값을 대입함'
+      require:
+        - { range: true }
+        - { assign: p }
+    - id: zero-delta
+      kind: call
+      args: ['func() []*int { a := 10; return []*int{&a} }()', '0']
+      want: ['10']
+      hidden: true
+misconceptions: []
+hints:
+  - '`p`는 `*int`예요. `*p`로 가리키는 값을 읽고 쓸 수 있어요.'
+  - '`range`로 포인터를 꺼내 `*p += delta`로 가리키는 값을 바꾼 뒤 그 값을 `total`에 더해요.'
+  - '반복이 끝나면 `total`을 반환해요.'
+explanation: |
+  각 포인터가 가리키는 값에 `delta`를 더하고, 바뀐 값들을 합하면 돼요.
+
+  `for _, p := range ps`에서 `*p += delta`로 `p`가 가리키는 원래 변수의 값을 바꿔요. 그다음 `total += *p`로 바뀐 값을 더해요. `[&a, &b]`에 `a=1`, `b=2`이고 `delta`가 `3`이면 `a`는 `4`, `b`는 `5`가 되어 합 `9`를 돌려줘요. 빈 슬라이스면 `total`이 `0` 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

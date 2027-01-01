@@ -1,0 +1,26 @@
+id: go-basics.interfaces.wrapping.tf-custom-error-value
+type: true_false
+difficulty: 1
+concepts:
+  - { id: go.error.custom, weight: 1 }
+tags: [error, custom, interface]
+estimatedSeconds: 35
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: '`type MyErr struct { Code int }`에 `func (e MyErr) Error() string { return "실패" }`를 구현하면 `MyErr{Code: 404}`를 `error` 인터페이스 변수에 담을 수 있어요.'
+  answer: true
+  misconceptionIfWrong: go.mc.error-not-customizable
+misconceptions: [go.mc.error-not-customizable]
+hints:
+  - '`error` 인터페이스가 요구하는 메서드가 무엇인지 떠올려 보세요.'
+  - '`Error() string`을 구현한 타입이면 표준 라이브러리 타입이 아니어도 `error`를 만족해요.'
+  - '`MyErr`에 값 수신자 `Error` 메서드가 있으므로 `MyErr` 값도 `error`로 쓸 수 있어요.'
+explanation: |
+  맞는 설명이에요.
+
+  `error` 인터페이스는 `Error() string` 메서드 하나만 요구해요. `MyErr`에 값 수신자로 `Error() string`을 구현하면 `MyErr`와 `*MyErr` 모두 `Error() string` 메서드를 가지므로 `MyErr{Code: 404}`를 `error` 인터페이스 변수에 담을 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

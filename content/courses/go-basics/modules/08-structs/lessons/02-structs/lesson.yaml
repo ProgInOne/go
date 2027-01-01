@@ -12,4 +12,4 @@ objectives:
   - 구조체를 대입하거나 함수에 넘기면 필드까지 복사된다는 것을 예측할 수 있다.
   - 구조체 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

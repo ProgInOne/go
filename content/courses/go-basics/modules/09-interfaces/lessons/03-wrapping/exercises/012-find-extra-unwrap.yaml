@@ -1,0 +1,65 @@
+id: go-basics.interfaces.wrapping.find-extra-unwrap
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.error.unwrap, weight: 1 }
+tags: [error, unwrap, find-bug]
+estimatedSeconds: 110
+prompt: |
+  아래 프로그램은 `ErrRoot`를 두 단계 감싼 체인을 두 번 벗겨 원래 오류 메시지 `뿌리 원인`을 출력하려고 해요. 그런데 `<nil>`이 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`뿌리 원인`이 출력되어야 하는데 `<nil>`이 출력돼요.'
+  code: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrRoot = errors.New("뿌리 원인")
+
+    func main() {
+    	inner := fmt.Errorf("안쪽: %w", ErrRoot)
+    	outer := fmt.Errorf("바깥: %w", inner)
+    	cur := errors.Unwrap(outer)
+    	cur = errors.Unwrap(cur)
+    	fmt.Println(errors.Unwrap(cur))
+    }
+  bugLines: [15]
+  symptomCheck: { stdout: ['<nil>'] }
+  fixedCode: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    var ErrRoot = errors.New("뿌리 원인")
+
+    func main() {
+    	inner := fmt.Errorf("안쪽: %w", ErrRoot)
+    	outer := fmt.Errorf("바깥: %w", inner)
+    	cur := errors.Unwrap(outer)
+    	cur = errors.Unwrap(cur)
+    	fmt.Println(cur)
+    }
+  causeOptions:
+    - { id: extra, text: '`cur`가 이미 `ErrRoot`인데 `errors.Unwrap(cur)`를 한 번 더 불러서 `nil`이 출력돼요.', correct: true }
+    - { id: once, text: '`errors.Unwrap`이 체인 끝까지 한 번에 벗겨서 `cur`가 `nil`이 돼요.', misconception: go.mc.unwrap-only-one-level }
+    - { id: loses, text: '`%w`로 감싸면 안쪽 메시지가 사라져서 `cur`가 비어요.', misconception: go.mc.wrap-loses-inner-message }
+misconceptions: [go.mc.unwrap-only-one-level, go.mc.wrap-loses-inner-message]
+hints:
+  - '`cur := errors.Unwrap(outer)`는 `inner`를, 다음 줄은 `ErrRoot`를 꺼내요.'
+  - '`ErrRoot`는 더 감싼 오류가 없어서 `errors.Unwrap(ErrRoot)`은 `nil`이에요.'
+  - '15번째 줄을 `fmt.Println(cur)`로 바꾸면 `뿌리 원인`이 출력돼요.'
+explanation: |
+  원인은 15번째 줄 `fmt.Println(errors.Unwrap(cur))`예요.
+
+  `cur := errors.Unwrap(outer)`는 한 단계 안쪽인 `inner`를 꺼내고, `cur = errors.Unwrap(cur)`는 `ErrRoot`를 꺼내요. `cur`는 이미 `ErrRoot`인데 15번째 줄에서 `errors.Unwrap(cur)`를 한 번 더 부르면 `ErrRoot`가 감싼 오류가 없어서 `nil`이 나와 `<nil>`이 출력돼요. `fmt.Println(cur)`로 바꾸면 `ErrRoot.Error()`인 `뿌리 원인`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

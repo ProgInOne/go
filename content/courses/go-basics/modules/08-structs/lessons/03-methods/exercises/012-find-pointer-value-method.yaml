@@ -1,0 +1,66 @@
+id: go-basics.structs.methods.find-pointer-value-method
+type: find_bug_line
+difficulty: 3
+concepts:
+  - { id: go.method.callability, weight: 1 }
+tags: [method, callability, receiver, find-bug]
+estimatedSeconds: 110
+prompt: |
+  아래 프로그램은 `p := &Counter{N: 1}`에서 `p.Inc()`를 부른 뒤 `2`를 출력하려고 해요. 그런데 `1`이 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`2`가 출력되어야 하는데 `1`이 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c Counter) Inc() {
+    	c.N++
+    }
+
+    func main() {
+    	p := &Counter{N: 1}
+    	p.Inc()
+    	fmt.Println(p.N)
+    }
+  bugLines: [9]
+  symptomCheck: { stdout: ['1'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    type Counter struct {
+    	N int
+    }
+
+    func (c *Counter) Inc() {
+    	c.N++
+    }
+
+    func main() {
+    	p := &Counter{N: 1}
+    	p.Inc()
+    	fmt.Println(p.N)
+    }
+  causeOptions:
+    - { id: copies, text: '`Inc`가 값 수신자라서 `p.Inc()`는 `(*p)`의 복사본을 받아 그 복사본만 바꿔요.', correct: true }
+    - { id: needs-amp, text: '포인터 `p`에서 메서드를 부를 때 `&`를 쓰지 않아 값이 복사돼서요.', misconception: go.mc.pointer-method-needs-amp }
+misconceptions: [go.mc.pointer-method-needs-amp, go.mc.value-method-mutates-pointer]
+hints:
+  - '`Inc`의 수신자가 `Counter`인지 `*Counter`인지 확인해 보세요.'
+  - '`p.Inc()`는 `(*p)`의 복사본을 값 수신자에 넘겨요. 복사본을 바꿔도 `p.N`은 그대로예요.'
+  - '9번째 줄을 `func (c *Counter) Inc() {`로 바꾸면 `p.N`이 `2`가 돼요.'
+explanation: |
+  원인은 9번째 줄 `func (c Counter) Inc() {`예요.
+
+  `p`는 `*Counter` 포인터지만, `Inc`가 값 수신자 메서드라서 `p.Inc()`는 Go가 `(*p)`의 복사본을 만들어 값 수신자에 넘겨요. `c.N++`은 복사본만 바꾸므로 `p.N`은 `1` 그대로예요. 수신자를 `*Counter`로 바꾸면 원래 `p`가 가리키는 `N`이 `2`가 되어 `2`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

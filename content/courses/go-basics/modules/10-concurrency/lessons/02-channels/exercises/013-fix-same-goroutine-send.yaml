@@ -1,0 +1,52 @@
+id: go-basics.concurrency.channels.fix-same-goroutine-send
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.channel.unbuffered, weight: 1 }
+tags: [channel, unbuffered, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 비버퍼 채널로 `42`를 보내고 받아 `42`를 출력하려고 해요. 그런데 `fatal error: all goroutines are asleep - deadlock!`로 멈춰요. 버그를 고치세요.
+spec:
+  bugDescription: '`42`가 출력되어야 하는데 `ch <- 42`에서 받는 쪽이 없어 `fatal error: all goroutines are asleep - deadlock!`로 멈춰요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int)
+    	ch <- 42
+    	fmt.Println(<-ch)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	ch := make(chan int)
+    	go func() { ch <- 42 }()
+    	fmt.Println(<-ch)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "42"
+      description: '`42`가 출력됨'
+  maxEditDistance: 10
+  bugMisconception: go.mc.same-goroutine-send-receive
+misconceptions: [go.mc.same-goroutine-send-receive]
+hints:
+  - '비버퍼 채널의 송신은 받는 쪽이 준비될 때까지 기다려요.'
+  - '같은 고루틴에서 `ch <- 42`를 먼저 하면 아래 `<-ch`에 도달하지 못해서 교착 상태가 돼요.'
+  - '`ch <- 42`를 `go func() { ch <- 42 }()`로 바꿔 다른 고루틴에서 보내게 하면 `<-ch`가 받아 `42`가 출력돼요.'
+explanation: |
+  `ch <- 42`를 `go func() { ch <- 42 }()`로 바꿔 다른 고루틴에서 보내면 돼요.
+
+  `make(chan int)`로 만든 비버퍼 채널은 값을 저장할 버퍼가 없어서 송신이 받는 쪽을 기다려요. 같은 고루틴에서 `ch <- 42`를 먼저 실행하면 아래 `<-ch`에 도달하지 못해서 서로를 기다리는 교착 상태가 되고 `fatal error: all goroutines are asleep - deadlock!`로 멈춰요. 송신을 다른 고루틴에서 하게 하면 `main`의 `<-ch`가 값을 받아 `42`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

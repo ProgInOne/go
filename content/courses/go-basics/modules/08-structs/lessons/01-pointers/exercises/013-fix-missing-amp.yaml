@@ -1,0 +1,52 @@
+id: go-basics.structs.pointers.fix-missing-amp
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.pointer.address-deref, weight: 1 }
+tags: [pointer, address, deref, fix-bug]
+estimatedSeconds: 110
+prompt: 아래 프로그램은 포인터 `p`로 `x`의 값을 `20`으로 바꾸고 `20`을 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`20`이 출력되어야 하는데 `p := x`의 `p`가 `int`라서 `*p = 20`에서 `invalid operation: cannot indirect p (variable of type int)` 컴파일 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	x := 10
+    	p := x
+    	*p = 20
+    	fmt.Println(x)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	x := 10
+    	p := &x
+    	*p = 20
+    	fmt.Println(x)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "20"
+      description: '`20`이 출력됨'
+  maxEditDistance: 3
+misconceptions: []
+hints:
+  - '`*p`로 값을 바꾸려면 `p`가 `int`를 가리키는 포인터여야 해요.'
+  - '`x`의 주소를 얻으려면 주소 연산자 `&`를 써요.'
+  - '`p := x`를 `p := &x`로 바꾸면 `*p = 20`이 `x`를 `20`으로 바꿔요.'
+explanation: |
+  `p := x`를 `p := &x`로 바꾸면 돼요.
+
+  `p := x`는 `p`에 `int` 값 `10`을 복사해요. 그래서 `*p = 20`에서 `p`가 포인터가 아니라 `int`라는 `invalid operation: cannot indirect p (variable of type int)` 컴파일 오류가 나요. `p := &x`로 `x`의 주소를 담으면 `p`는 `*int`가 되고, `*p = 20`이 `p`가 가리키는 `x`를 `20`으로 바꿔서 `20`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

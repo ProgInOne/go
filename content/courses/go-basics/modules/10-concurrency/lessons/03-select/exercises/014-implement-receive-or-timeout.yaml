@@ -1,0 +1,67 @@
+id: go-basics.concurrency.select.implement-receive-or-timeout
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.sync.timeout, weight: 1 }
+tags: [time, timeout, select, implement]
+estimatedSeconds: 130
+prompt: |
+  채널 `ch`에서 값을 기다리되, `time.After(100 * time.Millisecond)`가 먼저 오면 `(0, false)`를 돌려주는 `ReceiveOrTimeout` 함수를 완성하세요.
+
+  `select`에서 `ch`로 값 `v`를 받으면 `(v, true)`를, `time.After`로 시간이 다 되면 `(0, false)`를 반환하세요.
+spec:
+  entry: ReceiveOrTimeout
+  starter: |
+    package main
+
+    func ReceiveOrTimeout(ch chan int) (int, bool) {
+    	return 0, false
+    }
+  solution: |
+    package main
+
+    import "time"
+
+    func ReceiveOrTimeout(ch chan int) (int, bool) {
+    	select {
+    	case v := <-ch:
+    		return v, true
+    	case <-time.After(100 * time.Millisecond):
+    		return 0, false
+    	}
+    }
+  checks:
+    - id: ready
+      kind: call
+      args: ['func() chan int { ch := make(chan int, 1); ch <- 42; return ch }()']
+      want: ['42', 'true']
+      description: '값이 준비된 채널은 `42, true`를 돌려줌'
+    - id: timeout
+      kind: call
+      args: ['make(chan int)']
+      want: ['0', 'false']
+      description: '값이 오지 않으면 100ms 뒤 `0, false`를 돌려줌'
+    - id: uses-time-after
+      kind: source
+      description: '`time.After`로 시간 제한을 둠'
+      require:
+        - { call: time.After }
+    - id: negative
+      kind: call
+      args: ['func() chan int { ch := make(chan int, 1); ch <- -5; return ch }()']
+      want: ['-5', 'true']
+      hidden: true
+misconceptions: []
+hints:
+  - '`select`에 `ch`를 받는 `case`와 `time.After`를 기다리는 `case`를 함께 둬요.'
+  - '`ch`에서 받으면 `v, true`를, `time.After`에서 받으면 `0, false`를 반환해요.'
+  - '`case v := <-ch: return v, true`와 `case <-time.After(100 * time.Millisecond): return 0, false`를 써요.'
+explanation: |
+  `select`로 `ch`와 `time.After`를 함께 기다리면 돼요.
+
+  `case v := <-ch`가 먼저 준비되면 `v, true`를 반환해요. 값이 오지 않으면 `time.After(100 * time.Millisecond)`가 100ms 뒤에 준비되어 `case <-time.After(...)`가 실행되고 `0, false`를 반환해요. 값이 준비된 채널에서는 바로 받고, 빈 채널에서는 100ms 뒤 타임아웃으로 끝나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -12,4 +12,4 @@ objectives:
   - strings 패키지의 Contains·Split·Join·TrimSpace와 strconv의 Atoi·Itoa를 사용할 수 있다.
   - 문자열 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

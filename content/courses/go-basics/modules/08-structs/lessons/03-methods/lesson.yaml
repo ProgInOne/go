@@ -12,4 +12,4 @@ objectives:
   - 주소 가능한 값과 없는 값에서 메서드 호출 규칙을 구분할 수 있다.
   - 수신자와 메서드 호출에서 생기는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

@@ -1,0 +1,38 @@
+id: go-basics.structs.methods.mcq-pointer-receiver-field
+type: mcq_single
+difficulty: 2
+concepts:
+  - { id: go.method.receivers, weight: 1 }
+tags: [method, receiver, pointer]
+estimatedSeconds: 50
+prompt: |
+  `func (c *Counter) Inc() { c.N++ }` 메서드에 대한 설명으로 맞는 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`c`는 호출한 `Counter` 변수의 주소를 담은 포인터라서 `c.N++`이 원래 `Counter`의 `N`을 바꿔요.'
+    - id: b
+      text: '`c`는 호출한 `Counter`의 복사본이라서 `c.N++`이 호출한 쪽에 반영되지 않아요.'
+      misconception: go.mc.value-receiver-mutates
+      rationale: '`*Counter` 포인터 수신자는 복사본이 아니라 원본의 주소를 받아요.'
+    - id: c
+      text: '메서드 안에서 `c.N`처럼 필드에 바로 접근할 수 없고 `(*c).N`으로만 써야 해요.'
+      rationale: 'Go는 포인터 수신자에서도 `c.N`을 `(*c).N`으로 자동으로 해석해요.'
+    - id: d
+      text: '`Inc`를 부를 때마다 새 `Counter`가 만들어져 반환돼요.'
+      rationale: '포인터 수신자는 기존 `Counter`를 가리킬 뿐 새 구조체를 만들지 않아요.'
+  correct: a
+misconceptions: [go.mc.value-receiver-mutates]
+hints:
+  - '수신자 타입이 `*Counter`라는 점을 확인해 보세요.'
+  - '포인터 수신자는 구조체 복사본이 아니라 원본의 주소를 받아요.'
+  - '그래서 `c.N++`은 호출한 `Counter`의 `N`을 바꿔요.'
+explanation: |
+  정답은 "`c`는 호출한 `Counter` 변수의 주소를 담은 포인터라서 `c.N++`이 원래 `Counter`의 `N`을 바꿔요"예요.
+
+  `func (c *Counter) Inc()`는 포인터 수신자 메서드라서 호출한 `Counter`의 주소를 받아요. 그래서 `c.N++`이 원래 구조체의 `N`을 바꿔요. 포인터 수신자에서도 `c.N`은 `(*c).N`으로 자동으로 해석되고, 새 구조체를 만드는 것도 아니에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

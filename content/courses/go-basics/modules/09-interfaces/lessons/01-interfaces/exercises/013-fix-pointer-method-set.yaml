@@ -1,0 +1,73 @@
+id: go-basics.interfaces.interfaces.fix-pointer-method-set
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.interface.definition, weight: 1 }
+tags: [interface, method-set, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  아래 프로그램은 `Dog`이 `Speaker` 인터페이스를 만족해 `초코: 멍멍`을 출력하려고 해요. 그런데 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: '`초코: 멍멍`이 출력되어야 하는데 `Dog does not implement Speaker (method Speak has pointer receiver)` 컴파일 오류가 나요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    type Speaker interface {
+    	Speak() string
+    }
+
+    type Dog struct {
+    	Name string
+    }
+
+    func (d *Dog) Speak() string {
+    	return d.Name + ": 멍멍"
+    }
+
+    func main() {
+    	var s Speaker = Dog{Name: "초코"}
+    	fmt.Println(s.Speak())
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    type Speaker interface {
+    	Speak() string
+    }
+
+    type Dog struct {
+    	Name string
+    }
+
+    func (d *Dog) Speak() string {
+    	return d.Name + ": 멍멍"
+    }
+
+    func main() {
+    	var s Speaker = &Dog{Name: "초코"}
+    	fmt.Println(s.Speak())
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "초코: 멍멍"
+      description: '`초코: 멍멍`이 출력됨'
+  maxEditDistance: 3
+misconceptions: []
+hints:
+  - '`Speak` 메서드의 수신자가 포인터 `*Dog`예요.'
+  - '포인터 수신자 메서드는 `*Dog`의 메서드 집합에 들어가고 `Dog` 값의 메서드 집합에는 들어가지 않아요.'
+  - '`var s Speaker = Dog{Name: "초코"}`를 `var s Speaker = &Dog{Name: "초코"}`로 바꾸면 인터페이스를 만족해요.'
+explanation: |
+  `Dog` 값 대신 `&Dog` 포인터를 인터페이스 변수에 담으면 돼요.
+
+  `Speak`의 수신자가 `*Dog`라서 `Speak`는 `*Dog`의 메서드 집합에만 들어가요. `Dog` 값은 `Speaker`가 요구하는 `Speak() string`을 메서드 집합에 가지고 있지 않아서 `Dog does not implement Speaker (method Speak has pointer receiver)` 컴파일 오류가 나요. `&Dog{Name: "초코"}`를 담으면 `*Dog`가 `Speaker`를 만족해 `초코: 멍멍`이 출력돼요. `Speak`의 수신자를 값 `Dog`로 바꾸는 방법도 같은 결과를 내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,51 @@
+id: go-basics.interfaces.interfaces.find-assert-wrong-type
+type: find_bug_line
+difficulty: 2
+concepts:
+  - { id: go.interface.assert, weight: 1 }
+tags: [interface, assertion, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `any`에 담긴 정수 `7`을 꺼내 `7`을 출력하려고 해요. 그런데 실행하면 panic으로 멈춰요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`7`이 출력되어야 하는데 `interface conversion: interface {} is int, not string` panic이 나요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var x any = 7
+    	n := x.(string)
+    	fmt.Println(n)
+    }
+  bugLines: [7]
+  symptomCheck: { panic: 'interface conversion: interface {} is int, not string' }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var x any = 7
+    	n := x.(int)
+    	fmt.Println(n)
+    }
+  causeOptions:
+    - { id: dynamic, text: '`x`의 동적 타입은 `int`인데 `string`으로 단언해서 타입이 맞지 않아요.', correct: true }
+    - { id: converts, text: '`x.(string)`이 `int` 값 `7`을 문자열로 바꾸지 못해서 panic이 나요.', misconception: go.mc.assert-converts-type }
+    - { id: loses, text: '`any`에 담은 값은 동적 타입이 사라져서 어떤 타입으로도 단언할 수 없어요.', misconception: go.mc.any-loses-dynamic-type }
+misconceptions: [go.mc.assert-converts-type, go.mc.any-loses-dynamic-type]
+hints:
+  - '`x`에는 `int` `7`이 들어 있어요. 이때 `x.(string)`은 어떤 타입을 기대할까요?'
+  - '타입 단언은 값을 변환하지 않고 `x`의 동적 타입이 단언한 타입과 정확히 같은지만 확인해요.'
+  - '7번째 줄을 `n := x.(int)`로 바꾸면 `7`이 출력돼요.'
+explanation: |
+  원인은 7번째 줄 `n := x.(string)`예요.
+
+  `var x any = 7`에서 `x`의 동적 타입은 `int`예요. `x.(string)`은 동적 타입이 `string`인지 확인하는데 `int`라서 맞지 않아 `ok` 없이 쓴 타입 단언이 `interface conversion: interface {} is int, not string` panic을 내요. `n := x.(int)`로 바꾸면 동적 타입 `int`와 맞아 `7`이 출력돼요. 타입 단언은 값을 문자열로 변환하는 것이 아니고, `any`에 담긴 동적 타입도 사라지지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

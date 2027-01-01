@@ -12,4 +12,4 @@ objectives:
   - '`nil` 포인터의 위험과 `new`가 돌려주는 값을 설명할 수 있다.'
   - 포인터 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

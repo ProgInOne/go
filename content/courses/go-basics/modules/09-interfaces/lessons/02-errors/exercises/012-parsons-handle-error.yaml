@@ -1,0 +1,55 @@
+id: go-basics.interfaces.errors.parsons-handle-error
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.error.return, weight: 1 }
+tags: [error, return, parsons]
+estimatedSeconds: 120
+prompt: |
+  문자열 `"12"`를 정수로 바꿔 성공하면 `값: 12`를 출력하고, 오류가 나면 `오류: ...`를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  값: 12
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp-open, code: 'import (' }
+    - { id: imp-fmt, code: '"fmt"' }
+    - { id: imp-strconv, code: '"strconv"' }
+    - { id: imp-close, code: ')' }
+    - { id: toint, code: 'func toInt(s string) (int, error) {' }
+    - { id: ret-atoi, code: 'return strconv.Atoi(s)' }
+    - { id: close-toint, code: '}' }
+    - { id: main, code: 'func main() {' }
+    - { id: call, code: 'n, err := toInt("12")' }
+    - { id: if-err, code: 'if err != nil {' }
+    - { id: err-out, code: 'fmt.Println("오류:", err)' }
+    - { id: ret, code: 'return' }
+    - { id: close-if, code: '}' }
+    - { id: out, code: 'fmt.Println("값:", n)' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: ignore-err
+      code: 'n, _ := toInt("12")'
+      replaces: call
+      misconception: go.mc.error-unchecked
+  checks:
+    - id: output
+      kind: stdout
+      text: "값: 12"
+      description: '`값: 12`가 출력됨'
+misconceptions: [go.mc.error-unchecked]
+hints:
+  - 'Go 프로그램은 `package`, `import`, `func main` 뼈대와 `toInt` 함수를 먼저 놓아요.'
+  - '`toInt`는 `strconv.Atoi(s)`가 돌려준 `(int, error)`를 그대로 반환해요.'
+  - '`n, err := toInt("12")` 뒤에 `if err != nil`로 오류를 확인하고, 아니면 `값: 12`를 출력해요.'
+explanation: |
+  `package main` → `import (...)` → `toInt` 함수 → `func main() {` → `n, err := toInt("12")` → `if err != nil {` → 오류 출력과 `return` → `}` → `fmt.Println("값:", n)` → `}` 순서예요.
+
+  `toInt("12")`는 `strconv.Atoi`가 돌려준 `12, nil`을 그대로 돌려줘요. `err`가 `nil`이라서 오류 블록을 건너뛰고 `값: 12`가 출력돼요. 방해 조각 `n, _ := toInt("12")`를 쓰면 `err`를 선언하지 않아 `if err != nil`에서 컴파일 오류가 나고, 오류 확인도 빠져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

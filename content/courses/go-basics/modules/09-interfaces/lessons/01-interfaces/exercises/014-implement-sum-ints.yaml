@@ -1,0 +1,67 @@
+id: go-basics.interfaces.interfaces.implement-sum-ints
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.interface.any, weight: 1 }
+tags: [interface, any, assertion, implement]
+estimatedSeconds: 130
+prompt: |
+  `any` 값 슬라이스 `values`에서 정수 `int`만 골라 모두 더해 돌려주는 `SumInts` 함수를 완성하세요. 정수가 아닌 값은 건너뛰어요.
+
+  `range`로 `values`를 돌며 `n, ok := v.(int)`로 꺼내고, `if`로 `ok`가 `true`일 때만 더하세요.
+spec:
+  entry: SumInts
+  starter: |
+    package main
+
+    func SumInts(values []any) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func SumInts(values []any) int {
+    	total := 0
+    	for _, v := range values {
+    		if n, ok := v.(int); ok {
+    			total += n
+    		}
+    	}
+    	return total
+    }
+  checks:
+    - id: mixed
+      kind: call
+      args: ['[]any{1, "go", 2, true, 3}']
+      want: ['6']
+      description: '정수 `1`, `2`, `3`만 더해 `6`'
+    - id: strings
+      kind: call
+      args: ['[]any{"a", "b"}']
+      want: ['0']
+      description: '정수가 없으면 `0`'
+    - id: uses-range-if
+      kind: source
+      description: '`range`로 순회하고 `if`로 타입 단언 결과를 확인함'
+      require:
+        - { range: true }
+        - { if: true }
+    - id: negatives
+      kind: call
+      args: ['[]any{-2, 4.5, 5}']
+      want: ['3']
+      hidden: true
+misconceptions: [go.mc.any-loses-dynamic-type]
+hints:
+  - '`range`로 `values`의 원소를 하나씩 꺼내요.'
+  - '`n, ok := v.(int)`의 `ok`는 `v`의 동적 타입이 `int`일 때만 `true`예요.'
+  - '`if n, ok := v.(int); ok { total += n }`으로 정수만 더해요.'
+explanation: |
+  `range`로 돌며 `v.(int)` 타입 단언이 성공한 값만 더하면 돼요.
+
+  `for _, v := range values`에서 `n, ok := v.(int)`로 동적 타입이 `int`인지 확인해요. `ok`가 `true`일 때만 `total += n`을 해요. 문자열 `"go"`, `bool`, `float64`는 `ok`가 `false`라서 건너뛰고, `[]any{1, "go", 2, true, 3}`에서는 `1 + 2 + 3 = 6`을 돌려줘요. `any`에 담긴 값의 동적 타입은 그대로 남아 있어서 타입 단언으로 꺼낼 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

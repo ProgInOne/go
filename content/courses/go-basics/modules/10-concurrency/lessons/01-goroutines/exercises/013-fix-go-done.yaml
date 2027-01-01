@@ -1,0 +1,72 @@
+id: go-basics.concurrency.goroutines.fix-go-done
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.goroutine.go-statement, weight: 1 }
+tags: [goroutine, go-statement, waitgroup, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `worker`를 다른 고루틴에서 실행해 `worker` 다음 줄에 `done`을 출력하려고 해요. 그런데 `done`만 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`worker`와 `done`이 차례로 출력되어야 하는데 `done`만 출력돼요.'
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func worker(wg *sync.WaitGroup) {
+    	defer wg.Done()
+    	fmt.Println("worker")
+    }
+
+    func main() {
+    	var wg sync.WaitGroup
+    	wg.Add(1)
+    	go wg.Done()
+    	wg.Wait()
+    	fmt.Println("done")
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"sync"
+    )
+
+    func worker(wg *sync.WaitGroup) {
+    	defer wg.Done()
+    	fmt.Println("worker")
+    }
+
+    func main() {
+    	var wg sync.WaitGroup
+    	wg.Add(1)
+    	go worker(&wg)
+    	wg.Wait()
+    	fmt.Println("done")
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |
+        worker
+        done
+      description: '`worker` 다음 줄에 `done`이 출력됨'
+  maxEditDistance: 8
+misconceptions: []
+hints:
+  - '`go wg.Done()`는 `wg.Done()`을 새 고루틴에서 부를 뿐 `worker`를 부르지 않아요.'
+  - '`go` 문 뒤에는 새 고루틴에서 실행하고 싶은 함수 호출을 써야 해요.'
+  - '`go wg.Done()`을 `go worker(&wg)`로 바꾸면 `worker`가 출력되고 `Done` 뒤 `done`이 출력돼요.'
+explanation: |
+  `go wg.Done()`을 `go worker(&wg)`로 바꾸면 돼요.
+
+  `go wg.Done()`은 `wg.Done()`을 새 고루틴에서 불러 카운터를 바로 0으로 만들 뿐 `worker`는 부르지 않아요. 그래서 `wg.Wait()`가 바로 풀리고 `done`만 출력돼요. `go worker(&wg)`로 바꾸면 새 고루틴에서 `worker`가 실행되어 `worker`를 출력한 뒤 `defer wg.Done()`으로 카운터를 줄이고, `wg.Wait()`가 풀린 뒤 `main`이 `done`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

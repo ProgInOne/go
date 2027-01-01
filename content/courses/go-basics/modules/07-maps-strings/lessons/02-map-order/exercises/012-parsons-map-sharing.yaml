@@ -1,0 +1,51 @@
+id: go-basics.maps-strings.map-order.parsons-map-sharing
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.map.reference-sharing, weight: 1 }
+tags: [map, sharing, parsons]
+estimatedSeconds: 120
+prompt: |
+  맵을 대입하고 함수에 넘기면 같은 맵을 공유한다는 것을 확인하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  3 2
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp, code: 'import "fmt"' }
+    - { id: fn, code: 'func main() {' }
+    - { id: base, code: 'base := map[string]int{"a": 1}' }
+    - { id: alias, code: 'alias := base' }
+    - { id: set, code: 'alias["b"] = 2' }
+    - { id: call, code: 'edit(base)' }
+    - { id: out, code: 'fmt.Println(len(base), base["b"])' }
+    - { id: close-main, code: '}' }
+    - { id: edit-sig, code: 'func edit(m map[string]int) {' }
+    - { id: edit-body, code: 'm["c"] = 3' }
+    - { id: close-edit, code: '}' }
+  distractors:
+    - id: copy-alias
+      code: 'alias := map[string]int{"a": 1}'
+      replaces: alias
+      misconception: go.mc.map-assign-copies
+  checks:
+    - id: output
+      kind: stdout
+      text: "3 2"
+      description: '`3 2`가 출력됨'
+misconceptions: [go.mc.map-assign-copies, go.mc.map-func-arg-copies]
+hints:
+  - 'Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓아요.'
+  - '`alias := base`는 새 맵이 아니라 같은 맵을 가리켜요.'
+  - '`alias["b"] = 2`와 `edit(base)`의 `m["c"] = 3`이 모두 같은 맵에 반영되어 `len(base)`가 3이 돼요.'
+explanation: |
+  `package main` → `import "fmt"` → `func main() {` → `base` 맵 만들기 → `alias := base` → `alias["b"] = 2` → `edit(base)` → `len(base)`와 `base["b"]` 출력 → `}` → `edit` 함수 정의 → `}` 순서예요.
+
+  `alias := base`는 맵을 복사하지 않고 같은 맵을 가리켜요. 그래서 `alias["b"] = 2`가 `base`에 보이고, `edit(base)`로 함수 안에서 `m["c"] = 3`을 해도 같은 맵에 `"c"`가 추가돼요. 결과는 `len(base)`가 3, `base["b"]`가 2라서 `3 2`가 출력돼요. 방해 조각 `alias := map[string]int{"a": 1}`을 쓰면 `alias`가 별도 맵이 되어 `base`에는 `"b"`가 없어 `2 0`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

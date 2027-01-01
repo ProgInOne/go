@@ -1,0 +1,104 @@
+id: go-basics.interfaces.wrapping.implement-check-age
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: go.error.custom, weight: 1 }
+tags: [error, custom, implement]
+estimatedSeconds: 140
+prompt: |
+  `CheckAge(age int) error` 함수를 완성하세요.
+
+  - `age < 0`이면 `&AgeError{Age: age}`를 반환해요.
+  - `age > 150`이면 `errors.New("나이가 너무 많아요")`를 반환해요.
+  - 그 사이면 `nil`을 반환해요.
+
+  `if`로 범위를 확인하고 `errors.New`로 오류를 만드세요.
+spec:
+  entry: CheckAge
+  starter: |
+    package main
+
+    import "fmt"
+
+    type AgeError struct {
+    	Age int
+    }
+
+    func (e *AgeError) Error() string {
+    	return fmt.Sprintf("나이 %d: 음수는 허용되지 않아요", e.Age)
+    }
+
+    func CheckAge(age int) error {
+    	return nil
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    type AgeError struct {
+    	Age int
+    }
+
+    func (e *AgeError) Error() string {
+    	return fmt.Sprintf("나이 %d: 음수는 허용되지 않아요", e.Age)
+    }
+
+    func CheckAge(age int) error {
+    	if age < 0 {
+    		return &AgeError{Age: age}
+    	}
+    	if age > 150 {
+    		return errors.New("나이가 너무 많아요")
+    	}
+    	return nil
+    }
+  checks:
+    - id: valid
+      kind: call
+      args: ['20']
+      want: ['nil']
+      description: '`CheckAge(20)`은 `nil`'
+    - id: negative
+      kind: call
+      args: ['-3']
+      want: ['&AgeError{Age: -3}']
+      description: '`CheckAge(-3)`은 `AgeError{Age: -3}`'
+    - id: too-old
+      kind: call
+      args: ['200']
+      want: ['errors.New("나이가 너무 많아요")']
+      description: '`CheckAge(200)`은 `나이가 너무 많아요` 오류'
+    - id: uses-if-errors
+      kind: source
+      description: '`if`로 나이를 확인하고 `errors.New`로 오류를 만듦'
+      require:
+        - { if: true }
+        - { call: errors.New }
+    - id: boundary
+      kind: call
+      args: ['150']
+      want: ['nil']
+      hidden: true
+    - id: neg-one
+      kind: call
+      args: ['-1']
+      want: ['&AgeError{Age: -1}']
+      hidden: true
+misconceptions: []
+hints:
+  - '먼저 `age < 0`이면 `&AgeError{Age: age}`를 반환해요.'
+  - '`age > 150`이면 `errors.New("나이가 너무 많아요")`를 반환해요.'
+  - '두 조건에 맞지 않으면 `nil`을 반환해요.'
+explanation: |
+  음수이면 사용자 정의 오류 `AgeError`를, 너무 크면 `errors.New` 오류를 반환하면 돼요.
+
+  `if age < 0`이면 `Error() string`을 구현한 `AgeError`의 포인터 `&AgeError{Age: age}`를 반환해요. `if age > 150`이면 `errors.New("나이가 너무 많아요")`를 반환해요. 둘 다 아니면 `nil`을 반환해요. `AgeError`는 `fmt.Sprintf`로 나이를 넣은 메시지를 만들어서 `CheckAge(-3)`의 오류 메시지는 `나이 -3: 음수는 허용되지 않아요`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

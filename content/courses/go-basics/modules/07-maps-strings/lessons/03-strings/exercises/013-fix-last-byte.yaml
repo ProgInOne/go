@@ -1,0 +1,50 @@
+id: go-basics.maps-strings.strings.fix-last-byte
+type: fix_bug
+difficulty: 2
+concepts:
+  - { id: go.string.bytes-runes, weight: 1 }
+tags: [string, byte, rune, fix-bug]
+estimatedSeconds: 120
+prompt: 아래 프로그램은 문자열 `"가나"`의 마지막 글자인 `나`를 출력하려고 해요. 그런데 `152`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: '`나`가 출력되어야 하는데 `152`가 출력돼요.'
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	s := "가나"
+    	fmt.Println(s[len(s)-1])
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	s := "가나"
+    	rs := []rune(s)
+    	fmt.Println(string(rs[len(rs)-1]))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "나"
+      description: '`나`가 출력됨'
+  maxEditDistance: 15
+  bugMisconception: go.mc.string-index-returns-rune
+misconceptions: [go.mc.string-index-returns-rune]
+hints:
+  - '`s[len(s)-1]`는 마지막 글자가 아니라 마지막 바이트를 돌려줘요.'
+  - '글자 단위로 다루려면 `[]rune(s)`로 rune 슬라이스를 만들어요.'
+  - '`rs := []rune(s)`를 만든 뒤 `string(rs[len(rs)-1])`를 출력해요.'
+explanation: |
+  `s[len(s)-1]`는 마지막 글자가 아니라 마지막 바이트를 돌려줘요.
+
+  문자열 인덱싱 `s[i]`는 `byte`를 돌려줘요. `"가나"`의 마지막 바이트는 `0x98`이라서 `152`가 출력돼요. `rs := []rune(s)`로 글자 슬라이드를 만들면 `rs`는 `['가', '나']`이고, `rs[len(rs)-1]`은 마지막 글자 `'나'`예요. `string(...)`으로 바꿔 출력하면 `나`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

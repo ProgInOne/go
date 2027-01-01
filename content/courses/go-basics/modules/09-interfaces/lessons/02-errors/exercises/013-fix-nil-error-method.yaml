@@ -1,0 +1,72 @@
+id: go-basics.interfaces.errors.fix-nil-error-method
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: go.error.interface, weight: 1 }
+tags: [error, interface, nil, fix-bug]
+estimatedSeconds: 130
+prompt: 아래 프로그램은 `find(true)`가 오류를 돌려주지 않았을 때 `오류 없음`을 출력하려고 해요. 그런데 panic이 나면서 멈춰요. 버그를 고치세요.
+spec:
+  bugDescription: '`오류 없음`이 출력되어야 하는데 `err`가 `nil`일 때 `err.Error()`를 불러서 `runtime error: invalid memory address or nil pointer dereference` panic이 나요.'
+  buggy: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func find(ok bool) error {
+    	if !ok {
+    		return errors.New("찾지 못했어요")
+    	}
+    	return nil
+    }
+
+    func main() {
+    	err := find(true)
+    	fmt.Println(err.Error())
+    }
+  solution: |
+    package main
+
+    import (
+    	"errors"
+    	"fmt"
+    )
+
+    func find(ok bool) error {
+    	if !ok {
+    		return errors.New("찾지 못했어요")
+    	}
+    	return nil
+    }
+
+    func main() {
+    	err := find(true)
+    	if err != nil {
+    		fmt.Println(err.Error())
+    	} else {
+    		fmt.Println("오류 없음")
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "오류 없음"
+      description: '`오류 없음`이 출력됨'
+  maxEditDistance: 19
+misconceptions: []
+hints:
+  - '`find(true)`는 `nil` 오류를 돌려줘요. `nil` 인터페이스 값에 `Error()`를 부르면 panic이 나요.'
+  - '`err != nil`일 때만 `err.Error()`를 부르고, `nil`이면 `오류 없음`을 출력하세요.'
+  - '`if err != nil { fmt.Println(err.Error()) } else { fmt.Println("오류 없음") }`로 바꿔요.'
+explanation: |
+  `err`가 `nil`인지 먼저 확인해야 해요.
+
+  `find(true)`는 `nil` 오류를 반환해요. `err`는 `nil`인 `error` 인터페이스 값인데 `err.Error()`를 부르려고 하면 메서드를 가진 값이 없어서 `runtime error: invalid memory address or nil pointer dereference` panic이 나요. `if err != nil`로 확인한 뒤 `nil`일 때는 `오류 없음`을 출력하도록 고치면 `오류 없음`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

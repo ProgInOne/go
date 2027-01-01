@@ -1,0 +1,57 @@
+id: go-basics.concurrency.goroutines.parsons-indexed-squares
+type: parsons
+difficulty: 3
+concepts:
+  - { id: go.goroutine.shared-variable, weight: 1 }
+tags: [goroutine, waitgroup, parsons]
+estimatedSeconds: 120
+prompt: |
+  세 고루틴이 각자 자기 인덱스 자리에 제곱을 저장하고, 모두 끝난 뒤 `[1 4 9]`를 출력하는 프로그램이 되도록 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  [1 4 9]
+  ```
+spec:
+  lines:
+    - { id: pkg, code: package main }
+    - { id: imp-open, code: 'import (' }
+    - { id: imp-fmt, code: '"fmt"' }
+    - { id: imp-sync, code: '"sync"' }
+    - { id: imp-close, code: ')' }
+    - { id: main, code: 'func main() {' }
+    - { id: nums, code: 'nums := []int{1, 2, 3}' }
+    - { id: results, code: 'results := make([]int, len(nums))' }
+    - { id: wg, code: 'var wg sync.WaitGroup' }
+    - { id: loop, code: 'for i, n := range nums {' }
+    - { id: add, code: 'wg.Add(1)' }
+    - { id: worker, code: 'go func(idx, val int) {' }
+    - { id: done, code: 'defer wg.Done()' }
+    - { id: write, code: 'results[idx] = val * val' }
+    - { id: close-worker, code: '}(i, n)' }
+    - { id: close-loop, code: '}' }
+    - { id: wait, code: 'wg.Wait()' }
+    - { id: out, code: 'fmt.Println(results)' }
+    - { id: close-main, code: '}' }
+  distractors:
+    - id: wrong-results
+      code: 'results := make([]int, 0, len(nums))'
+      replaces: results
+  checks:
+    - id: output
+      kind: stdout
+      text: "[1 4 9]"
+      description: '`[1 4 9]`가 출력됨'
+misconceptions: []
+hints:
+  - 'Go 프로그램은 `package`, `import`, `func main` 뼈대를 먼저 놓아요.'
+  - '고루틴마다 다른 인덱스 자리에 쓰게 `results[idx] = val * val`을 하고, `wg.Add(1)`과 `defer wg.Done()`으로 개수를 맞춰요.'
+  - '`wg.Wait()` 뒤에 `fmt.Println(results)`를 놓아야 세 고루틴이 모두 쓴 결과 `[1 4 9]`가 출력돼요.'
+explanation: |
+  `package main` → `import (...)` → `func main() {` → `nums`와 길이 3인 `results` 만들기 → `var wg sync.WaitGroup` → `for i, n := range nums {` → `wg.Add(1)` → 고루틴 안에서 `defer wg.Done()`과 `results[idx] = val * val` → `}(i, n)` → 반복 끝 → `wg.Wait()` → `fmt.Println(results)` → `}` 순서예요.
+
+  각 고루틴은 서로 다른 인덱스 `idx` 자리에만 쓰기 때문에 공유 슬라이스에 경쟁 없이 결과가 담겨요. `wg.Wait()`로 세 고루틴이 모두 끝난 뒤 출력하면 `[1 4 9]`가 나와요. 방해 조각 `results := make([]int, 0, len(nums))`를 쓰면 길이가 0이라서 `results[idx]`에서 인덱스 범위 오류로 panic이 나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

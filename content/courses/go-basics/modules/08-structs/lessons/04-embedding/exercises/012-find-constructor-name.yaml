@@ -1,0 +1,66 @@
+id: go-basics.structs.embedding.find-constructor-name
+type: find_bug_line
+difficulty: 2
+concepts:
+  - { id: go.struct.constructor, weight: 1 }
+tags: [struct, constructor, find-bug]
+estimatedSeconds: 100
+prompt: |
+  아래 프로그램은 `NewUser("고퍼")`가 `"고퍼"`를 이름으로 가진 `*User`를 돌려주어 `고퍼 0`을 출력하려고 해요. 그런데 `guest 0`이 출력돼요. 증상의 원인이 되는 줄을 고르세요.
+spec:
+  symptom: '`고퍼 0`이 출력되어야 하는데 `guest 0`이 출력돼요.'
+  code: |
+    package main
+
+    import "fmt"
+
+    type User struct {
+    	Name string
+    	Age  int
+    }
+
+    func NewUser(name string) *User {
+    	return &User{Name: "guest"}
+    }
+
+    func main() {
+    	u := NewUser("고퍼")
+    	fmt.Println(u.Name, u.Age)
+    }
+  bugLines: [11]
+  symptomCheck: { stdout: ['guest 0'] }
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    type User struct {
+    	Name string
+    	Age  int
+    }
+
+    func NewUser(name string) *User {
+    	return &User{Name: name}
+    }
+
+    func main() {
+    	u := NewUser("고퍼")
+    	fmt.Println(u.Name, u.Age)
+    }
+  causeOptions:
+    - { id: hardcoded, text: '`NewUser`가 인수 `name` 대신 고정 문자열 `"guest"`를 `Name`에 넣어서요.', correct: true }
+    - { id: new-sets, text: '`new(User)`를 써야 필드에 인수를 채울 수 있어서요.', misconception: go.mc.new-sets-fields }
+misconceptions: [go.mc.new-sets-fields]
+hints:
+  - '`NewUser`가 매개변수 `name`을 어디에 쓰는지 확인해 보세요.'
+  - '반환하는 `&User{...}`의 `Name`에 `"guest"`가 그대로 적혀 있어요.'
+  - '11번째 줄을 `return &User{Name: name}`으로 바꾸면 `고퍼 0`이 출력돼요.'
+explanation: |
+  원인은 11번째 줄 `return &User{Name: "guest"}`예요.
+
+  `NewUser`는 매개변수 `name`을 쓰지 않고 `Name`에 고정 문자열 `"guest"`를 넣어서 `NewUser("고퍼")`를 불러도 `guest 0`이 출력돼요. `return &User{Name: name}`으로 바꾸면 인수로 받은 `"고퍼"`가 `Name`에 들어가고, 적지 않은 `Age`는 제로 값 `0`이라서 `고퍼 0`이 출력돼요. `new(User)`는 인수를 받지 못하고 필드도 제로 값으로만 채워요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
