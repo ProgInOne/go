@@ -8,7 +8,7 @@ ProgInOne은 체계적인 커리큘럼, 충분한 문제은행, 실습 환경, A
 
 ## 현재 상태
 
-🟢 **Go 기초 과정 공개**: 모듈 10개·레슨 30개·모듈 평가 5개로 이루어진 Go 기초 과정(`go-basics`, 개념 84개, 문제 421개)을 공개했습니다([Go 기초 커리큘럼](docs/design/go-curriculum.md), [G-007](docs/decisions.md#g-007-go-기초-커리큘럼과-콘텐츠-기준--확정)). 레슨의 Go 예제를 학습자 컴퓨터의 Go로 격리해 실행하고 서버가 채점하며([G-002](docs/decisions.md#g-002-go-코드-실행과-채점--확정), [G-003](docs/decisions.md#g-003-go-코드-문제의-채점-세부--확정), [설계](docs/design/go-code-execution.md)), 9가지 문제 유형, 복습, AI 튜터, AI 생성 모의고사를 쓸 수 있습니다.
+🟢 **Go 기초 과정 공개**: 모듈 10개·레슨 30개·모듈 평가 5개로 이루어진 Go 기초 과정(`go-basics`, 개념 84개, 문제 541개)을 공개했습니다([Go 기초 커리큘럼](docs/design/go-curriculum.md), [G-007](docs/decisions.md#g-007-go-기초-커리큘럼과-콘텐츠-기준--확정)). 레슨의 Go 예제를 학습자 컴퓨터의 Go로 격리해 실행하고 서버가 채점하며([G-002](docs/decisions.md#g-002-go-코드-실행과-채점--확정), [G-003](docs/decisions.md#g-003-go-코드-문제의-채점-세부--확정), [설계](docs/design/go-code-execution.md)), 9가지 문제 유형, 복습, AI 튜터, AI 생성 모의고사를 쓸 수 있습니다.
 
 ## 문서
 

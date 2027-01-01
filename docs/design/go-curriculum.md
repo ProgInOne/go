@@ -1,13 +1,13 @@
 # Go 기초 커리큘럼
 
 Go 학습 앱의 첫 과정 `go-basics`(Go 기초)의 범위, 단원 구성, 문제 기준, 검증·승인 절차입니다.
-결정은 [G-007](/docs/decisions.md#g-007-go-기초-커리큘럼과-콘텐츠-기준--확정)입니다.
+결정은 [G-007](/docs/decisions.md#g-007-go-기초-커리큘럼과-콘텐츠-기준--확정), [G-008](/docs/decisions.md#g-008-go-기초-연습-문제-증량--확정)입니다.
 형식과 유형 스펙은 [콘텐츠 작성 가이드](/docs/guides/content-authoring.md)를 따릅니다.
 
 ## 범위
 
 - 과정: `go-basics`, 제목 "Go 기초", `language: go`, `level: basic`, `depth: full`, 완성 시 `status: published`.
-- 모듈 10개, 레슨 30개, 모듈 평가 5개(모듈 2·4·6·8·10), 주 개념 약 80~90개, 문제 약 400개.
+- 모듈 10개, 레슨 30개, 모듈 평가 5개(모듈 2·4·6·8·10), 주 개념 약 80~90개, 문제 541개(연습 418개, 이해도 확인 30개, 모듈 평가 93개).
 - 아직 Go에 맞는 형식이 없는 템플릿(`templates/`), 프로젝트 단원(`kind: project`),
   직접 써 보기(`usage: try`, `<TryIt>`)는 쓰지 않습니다. 레슨 본문의 이해도 확인은
   `usage: check`와 `<InlineExercise>`로 씁니다.
@@ -70,11 +70,13 @@ content-cli의 Go 분량 규칙(`tools/content-cli/src/quantity.ts`)으로 검�
 - 분류: 선택형 3종 → 개념 확인(`concept`), `predict_output`·`fill_blank`·`parsons`·`find_bug_line` → 코드 이해(`code`),
   `fix_bug` → 디버깅(`debug`), `implement_function` → 구현(`implement`). 디버깅·구현 문제의
   난이도가 4 이상이면 응용(`apply`)으로 셉니다.
-- 레슨마다 연습 문제 10개를 기본으로 합니다: 개념 확인 3개(선택형), 코드 이해 3개
-  (`predict_output`·`fill_blank`·`parsons`·`find_bug_line`), 디버깅 1개(`fix_bug` L2~3),
-  구현 1개(`implement_function` L2~3), 응용 2개(`fix_bug`·`implement_function` L4).
-  그러면 구성비(개념 30%·코드 30%·디버깅 10%·구현 10%·응용 20%)가 기준 안에 듭니다.
-  주 개념이 3개면 연습 문제의 주 개념을 4·3·3으로 나눠 개념마다 최소 3개를 채웁니다.
+- 레슨마다 연습 문제 14개를 기본으로 합니다(첫 프로그램 레슨은 12개): 개념 확인 4개(선택형),
+  코드 이해 4개(`predict_output`·`fill_blank`·`parsons`·`find_bug_line`), L2~3 디버깅 1개
+  (`fix_bug`), L2~3 구현 1개(`implement_function`), 응용 2개(`fix_bug`·`implement_function` L4).
+  그러면 구성비(개념 28.6%·코드 28.6%·디버깅 14.3%·구현 14.3%·응용 14.3%)가 기준 안에 듭니다.
+  처음 10개 구성(개념 3·코드 3·디버깅 1·구현 1·응용 2)에 개념 확인·코드 이해·L2~3 디버깅·
+  L2~3 구현을 1개씩 더한 것입니다(G-008). 주 개념이 여러 개면 연습 문제의 주 개념을 고르게
+  나눠 개념마다 최소 3개를 채웁니다(예: 3개 개념이면 5·5·4, 2개 개념이면 7·7).
 - 모든 레슨은 본문의 이해도 확인 문제(`usage: check`, 보통 1개)와 함께, 연습 세트에 쓸
   승인 문제를 `practice.targetCount`개 둡니다(기준 범위 안).
 - 모듈 평가는 10~12문항으로 위 묶음의 주 개념을 모두 다룹니다.
@@ -109,3 +111,4 @@ content-cli의 Go 분량 규칙(`tools/content-cli/src/quantity.ts`)으로 검�
 4. 모듈 7~8 콘텐츠와 검토 (PR 4)
 5. 모듈 9~10 콘텐츠와 검토 (PR 5)
 6. 과정 공개: `status: published`, 분량 규칙 `error`, 콘텐츠 작성 가이드·README 갱신 (PR 6)
+7. 연습 문제 증량: 레슨마다 4개 추가(첫 레슨 12개, 나머지 14개), 총 541개, 모듈 1~6·7~10 두 PR (G-008)
