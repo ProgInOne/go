@@ -1,0 +1,70 @@
+id: go-basics.values.fmt.implement-pass-check
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.fmt.comparison-logical, weight: 1}
+tags:
+  - operators
+  - logical
+  - comparison
+  - implement
+estimatedSeconds: 150
+prompt: |-
+  두 조건을 조합해 통과 여부를 출력하는 프로그램을 완성하세요. `score`가 `60` 이상이고 `absent`가 `3` 미만이면 `true`, 아니면 `false`예요.
+
+  1. 첫째 학생은 `score1 := 75`, `absent1 := 2`예요.
+  2. 둘째 학생은 `score2 := 75`, `absent2 := 3`예요.
+  3. 각 학생마다 `score >= 60`과 `absent < 3`을 `&&`로 조합해 `통과: true`, `통과: false`를 출력해요.
+
+  `>=`, `<`, `&&` 연산자를 모두 사용하세요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score1, absent1 := 75, 2
+    	score2, absent2 := 75, 3
+    	fmt.Println("통과:", score1 >= 60)
+    	fmt.Println("통과:", score2 >= 60)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score1, absent1 := 75, 2
+    	score2, absent2 := 75, 3
+    	fmt.Println("통과:", score1 >= 60 && absent1 < 3)
+    	fmt.Println("통과:", score2 >= 60 && absent2 < 3)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |-
+        통과: true
+        통과: false
+      description: "`통과: true`, `통과: false`가 차례로 출력됨"
+    - id: ops
+      kind: source
+      description: "`>=`, `<`, `&&` 연산자로 두 조건을 조합함"
+      require:
+        - binaryOp: ">="
+        - binaryOp: <
+        - binaryOp: "&&"
+misconceptions: []
+hints:
+  - 두 조건을 모두 만족해야 통과예요.
+  - 점수가 60 이상인지와 결석이 3 미만인지를 각각 비교한 뒤, 둘 다 참일 때만 참이 되는 논리 연산자로 이어요.
+  - "`fmt.Println(\"통과:\", score1 >= 60 && absent1 < 3)`처럼 쓰고 둘째 줄도 `score2`, `absent2`로 똑같이 써요."
+explanation: |-
+  점수가 `60` 이상인지와 결석이 `3` 미만인지를 각각 비교하고 `&&`로 이으면 돼요.
+
+  첫째 학생은 `75 >= 60`이 참이고 `2 < 3`도 참이라서 `통과: true`, 둘째 학생은 `75 >= 60`은 참이지만 `3 < 3`이 거짓이라서 `통과: false`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

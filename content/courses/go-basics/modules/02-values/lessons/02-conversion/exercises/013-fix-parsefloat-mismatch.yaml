@@ -1,0 +1,60 @@
+id: go-basics.values.conversion.fix-parsefloat-mismatch
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.convert.strconv, weight: 1}
+tags:
+  - strconv
+  - parsefloat
+  - compile-error
+  - fix-bug
+estimatedSeconds: 150
+prompt: 아래 프로그램은 문자열 `"2.5"`를 소수로 바꿔 두 배한 값과 오류 값을 출력해 `5 <nil>`이 나와야 하는데, 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: "컴파일하면 `assignment mismatch: 1 variable but strconv.ParseFloat returns 2 values` 오류가 나요."
+  buggy: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    )
+
+    func main() {
+    	value := strconv.ParseFloat("2.5", 64)
+    	fmt.Println(value*2, nil)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    )
+
+    func main() {
+    	value, err := strconv.ParseFloat("2.5", 64)
+    	fmt.Println(value*2, err)
+    }
+  checks:
+    - id: builds
+      kind: compile
+    - id: output
+      kind: stdout
+      text: 5 <nil>
+      description: "`5 <nil>`이 출력됨"
+  maxEditDistance: 6
+misconceptions: []
+hints:
+  - "`strconv.ParseFloat`은 값을 몇 개 돌려주나요?"
+  - "`strconv.ParseFloat`은 변환한 소수와 오류 값 두 개를 함께 돌려줘요. 두 값을 모두 받아야 해요."
+  - "`value, err := strconv.ParseFloat(\"2.5\", 64)`로 받고 `fmt.Println(value*2, err)`를 출력해요."
+explanation: |-
+  `strconv.ParseFloat`은 `(float64, error)` 두 값을 돌려줘요. 한 변수로만 받으면 `assignment mismatch: 1 variable but strconv.ParseFloat returns 2 values` 컴파일 오류가 나요.
+
+  `value, err := strconv.ParseFloat("2.5", 64)`로 두 값을 받고 `fmt.Println(value*2, err)`로 출력하면 `value*2`는 `5`, `err`는 `nil`이라서 `5 <nil>`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

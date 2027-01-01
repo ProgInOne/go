@@ -1,0 +1,85 @@
+id: go-basics.functions.results.fix-max-named-result
+type: fix_bug
+difficulty: 3
+concepts:
+  - {id: go.func.named-variadic, weight: 1}
+tags:
+  - func
+  - named-result
+  - variadic
+  - fix-bug
+estimatedSeconds: 150
+prompt: 아래 `Max` 함수는 가변 인자로 받은 수 중 가장 큰 수를 반환해야 해요. `Max(-5, -2, -9)`가 `-2`여야 하는데 `0`이 나와요. 인수는 하나 이상이라고 가정하고, 이름 있는 결과 `best`를 활용하세요. 버그를 고치세요.
+spec:
+  entry: Max
+  bugDescription: "`Max(-5, -2, -9)`가 `-2`를 반환해야 하는데 `0`을 반환해요."
+  buggy: |
+    package main
+
+    func Max(nums ...int) (best int) {
+    	for _, n := range nums {
+    		if n > best {
+    			best = n
+    		}
+    	}
+    	return
+    }
+  solution: |
+    package main
+
+    func Max(nums ...int) (best int) {
+    	best = nums[0]
+    	for _, n := range nums[1:] {
+    		if n > best {
+    			best = n
+    		}
+    	}
+    	return
+    }
+  checks:
+    - id: negative
+      kind: call
+      args:
+        - "-5, -2, -9"
+      want:
+        - "-2"
+    - id: positive
+      kind: call
+      args:
+        - 3, 7, 2
+      want:
+        - "7"
+    - id: single
+      kind: call
+      args:
+        - "4"
+      want:
+        - "4"
+    - id: equal
+      kind: call
+      args:
+        - 10, 10, 3
+      want:
+        - "10"
+    - id: hidden
+      kind: call
+      args:
+        - 1, 2, 3, 4, 5
+      want:
+        - "5"
+      hidden: true
+  maxEditDistance: 16
+misconceptions: []
+hints:
+  - 이름 있는 결과 `best`에는 처음에 어떤 값이 들어 있나요?
+  - "`int` 제로 값 `0`보다 작은 수는 `n > best`가 거짓이 돼서 `best`가 바뀌지 않아요. 첫 번째 인수로 시작해야 해요."
+  - "`best = nums[0]`을 추가하고 반복을 `for _, n := range nums[1:]`로 바꿔요."
+explanation: |-
+  이름 있는 결과 `best`는 선언만 하면 `int`의 제로 값 `0`으로 시작해요. 그래서 `-5`, `-2`, `-9`처럼 `0`보다 작은 수는 `n > best`가 거짓이 되어 하나도 `best`에 들어가지 않고 `0`이 반환돼요.
+
+  `best = nums[0]`으로 첫 번째 인수를 먼저 넣고, `for _, n := range nums[1:]`로 나머지 인수와 비교하면 음수에서도 가장 큰 수를 찾을 수 있어요. 마지막 `return`은 이름 있는 결과 `best`의 현재 값을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,56 @@
+id: go-basics.loops.for.fix-even-print
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.for.execution-order, weight: 1}
+tags:
+  - for
+  - off-by-one
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `0`, `2`, `4`를 출력해야 하는데, `0`, `2`만 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: "`0`, `2`, `4`가 출력돼야 하는데 `0`, `2`만 출력돼요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	for i := 0; i < 4; i += 2 {
+    		fmt.Println(i)
+    	}
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	for i := 0; i <= 4; i += 2 {
+    		fmt.Println(i)
+    	}
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |-
+        0
+        2
+        4
+      description: "`0`, `2`, `4`가 한 줄씩 출력됨"
+  maxEditDistance: 3
+misconceptions: []
+hints:
+  - 마지막에 출력해야 하는 수는 무엇인가요?
+  - 조건이 `4`를 포함하지 않아서 `i`가 `4`인 차례가 오지 않아요.
+  - "`i < 4`를 `i <= 4`로 바꿔요."
+explanation: |-
+  조건 `i < 4`는 `i`가 `4`일 때 거짓이므로 본문을 실행하지 않고 반복문을 빠져나가요.
+
+  `i <= 4`로 바꾸면 `i`가 `4`일 때도 조건이 참이라 `4`를 출력한 뒤 `i += 2`로 `6`이 되어 반복이 끝나요. 그래서 `0`, `2`, `4`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

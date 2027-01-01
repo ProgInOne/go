@@ -1,0 +1,54 @@
+id: go-basics.values.fmt.fill-printf-quote-float
+type: fill_blank
+difficulty: 2
+concepts:
+  - {id: go.fmt.printing, weight: 1}
+tags:
+  - fmt
+  - printf
+  - verbs
+  - fill-blank
+estimatedSeconds: 60
+prompt: |-
+  빈칸에 알맞은 서식 동사를 채워 아래처럼 출력되는 코드를 완성하세요. 문자열은 큰따옴표로 감싸고, 소수는 소수점 아래 여섯 자리까지 출력해요.
+
+  ```text
+  "고퍼" 1.500000
+  ```
+spec:
+  mode: text
+  template: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	name := "고퍼"
+    	weight := 1.5
+    	line := fmt.Sprintf("{{blank:quote}} {{blank:float}}", name, weight)
+    	fmt.Println(line)
+    }
+  blanks:
+    - id: quote
+      accept:
+        - "%q"
+      width: 2
+    - id: float
+      accept:
+        - "%f"
+        - "%F"
+      width: 2
+misconceptions: []
+hints:
+  - 문자열을 큰따옴표로 감싸 출력하고, 소수는 기본 소수 형식으로 출력해야 해요.
+  - 문자열에 따옴표를 붙이는 동사와 소수를 여섯 자리로 출력하는 동사를 골라요.
+  - 첫 빈칸에는 `%q`, 둘째 빈칸에는 `%f`를 넣어요.
+explanation: |-
+  `%q`는 문자열을 큰따옴표로 감싸 출력해서 `"고퍼"`가 되고, `%f`는 소수를 소수점 아래 여섯 자리로 출력해서 `1.500000`이 돼요.
+
+  `fmt.Sprintf`가 두 값을 서식에 맞춘 문자열 `"고퍼" 1.500000`으로 만들어 돌려주고, `fmt.Println(line)`이 그 문자열을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

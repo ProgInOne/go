@@ -1,0 +1,68 @@
+id: go-basics.loops.range.parsons-range-sum
+type: parsons
+difficulty: 2
+concepts:
+  - {id: go.range.index-only-copy, weight: 1}
+tags:
+  - range
+  - index-only
+  - parsons
+estimatedSeconds: 120
+prompt: |-
+  `nums := []int{4, 5, 6}`의 모든 값을 더해 `15`를 출력하는 프로그램이 되도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  15
+  ```
+spec:
+  lines:
+    - id: pkg
+      code: package main
+    - id: imp
+      code: import "fmt"
+    - id: fn
+      code: func main() {
+    - id: nums
+      code: nums := []int{4, 5, 6}
+    - id: sum
+      code: sum := 0
+    - id: loop
+      code: for _, v := range nums {
+    - id: add
+      code: sum += v
+    - id: end-loop
+      code: "}"
+    - id: out
+      code: fmt.Println(sum)
+    - id: close
+      code: "}"
+  distractors:
+    - id: d-both
+      code: for i, v := range nums {
+      replaces: loop
+      misconception: go.mc.range-must-use-both
+    - id: d-index
+      code: for v := range nums {
+      replaces: loop
+      misconception: go.mc.range-value-is-index
+  checks:
+    - id: output
+      kind: stdout
+      text: "15"
+      description: "`15`가 출력됨"
+misconceptions:
+  - go.mc.range-must-use-both
+  - go.mc.range-value-is-index
+hints:
+  - 합계를 구하려면 인덱스는 필요 없어요.
+  - 인덱스를 쓰지 않을 때는 이름 대신 밑줄 기호로 받아 버려요. 그러면 두 번째 변수에 원소 값이 들어와요.
+  - "`for _, v := range nums {`로 시작해 `sum += v`로 더하고 `fmt.Println(sum)`으로 출력해요."
+explanation: |-
+  `for _, v := range nums {`로 인덱스를 `_`로 버리고 값 `v`만 꺼내 `sum += v`로 더하면 `4 + 5 + 6 = 15`가 돼요.
+
+  `for i, v := range nums`로 받으면 `i`를 쓰지 않아서 `declared and not used: i` 컴파일 오류가 나요. `for v := range nums`처럼 변수를 하나만 받으면 `v`에 원소 값이 아니라 인덱스 `0, 1, 2`가 들어가서 합계가 `3`이 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

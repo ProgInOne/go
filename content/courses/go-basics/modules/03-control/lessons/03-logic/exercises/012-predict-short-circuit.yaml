@@ -1,0 +1,53 @@
+id: go-basics.control.logic.predict-short-circuit
+type: predict_output
+difficulty: 2
+concepts:
+  - {id: go.logic.short-circuit, weight: 1}
+tags:
+  - logic
+  - short-circuit
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func check(n int) bool {
+    	fmt.Println("검사", n)
+    	return n > 0
+    }
+
+    func main() {
+    	a := 3
+    	b := -1
+    	if a > 0 || check(b) {
+    		fmt.Println("통과")
+    	}
+    	if b > 0 && check(a) {
+    		fmt.Println("도달")
+    	}
+    	fmt.Println("끝")
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - "`||`는 왼쪽이 참이면, `&&`는 왼쪽이 거짓이면 오른쪽을 계산하지 않아요."
+  - 첫 조건은 `a > 0`이 참이라 `check(b)`를 부르지 않고, 둘째 조건은 `b > 0`이 거짓이라 `check(a)`를 부르지 않아요.
+  - "`검사` 줄 없이 `통과`, `끝` 두 줄만 출력돼요."
+explanation: |-
+  출력은 두 줄이에요.
+
+  ```text
+  통과
+  끝
+  ```
+
+  첫 번째 `if`는 `a > 0`이 참이라서 `||`의 오른쪽 `check(b)`를 계산하지 않고 바로 `통과`를 출력해요. 두 번째 `if`는 `b > 0`이 거짓이라서 `&&`의 오른쪽 `check(a)`를 계산하지 않고 조건이 거짓이 되어 `도달`은 출력되지 않아요. 마지막으로 `끝`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

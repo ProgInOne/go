@@ -1,0 +1,29 @@
+id: go-basics.control.logic.tf-short-circuit-panic
+type: true_false
+difficulty: 2
+concepts:
+  - {id: go.logic.short-circuit, weight: 1}
+tags:
+  - logic
+  - short-circuit
+estimatedSeconds: 40
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: "`n := 0`일 때 `true || 10/n > 0`을 계산하면 `10/n`을 계산하지 않아서 panic이 나지 않는다."
+  answer: true
+  misconceptionIfWrong: go.mc.short-circuit-evaluates-both
+misconceptions:
+  - go.mc.short-circuit-evaluates-both
+hints:
+  - "`||`는 왼쪽 결과만으로 전체 결과가 정해질 때 오른쪽을 계산하나요?"
+  - "`true || ...`는 왼쪽이 이미 참이라서 오른쪽 식을 계산할 필요가 없어요."
+  - "`||`는 왼쪽이 참이면 오른쪽을 평가하지 않아서 `10/n`을 계산하지 않고, panic도 나지 않아요. 그래서 설명은 맞아요."
+explanation: |-
+  맞는 설명이에요.
+
+  `||`는 왼쪽이 `true`이면 오른쪽을 계산하지 않고 전체 결과를 `true`로 정해요. 그래서 `true || 10/n > 0`에서 `n`이 `0`이어도 `10/n`을 계산하지 않아서 panic이 나지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

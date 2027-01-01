@@ -1,0 +1,84 @@
+id: go-basics.slices.slice-ops.implement-pad
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.slice.copy, weight: 1}
+tags:
+  - slice
+  - copy
+  - implement
+estimatedSeconds: 150
+prompt: "`Pad(s []int, n int) []int` 함수를 완성하세요. 길이 `n`인 새 슬라이스를 `make`로 만들고 `copy`로 `s`의 원소를 복사해 반환해요. `s`가 `n`보다 길면 앞의 `n`개만 복사되고, 짧으면 남는 자리는 `0`으로 남아요. `n`이 `0`이면 빈 슬라이스를 반환해요. `make`와 `copy`를 사용하세요."
+spec:
+  entry: Pad
+  starter: |
+    package main
+
+    func Pad(s []int, n int) []int {
+    	return s
+    }
+  solution: |
+    package main
+
+    func Pad(s []int, n int) []int {
+    	out := make([]int, n)
+    	copy(out, s)
+    	return out
+    }
+  checks:
+    - id: grow
+      kind: call
+      args:
+        - "[]int{1, 2, 3}"
+        - "5"
+      want:
+        - "[]int{1, 2, 3, 0, 0}"
+    - id: shrink
+      kind: call
+      args:
+        - "[]int{1, 2, 3}"
+        - "2"
+      want:
+        - "[]int{1, 2}"
+    - id: empty-src
+      kind: call
+      args:
+        - "[]int{}"
+        - "3"
+      want:
+        - "[]int{0, 0, 0}"
+    - id: zero-n
+      kind: call
+      args:
+        - "[]int{4, 5}"
+        - "0"
+      want:
+        - "[]int{}"
+    - id: hidden
+      kind: call
+      args:
+        - "[]int{7, 8, 9}"
+        - "1"
+      want:
+        - "[]int{7}"
+      hidden: true
+    - id: uses-make-copy
+      kind: source
+      description: "`make`로 새 슬라이스를 만들고 `copy`로 복사함"
+      require:
+        - call: make
+        - call: copy
+misconceptions: []
+hints:
+  - "`make([]int, n)`으로 길이 `n`인 새 슬라이스를 만들어요."
+  - "`copy(out, s)`는 `out`의 길이만큼만 복사하고 남는 자리는 제로 값 `0` 그대로 둬요."
+  - "`out := make([]int, n)` 다음에 `copy(out, s)`를 쓰고 `return out`을 써요."
+explanation: |-
+  `make([]int, n)`으로 길이 `n`인 새 슬라이스를 만들면 모든 자리가 `0`으로 채워져요. `copy(out, s)`는 `out`과 `s` 중 짧은 길이만큼 복사해요.
+
+  그래서 `s`가 길면 앞의 `n`개만 복사되고, 짧으면 남는 자리가 `0`으로 남아요. `n`이 `0`이면 `make([]int, 0)`은 빈 슬라이스를 만들고 복사할 원소가 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,44 @@
+id: go-basics.values.types.predict-var-inference
+type: predict_output
+difficulty: 2
+concepts:
+  - {id: go.types.var-declaration, weight: 1}
+tags:
+  - var
+  - type-inference
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var count = 4
+    	var ratio = 2.5
+    	var ok = count > 3
+    	fmt.Println(count, ratio, ok)
+    	fmt.Printf("%T %T %T\n", count, ratio, ok)
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - 초기값의 자료형이 변수의 타입을 정해요.
+  - "`4`는 정수, `2.5`는 소수, `count > 3`은 비교 결과예요."
+  - "`count`는 `int`, `ratio`는 `float64`, `ok`는 `bool`이라서 첫 줄은 `4 2.5 true`, 둘째 줄은 `int float64 bool`이에요."
+explanation: |-
+  출력은 두 줄이에요.
+
+  ```text
+  4 2.5 true
+  int float64 bool
+  ```
+
+  `var count = 4`는 초기값 `4`에서 타입을 추론해 `int`, `var ratio = 2.5`는 `float64`, `var ok = count > 3`은 비교 결과라서 `bool`이 돼요. `count > 3`은 `4 > 3`이라 `true`이고, `%T`는 각 값의 타입 이름을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

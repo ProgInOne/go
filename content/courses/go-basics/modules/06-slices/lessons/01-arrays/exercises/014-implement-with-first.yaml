@@ -1,0 +1,75 @@
+id: go-basics.slices.arrays.implement-with-first
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.array.value-copy, weight: 1}
+tags:
+  - array
+  - copy
+  - implement
+estimatedSeconds: 120
+prompt: "`WithFirst(a [3]int, v int) [3]int` 함수를 완성하세요. 배열 `a`의 첫 원소를 `v`로 바꾼 배열을 반환해요. 배열은 값 타입이라 함수에 넘길 때 복사되므로 `a[0] = v`로 바꾼 뒤 반환하면 원래 배열은 바뀌지 않아요."
+spec:
+  entry: WithFirst
+  starter: |
+    package main
+
+    func WithFirst(a [3]int, v int) [3]int {
+    	return a
+    }
+  solution: |
+    package main
+
+    func WithFirst(a [3]int, v int) [3]int {
+    	a[0] = v
+    	return a
+    }
+  checks:
+    - id: basic
+      kind: call
+      args:
+        - "[3]int{1, 2, 3}"
+        - "9"
+      want:
+        - "[3]int{9, 2, 3}"
+    - id: zero
+      kind: call
+      args:
+        - "[3]int{}"
+        - "4"
+      want:
+        - "[3]int{4, 0, 0}"
+    - id: negative
+      kind: call
+      args:
+        - "[3]int{1, 2, 3}"
+        - "-1"
+      want:
+        - "[3]int{-1, 2, 3}"
+    - id: same
+      kind: call
+      args:
+        - "[3]int{7, 8, 9}"
+        - "7"
+      want:
+        - "[3]int{7, 8, 9}"
+      hidden: true
+    - id: assigns
+      kind: source
+      description: "`a[0] = v`로 첫 원소를 바꿔 반환함"
+      require:
+        - assign: a
+misconceptions: []
+hints:
+  - 받은 배열 `a`의 첫 원소를 `v`로 바꿔요.
+  - 배열은 값으로 복사되어 넘어오므로 `a`를 고쳐 반환해도 호출한 쪽 원래 배열은 그대로예요.
+  - "`a[0] = v` 다음에 `return a`를 써요."
+explanation: |-
+  받은 배열 `a`의 첫 원소를 `v`로 바꿔 반환하면 돼요.
+
+  Go는 배열을 함수에 넘길 때 원소 전체를 복사해서 넘겨요. 그래서 함수 안에서 `a[0] = v`로 바꿔도 호출한 쪽 배열은 바뀌지 않고, 함수는 바뀐 복사본을 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

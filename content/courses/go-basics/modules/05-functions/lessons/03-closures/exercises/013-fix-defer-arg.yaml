@@ -1,0 +1,62 @@
+id: go-basics.functions.closures.fix-defer-arg
+type: fix_bug
+difficulty: 3
+concepts:
+  - {id: go.func.defer-order, weight: 1}
+tags:
+  - func
+  - defer
+  - order
+  - fix-bug
+estimatedSeconds: 150
+prompt: "아래 프로그램은 `label`이 `\"시작\"`일 때의 값을 미뤄 출력해 `본문: 변경` 다음에 `끝: 시작`이 나와야 하는데, 지금은 `끝: 변경`이 출력돼요. 버그를 고치세요."
+spec:
+  bugDescription: "`본문: 변경` 다음에 `끝: 시작`이 출력돼야 하는데 `끝: 변경`이 출력돼요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	label := "시작"
+    	defer func() {
+    		fmt.Println("끝:", label)
+    	}()
+    	label = "변경"
+    	fmt.Println("본문:", label)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	label := "시작"
+    	defer fmt.Println("끝:", label)
+    	label = "변경"
+    	fmt.Println("본문:", label)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |-
+        본문: 변경
+        끝: 시작
+      description: "`본문: 변경`, `끝: 시작`이 차례로 출력됨"
+  maxEditDistance: 16
+  bugMisconception: go.mc.defer-args-evaluated-at-exit
+misconceptions:
+  - go.mc.defer-args-evaluated-at-exit
+hints:
+  - "`defer`에 넘긴 인수는 `defer` 문을 만나는 순간의 값으로 계산돼요."
+  - 익명 함수 안에서 `label`을 읽으면 함수가 실행되는 시점의 값인 `변경`을 읽어요.
+  - "`defer func() { ... }()` 대신 `defer fmt.Println(\"끝:\", label)`처럼 인수로 넘겨요."
+explanation: |-
+  익명 함수를 `defer`로 미루면 함수 안에서 `label`을 읽는 시점은 함수가 실행되는 시점이에요. 그래서 뒤에서 바꾼 `"변경"`을 읽어 `끝: 변경`이 출력돼요.
+
+  `defer fmt.Println("끝:", label)`처럼 `defer` 문에서 바로 `label`을 인수로 넘기면, `label`이 `"시작"`일 때의 값이 계산돼 저장돼요. 그래서 `본문: 변경` 다음에 `끝: 시작`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

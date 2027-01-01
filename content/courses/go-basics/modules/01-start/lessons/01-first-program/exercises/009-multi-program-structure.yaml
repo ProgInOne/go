@@ -1,0 +1,47 @@
+id: go-basics.start.first-program.multi-program-structure
+type: mcq_multi
+difficulty: 2
+concepts:
+  - {id: go.basics.program-structure, weight: 1}
+tags:
+  - program-structure
+  - main
+estimatedSeconds: 60
+prompt: Go 프로그램의 구조에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: 실행은 `main` 함수에서 시작한다.
+    - id: b
+      text: "`package main`은 이 파일이 실행 프로그램의 `main` 패키지에 속한다고 알려 준다."
+    - id: c
+      text: "`main` 밖에 선언한 함수는 `main`이 부를 때 실행된다."
+    - id: d
+      text: 파일에서 위쪽에 적은 함수가 `main`보다 먼저 실행된다.
+      misconception: go.mc.top-function-runs-first
+      rationale: 실행은 함수를 파일 어디에 적었는지가 아니라 `main`에서 시작해요.
+    - id: e
+      text: "`func main`은 괄호 없이 써도 프로그램이 시작된다."
+      rationale: "`main`도 함수라서 `func main() {`처럼 괄호와 중괄호를 써야 해요."
+  correct:
+    - a
+    - b
+    - c
+misconceptions:
+  - go.mc.top-function-runs-first
+hints:
+  - Go 프로그램은 어느 함수에서 실행을 시작하나요?
+  - 함수를 파일 어디에 적었는지와 실행되는 순서는 관계가 없어요.
+  - 실행은 `main`에서 시작하고, 다른 함수는 `main`이 부를 때 실행돼요. `func main()`에는 괄호가 필요해요.
+explanation: |-
+  정답은 `a`, `b`, `c`예요.
+
+  - 실행은 언제나 `main` 함수에서 시작해요.
+  - `package main`은 이 파일이 실행 프로그램인 `main` 패키지에 속한다는 선언이에요.
+  - `greet`처럼 `main` 밖에 만든 함수는 `main`이 부를 때만 실행돼요. 파일에서 위에 적었다고 먼저 실행되지 않아요.
+  - `main`도 함수라서 `func main()`처럼 괄호를 써야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

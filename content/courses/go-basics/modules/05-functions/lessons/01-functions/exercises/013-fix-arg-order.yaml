@@ -1,0 +1,59 @@
+id: go-basics.functions.functions.fix-arg-order
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.func.call, weight: 1}
+tags:
+  - func
+  - call
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `10`에서 `3`을 뺀 `7`을 출력해야 하는데, `-7`이 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: "`7`이 출력돼야 하는데 `-7`이 출력돼요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func subtract(a, b int) int {
+    	return a - b
+    }
+
+    func main() {
+    	fmt.Println(subtract(3, 10))
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func subtract(a, b int) int {
+    	return a - b
+    }
+
+    func main() {
+    	fmt.Println(subtract(10, 3))
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "7"
+      description: "`7`이 출력됨"
+  maxEditDistance: 4
+  bugMisconception: go.mc.arg-order-flexible
+misconceptions:
+  - go.mc.arg-order-flexible
+hints:
+  - "`subtract(a, b)`는 어느 값에서 어느 값을 빼나요?"
+  - 인수는 자리 순서대로 매개변수에 들어가요. 첫째 자리에 큰 수가 와야 해요.
+  - "`subtract(3, 10)`을 `subtract(10, 3)`으로 바꿔요."
+explanation: |-
+  `subtract(a, b)`는 `a - b`를 반환하므로 첫째 인수에서 둘째 인수를 빼요.
+
+  `subtract(3, 10)`은 `3 - 10 = -7`을 반환해요. 인수의 순서를 바꿔 `subtract(10, 3)`으로 부르면 `10 - 3 = 7`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

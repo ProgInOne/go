@@ -1,0 +1,70 @@
+id: go-basics.start.first-program.implement-hello-func
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.basics.program-structure, weight: 1}
+tags:
+  - program-structure
+  - main
+  - implement
+estimatedSeconds: 180
+prompt: |-
+  `greet` 함수를 선언하고, `main`에서 `greet()`를 불러 아래처럼 출력하는 프로그램을 완성하세요.
+
+  ```text
+  안녕, Go
+  끝
+  ```
+
+  `greet`가 `안녕, Go`를 출력하고, `main`은 `greet()`를 부른 뒤 `끝`을 출력해요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func greet() {
+    }
+
+    func main() {
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func greet() {
+    	fmt.Println("안녕, Go")
+    }
+
+    func main() {
+    	greet()
+    	fmt.Println("끝")
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |-
+        안녕, Go
+        끝
+      description: "`안녕, Go`, `끝` 두 줄이 차례로 출력됨"
+    - id: structure
+      kind: source
+      description: "`greet` 함수를 선언하고 `main`에서 `greet()`를 호출함"
+      require:
+        - funcDecl: greet
+        - call: greet
+misconceptions: []
+hints:
+  - "`greet` 함수 안에 출력 문장을 넣어요."
+  - "`main`이 `greet`를 불러야 `greet` 안의 문장이 실행돼요."
+  - "`greet`에 `fmt.Println(\"안녕, Go\")`를, `main`에 `greet()`와 `fmt.Println(\"끝\")`을 써요."
+explanation: |-
+  `greet` 함수 안에 `fmt.Println("안녕, Go")`를 쓰고, `main`에서 `greet()`를 불러 그다음 `fmt.Println("끝")`을 실행하면 돼요.
+
+  실행은 `main`에서 시작하고, `main`이 `greet()`를 부르는 순간 `greet` 안의 문장이 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

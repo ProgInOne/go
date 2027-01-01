@@ -1,0 +1,74 @@
+id: go-basics.values.types.implement-var-types
+type: implement_function
+difficulty: 3
+concepts:
+  - {id: go.types.var-declaration, weight: 1}
+tags:
+  - var
+  - type-inference
+  - printf
+  - implement
+estimatedSeconds: 180
+prompt: |-
+  아래처럼 출력하는 프로그램을 완성하세요.
+
+  ```text
+  고퍼 3 4 true
+  int string bool int
+  ```
+
+  `count`, `name`, `active`, `next` 네 변수는 모두 `var`로 선언하고 타입은 생략해요. `next`에는 `count + 1`을 담으면 `int` 타입이 돼요. 둘째 줄은 `fmt.Printf`의 `%T`로 각 변수의 타입을 출력해요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	count := 3
+    	name := "고퍼"
+    	active := true
+    	fmt.Println(name, count, active)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var count = 3
+    	var name = "고퍼"
+    	var active = true
+    	var next = count + 1
+    	fmt.Println(name, count, next, active)
+    	fmt.Printf("%T %T %T %T\n", count, name, active, next)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |-
+        고퍼 3 4 true
+        int string bool int
+      description: 두 줄이 위와 똑같이 출력됨
+    - id: vars
+      kind: source
+      description: "`var`로 `count`, `name`, `active`, `next`를 선언함(타입 생략)"
+      require:
+        - varDecl: count
+        - varDecl: name
+        - varDecl: active
+        - varDecl: next
+misconceptions: []
+hints:
+  - "`var 이름 = 값`처럼 타입을 생략해도 돼요."
+  - 초기값이 정수면 `int`, 문자열이면 `string`, 참·거짓이면 `bool`, 덧셈 결과도 `int` 타입이 돼요.
+  - "`var count = 3`, `var name = \"고퍼\"`, `var active = true`, `var next = count + 1`을 쓰고 `fmt.Println(name, count, next, active)`와 `fmt.Printf(\"%T %T %T %T\\n\", count, name, active, next)`를 출력해요."
+explanation: |-
+  `var`로 선언하면서 타입을 생략하면 초기값의 자료형이 변수의 타입이 돼요.
+
+  `count`는 `int`, `name`은 `string`, `active`는 `bool`이고, `count + 1`은 `int`라서 `next`도 `int`예요. `fmt.Println(name, count, next, active)`는 `고퍼 3 4 true`를 출력하고, `fmt.Printf`의 `%T`는 각 변수의 타입 이름을 차례로 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

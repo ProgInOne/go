@@ -1,0 +1,43 @@
+id: go-basics.control.if.predict-else-if-init
+type: predict_output
+difficulty: 2
+concepts:
+  - {id: go.if.initializer, weight: 1}
+tags:
+  - if
+  - initializer
+  - else-if
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 내용을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	n := 8
+    	if r := n % 3; r == 0 {
+    		fmt.Println("나머지 0", n)
+    	} else if r := n % 3; r == 2 {
+    		fmt.Println("나머지 2", n)
+    	} else {
+    		fmt.Println("나머지 1", n)
+    	}
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - "`8 % 3`은 얼마인가요?"
+  - "`if` 초기화 문의 변수는 `else if`와 `else` 블록에서도 쓸 수 있어요."
+  - "`8 % 3`은 `2`라서 첫 조건은 거짓이고 `else if`의 `r == 2`가 참이 되어 `나머지 2 8`이 출력돼요."
+explanation: |-
+  출력은 `나머지 2 8`이에요.
+
+  `n`은 `8`이고, 첫 `if`의 초기화 문에서 `r := 8 % 3`으로 `r`에 `2`가 들어가요. `r == 0`은 거짓이라서 `else if`로 넘어가요. `else if`의 초기화 문에서도 `r`에 `2`가 들어가고 `r == 2`가 참이라서 `나머지 2 8`을 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

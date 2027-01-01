@@ -1,0 +1,46 @@
+id: go-basics.functions.closures.predict-defer-lifo
+type: predict_output
+difficulty: 2
+concepts:
+  - {id: go.func.defer-cleanup, weight: 1}
+tags:
+  - func
+  - defer
+  - order
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 네 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	defer fmt.Println("문 닫기")
+    	defer fmt.Println("불 끄기")
+    	defer fmt.Println("커피 마시기")
+    	fmt.Println("퇴근")
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - "`defer`는 함수가 끝나기 직전에 실행돼요."
+  - 여러 `defer`는 나중에 적은 것부터 역순으로 실행돼요.
+  - "`퇴근` 다음에 `커피 마시기`, `불 끄기`, `문 닫기` 순서로 출력돼요."
+explanation: |-
+  출력은 네 줄이에요.
+
+  ```text
+  퇴근
+  커피 마시기
+  불 끄기
+  문 닫기
+  ```
+
+  `main`의 마지막 일반 문장인 `fmt.Println("퇴근")`이 먼저 실행되고, 함수가 끝나기 직전에 `defer`로 등록한 호출들이 나중에 적은 것부터 역순(LIFO)으로 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

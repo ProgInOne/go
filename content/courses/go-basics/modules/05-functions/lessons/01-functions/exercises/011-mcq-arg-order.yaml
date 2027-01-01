@@ -1,0 +1,41 @@
+id: go-basics.functions.functions.mcq-arg-order
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.func.call, weight: 1}
+tags:
+  - func
+  - call
+  - arg-order
+estimatedSeconds: 60
+prompt: "`func repeat(s string, n int) string` 함수를 `repeat(3, \"고\")`처럼 부르면 어떻게 되나요?"
+spec:
+  options:
+    - id: a
+      text: 컴파일 오류가 난다. `3`은 `string` 자리에, `"고"`는 `int` 자리에 들어가서 타입이 맞지 않는다.
+    - id: b
+      text: "`고고고`가 반환된다."
+      misconception: go.mc.arg-order-flexible
+      rationale: 인수는 매개변수 자리 순서대로 들어가요. `3`은 첫째 매개변수 `s`의 `string` 자리에 들어가서 타입이 맞지 않아요.
+    - id: c
+      text: 빈 문자열 `""`가 반환된다.
+      rationale: 인수의 타입이 매개변수 자리와 맞지 않아서 실행되지 않고 컴파일 오류가 나요.
+    - id: d
+      text: "`3`이 반환된다."
+      rationale: 인수의 타입이 매개변수 자리와 맞지 않아서 컴파일 오류가 나요.
+  correct: a
+misconceptions:
+  - go.mc.arg-order-flexible
+hints:
+  - 인수는 매개변수의 어느 자리로 들어가나요?
+  - 함수 호출의 인수는 왼쪽 매개변수부터 자리 순서대로 전달돼요.
+  - "`3`은 첫째 매개변수 `s`의 `string` 자리에 들어가서 타입이 맞지 않아 컴파일 오류가 나요."
+explanation: |-
+  정답은 `a`예요.
+
+  함수 호출의 인수는 매개변수 자리 순서대로 들어가요. 첫째 인수 `3`은 `string` 타입 매개변수 `s` 자리에, 둘째 인수 `"고"`는 `int` 타입 매개변수 `n` 자리에 들어가서 타입이 맞지 않아 컴파일 오류가 나요. `repeat("고", 3)`처럼 순서를 맞춰 불러야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

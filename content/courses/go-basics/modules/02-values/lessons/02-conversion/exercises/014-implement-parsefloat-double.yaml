@@ -1,0 +1,68 @@
+id: go-basics.values.conversion.implement-parsefloat-double
+type: implement_function
+difficulty: 3
+concepts:
+  - {id: go.convert.strconv, weight: 1}
+tags:
+  - strconv
+  - parsefloat
+  - implement
+estimatedSeconds: 180
+prompt: |-
+  문자열 `"2.5"`를 `strconv.ParseFloat`로 소수로 바꿔 두 배한 값을, 오류 값과 함께 출력하는 프로그램을 완성하세요.
+
+  ```text
+  5 <nil>
+  ```
+
+  `strconv.ParseFloat`이 돌려주는 두 값 중 오류 값도 변수에 받아 함께 출력해요.
+spec:
+  starter: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    )
+
+    func main() {
+    	text := "2.5"
+    	fmt.Println(text)
+    }
+  solution: |
+    package main
+
+    import (
+    	"fmt"
+    	"strconv"
+    )
+
+    func main() {
+    	text := "2.5"
+    	value, err := strconv.ParseFloat(text, 64)
+    	fmt.Println(value*2, err)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: 5 <nil>
+      description: "`5 <nil>`이 출력됨"
+    - id: parse
+      kind: source
+      description: "`strconv.ParseFloat`로 문자열을 소수로 바꾸고 오류 값을 함께 출력함"
+      require:
+        - call: strconv.ParseFloat
+misconceptions: []
+hints:
+  - "`strconv.ParseFloat`은 문자열과 비트 크기(`64`)를 받고 값과 오류를 돌려줘요."
+  - 두 번째 반환값도 받아서 출력 문장에 함께 넘겨야 해요.
+  - "`value, err := strconv.ParseFloat(text, 64)`로 받고 `fmt.Println(value*2, err)`를 출력해요."
+explanation: |-
+  `strconv.ParseFloat(text, 64)`는 `text`를 `float64`로 바꾼 값과 `error`를 돌려줘요.
+
+  `value, err := strconv.ParseFloat(text, 64)`로 두 값을 받아 `fmt.Println(value*2, err)`로 출력하면 `value`는 `2.5`, `value*2`는 `5`, `err`는 `nil`이라서 `5 <nil>`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

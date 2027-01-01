@@ -1,0 +1,49 @@
+id: go-basics.start.first-program.fix-println-extra-space
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.basics.println, weight: 1}
+tags:
+  - println
+  - fix-bug
+  - spacing
+estimatedSeconds: 120
+prompt: "아래 프로그램은 `합계: 10`을 출력해야 하는데, 콜론 뒤에 공백이 두 개 찍혀 `합계:  10`이 출력돼요. 버그를 고치세요."
+spec:
+  bugDescription: "`합계:  10`처럼 콜론 뒤에 공백이 두 개 찍혀요. `합계: 10`이 출력돼야 해요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	fmt.Println("합계: ", 4+6)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	fmt.Println("합계:", 4+6)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "합계: 10"
+      description: "`합계: 10`이 공백 하나로 출력됨"
+  maxEditDistance: 4
+misconceptions: []
+hints:
+  - "`fmt.Println`은 값과 값 사이에 공백을 하나 넣어요."
+  - 문자열 끝에 이미 공백이 있으면 `Println`이 넣는 공백과 겹쳐 공백이 두 개가 돼요.
+  - "`\"합계: \"`에서 문자열 끝 공백을 지워 `\"합계:\"`로 바꿔요."
+explanation: |-
+  `"합계: "` 문자열 끝에 공백이 있어서, `fmt.Println`이 두 값 사이에 넣는 공백과 합쳐져 공백이 두 개가 됐어요.
+
+  문자열을 `"합계:"`로 바꾸면 `fmt.Println`이 넣는 공백 하나만 남아 `합계: 10`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,40 @@
+id: go-basics.loops.for.mcq-for-execution-order
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.for.execution-order, weight: 1}
+tags:
+  - for
+  - execution-order
+estimatedSeconds: 40
+prompt: "`for i := 0; i < 3; i++ { ... }`에서 반복 한 차례가 실행되는 순서로 맞는 것은 무엇인가요?"
+spec:
+  options:
+    - id: a
+      text: 초기화 → 조건 검사 → 본문 → 증가식
+    - id: b
+      text: 초기화 → 조건 검사 → 증가식 → 본문
+      misconception: go.mc.for-increment-before-body
+      rationale: 증가식은 본문을 실행한 뒤에 실행돼요.
+    - id: c
+      text: 초기화 → 본문 → 조건 검사 → 증가식
+      rationale: 본문을 실행하기 전에 조건을 먼저 검사해서 참일 때만 본문을 실행해요.
+    - id: d
+      text: 조건 검사 → 초기화 → 본문 → 증가식
+      rationale: 초기화는 반복을 시작하기 전에 한 번만 먼저 실행돼요.
+  correct: a
+misconceptions:
+  - go.mc.for-increment-before-body
+hints:
+  - 반복을 시작하기 전에 한 번만 실행되는 부분은 무엇인가요?
+  - 조건을 확인한 뒤에 본문을 실행하고, 본문이 끝난 다음에 증가식을 실행해요.
+  - 순서는 초기화 → 조건 검사 → 본문 → 증가식이에요.
+explanation: |-
+  정답은 `a`예요.
+
+  `for` 문은 초기화 `i := 0`을 한 번 실행한 뒤, 조건 `i < 3`을 검사해서 참이면 본문을 실행해요. 본문이 끝나면 증가식 `i++`를 실행하고 다시 조건을 검사해요. 조건이 거짓이 되면 반복문을 빠져나와요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -12,4 +12,4 @@ objectives:
   - 실패하는 경우를 먼저 return으로 빼서 중첩을 줄일 수 있다.
   - 조건문에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

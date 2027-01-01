@@ -1,0 +1,75 @@
+id: go-basics.control.switch.mcq-fallthrough-output
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.switch.cases, weight: 1}
+tags:
+  - switch
+  - fallthrough
+  - cases
+estimatedSeconds: 60
+prompt: |-
+  아래 프로그램이 출력하는 내용은 무엇인가요? (`fmt`는 import되어 있어요.)
+
+  ```go
+  n := 2
+  switch n {
+  case 1:
+  	fmt.Println("하나")
+  case 2:
+  	fmt.Println("둘")
+  	fallthrough
+  case 3:
+  	fmt.Println("셋")
+  case 4:
+  	fmt.Println("넷")
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: |-
+        ```text
+        둘
+        셋
+        ```
+    - id: b
+      text: "`둘`만 출력한다"
+      misconception: go.mc.fallthrough-checks-next-condition
+      rationale: "`fallthrough`는 다음 `case`의 조건을 검사하지 않고 바로 다음 본문으로 들어가요."
+    - id: c
+      text: |-
+        ```text
+        둘
+        셋
+        넷
+        ```
+      rationale: "`fallthrough`는 바로 다음 `case` 하나의 본문만 이어서 실행해요. `case 4`에는 `fallthrough`가 없어 실행되지 않아요."
+    - id: d
+      text: |-
+        ```text
+        하나
+        둘
+        ```
+      rationale: "`switch`는 값이 맞는 `case`부터 실행하고 위의 `case`들은 실행하지 않아요."
+  correct: a
+misconceptions:
+  - go.mc.fallthrough-checks-next-condition
+hints:
+  - "`fallthrough`는 바로 다음 `case`의 본문으로 들어가요."
+  - 다음 `case`의 값이 맞는지 검사하지 않아요. 그다음 `case`인 `case 3`의 본문이 실행되고, `case 4`로는 이어지지 않아요.
+  - "`case 2`에서 `둘`을 출력하고 `fallthrough`로 `case 3`의 `셋`도 출력해서 `둘`, `셋` 두 줄이 나와요."
+explanation: |-
+  출력은 두 줄이에요.
+
+  ```text
+  둘
+  셋
+  ```
+
+  `n`이 `2`라서 `case 2`가 실행되고 `둘`을 출력해요. 이어서 `fallthrough`를 만나면 `case 3`의 조건을 검사하지 않고 바로 본문으로 들어가 `셋`을 출력해요. `case 3`에는 `fallthrough`가 없으므로 `switch` 문을 빠져나와 `넷`은 출력되지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
