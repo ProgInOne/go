@@ -1,0 +1,72 @@
+id: go-basics.functions.functions.implement-boost-copy
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.func.call-by-value, weight: 1}
+tags:
+  - func
+  - call-by-value
+  - implement
+estimatedSeconds: 120
+prompt: "`Boost(score int) int` 함수를 완성하세요. 받은 `score`에 `10`을 더한 값을 반환해요. 함수 안에서 매개변수를 바꿔도 호출한 쪽 변수는 바뀌지 않으므로, 바꾼 값을 반드시 반환해야 해요."
+spec:
+  entry: Boost
+  starter: |
+    package main
+
+    func Boost(score int) int {
+    	return score
+    }
+  solution: |
+    package main
+
+    func Boost(score int) int {
+    	score = score + 10
+    	return score
+    }
+  checks:
+    - id: zero
+      kind: call
+      args:
+        - "0"
+      want:
+        - "10"
+    - id: five
+      kind: call
+      args:
+        - "5"
+      want:
+        - "15"
+    - id: negative
+      kind: call
+      args:
+        - "-10"
+      want:
+        - "0"
+    - id: hundred
+      kind: call
+      args:
+        - "100"
+      want:
+        - "110"
+    - id: hidden
+      kind: call
+      args:
+        - "42"
+      want:
+        - "52"
+      hidden: true
+misconceptions: []
+hints:
+  - "`score`에 `10`을 더한 값을 돌려줘야 해요."
+  - 함수 안에서 매개변수를 바꾸면 그 함수 안에서만 바뀌고, 호출한 쪽은 그대로예요.
+  - "`score = score + 10` 다음에 `return score`를 써요."
+explanation: |-
+  `score`에 `10`을 더한 값을 반환하면 돼요.
+
+  Go는 인수 값을 매개변수에 복사해서 넘겨요. 그래서 함수 안에서 `score`를 바꿔도 호출한 쪽 변수는 바뀌지 않지만, 바뀐 `score`를 `return score`로 반환하면 호출한 쪽에서 그 결과를 받아 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

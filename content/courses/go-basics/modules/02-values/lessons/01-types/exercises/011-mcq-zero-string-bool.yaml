@@ -1,0 +1,41 @@
+id: go-basics.values.types.mcq-zero-string-bool
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.types.zero-values, weight: 1}
+tags:
+  - zero-value
+  - string
+  - bool
+estimatedSeconds: 40
+prompt: "`var label string`과 `var ready bool`을 초기값 없이 선언했어요. 두 변수에 들어 있는 값은 각각 무엇인가요?"
+spec:
+  options:
+    - id: a
+      text: "`\"\"`와 `false`"
+    - id: b
+      text: "`\"0\"`와 `false`"
+      rationale: "`string`의 제로 값은 글자 `0`이 아니라 글자가 하나도 없는 빈 문자열이에요."
+    - id: c
+      text: "`nil`과 `false`"
+      rationale: "`nil`은 슬라이스·포인터 같은 타입의 제로 값이에요. `string`의 제로 값은 빈 문자열 `\"\"`예요."
+    - id: d
+      text: 값이 없어서 읽으면 컴파일 오류가 난다
+      misconception: go.mc.zero-value-uninitialized
+      rationale: 초기값 없이 선언한 변수에는 자료형마다 정해진 제로 값이 들어가요.
+  correct: a
+misconceptions:
+  - go.mc.zero-value-uninitialized
+hints:
+  - "`string`과 `bool`에도 제로 값이 정해져 있어요."
+  - "`bool`의 제로 값은 `false`이고, `string`은 글자가 하나도 없는 값이에요."
+  - "`label`에는 `\"\"`, `ready`에는 `false`가 들어 있어요."
+explanation: |-
+  정답은 `""`와 `false`예요.
+
+  초기값 없이 선언한 변수에는 자료형마다 정해진 제로 값이 들어가요. `string`은 빈 문자열 `""`, `bool`은 `false`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

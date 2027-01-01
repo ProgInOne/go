@@ -1,0 +1,62 @@
+id: go-basics.slices.slices.fix-empty-nil
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.slice.nil-empty, weight: 1}
+tags:
+  - slice
+  - nil
+  - empty
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `empty`를 `nil`이 아닌 빈 슬라이스로 만들어 `empty == nil`이 `false`로 출력되게 해야 해요. 지금은 `true`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: "`empty == nil`이 `false`여야 하는데 `true`가 출력돼요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var items []int
+    	items = append(items, 1, 2)
+    	var empty []int
+    	fmt.Println(len(items), items == nil)
+    	fmt.Println(len(empty), empty == nil)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var items []int
+    	items = append(items, 1, 2)
+    	empty := []int{}
+    	fmt.Println(len(items), items == nil)
+    	fmt.Println(len(empty), empty == nil)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: |-
+        2 false
+        0 false
+      description: "`2 false`, `0 false`가 차례로 출력됨"
+  maxEditDistance: 8
+  bugMisconception: go.mc.empty-literal-is-nil
+misconceptions:
+  - go.mc.empty-literal-is-nil
+hints:
+  - "`var empty []int`는 어떤 슬라이스인가요?"
+  - "중괄호로 만든 빈 슬라이스 리터럴은 `nil`이 아니에요."
+  - "`var empty []int`를 `empty := []int{}`로 바꿔요."
+explanation: |-
+  `var empty []int`는 `nil` 슬라이스예요. 그래서 `len(empty)`는 `0`이지만 `empty == nil`은 `true`가 돼요.
+
+  `empty := []int{}`는 `nil`이 아닌 빈 슬라이스예요. `len(empty)`는 `0` 그대로이고 `empty == nil`은 `false`가 돼요. 참고로 `items`는 `nil` 슬라이스였지만 `append`로 원소를 넣으면 `nil`이 아닌 슬라이스가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

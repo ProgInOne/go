@@ -1,0 +1,64 @@
+id: go-basics.functions.results.parsons-blank-discard
+type: parsons
+difficulty: 2
+concepts:
+  - {id: go.func.blank-identifier, weight: 1}
+tags:
+  - func
+  - blank-identifier
+  - parsons
+estimatedSeconds: 120
+prompt: |-
+  `pair()`가 돌려주는 두 값 중 첫 번째 값만 `n`에 받아 `7`을 출력하는 프로그램이 되도록 코드 조각을 순서대로 놓으세요. 필요 없는 조각도 섞여 있어요.
+
+  ```text
+  7
+  ```
+spec:
+  lines:
+    - id: pkg
+      code: package main
+    - id: imp
+      code: import "fmt"
+    - id: pair
+      code: func pair() (int, string) {
+    - id: ret
+      code: return 7, "고퍼"
+    - id: end-pair
+      code: "}"
+    - id: main
+      code: func main() {
+    - id: get
+      code: n, _ := pair()
+    - id: out
+      code: fmt.Println(n)
+    - id: end-main
+      code: "}"
+  distractors:
+    - id: d-single
+      code: n := pair()
+      replaces: get
+      misconception: go.mc.unused-return-auto-dropped
+    - id: d-swap
+      code: _, n := pair()
+      replaces: get
+  checks:
+    - id: output
+      kind: stdout
+      text: "7"
+      description: "`7`이 출력됨"
+misconceptions:
+  - go.mc.unused-return-auto-dropped
+hints:
+  - "`pair()`는 값을 두 개 돌려줘요."
+  - 쓰지 않는 값은 이름 대신 빈 식별자 자리에 받아 버려요.
+  - "`n, _ := pair()`로 첫 값만 `n`에 받고 `fmt.Println(n)`으로 출력해요."
+explanation: |-
+  `n, _ := pair()`로 첫 번째 정수만 `n`에 받고 두 번째 문자열은 `_`로 버려요. `fmt.Println(n)`이 `7`을 출력해요.
+
+  `n := pair()`처럼 변수 하나로 받으면 `assignment mismatch: 1 variable but pair returns 2 values` 컴파일 오류가 나요. `_, n := pair()`로 받으면 `n`에 문자열 `"고퍼"`가 들어가서 `고퍼`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

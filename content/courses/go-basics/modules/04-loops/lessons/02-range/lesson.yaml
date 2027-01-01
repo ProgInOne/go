@@ -12,4 +12,4 @@ objectives:
   - 인덱스만 받기, `_`로 무시하기, 값이 복사된다는 점을 알고 활용할 수 있다.
   - range 순회에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

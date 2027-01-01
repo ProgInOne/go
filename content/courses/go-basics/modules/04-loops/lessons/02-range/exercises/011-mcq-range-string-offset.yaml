@@ -1,0 +1,75 @@
+id: go-basics.loops.range.mcq-range-string-offset
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.range.string, weight: 1}
+tags:
+  - range
+  - string
+  - rune
+estimatedSeconds: 60
+prompt: |-
+  아래 프로그램이 출력하는 내용은 무엇인가요? (`fmt`는 import되어 있고, `"고Go"`에서 `고`는 UTF-8로 3바이트예요.)
+
+  ```go
+  text := "고Go"
+  for i, r := range text {
+  	fmt.Println(i, string(r))
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: |-
+        ```text
+        0 고
+        3 G
+        4 o
+        ```
+    - id: b
+      text: |-
+        ```text
+        0 고
+        1 G
+        2 o
+        ```
+      misconception: go.mc.range-string-index-increments-one
+      rationale: 문자열 `range`의 인덱스는 글자 순서가 아니라 각 문자가 시작하는 바이트 위치예요.
+    - id: c
+      text: |-
+        ```text
+        0 고
+        3 G
+        5 o
+        ```
+      rationale: "`G`는 바이트 위치 `3`에서 시작하고 `o`는 바로 다음 바이트인 `4`에서 시작해요."
+    - id: d
+      text: |-
+        ```text
+        0 고
+        1 G
+        4 o
+        ```
+      rationale: "`고`가 3바이트를 차지하므로 `G`는 `3`에서 시작해요."
+  correct: a
+misconceptions:
+  - go.mc.range-string-index-increments-one
+hints:
+  - 한글 `고`는 UTF-8에서 몇 바이트인가요?
+  - 인덱스는 글자 순서가 아니라 각 문자가 시작하는 바이트 위치예요.
+  - "`고`는 0에서 3바이트를 차지하므로 `G`는 `3`, `o`는 `4`에서 시작해서 `0 고`, `3 G`, `4 o`가 출력돼요."
+explanation: |-
+  출력은 세 줄이에요.
+
+  ```text
+  0 고
+  3 G
+  4 o
+  ```
+
+  문자열을 `range`로 순회하면 인덱스에는 각 문자가 시작하는 바이트 위치가, 두 번째 변수에는 `rune`(문자)이 들어와요. `고`는 바이트 `0`에서 3바이트를 차지하므로 다음 `G`는 바이트 `3`, `o`는 바이트 `4`에서 시작해요. `string(r)`은 `rune`을 그 문자로 바꿔 출력해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

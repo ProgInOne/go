@@ -1,0 +1,47 @@
+id: go-basics.loops.for.predict-loop-var-mutate
+type: predict_output
+difficulty: 3
+concepts:
+  - {id: go.for.loop-variable, weight: 1}
+tags:
+  - for
+  - loop-variable
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 네 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	for i := 0; i < 6; i++ {
+    		fmt.Println(i)
+    		if i == 2 {
+    			i = 4
+    		}
+    	}
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - 본문에서 바꾼 `i`의 값이 다음 조건 검사와 증가식에 이어져요.
+  - "`i`가 `2`일 때 `i = 4`를 넣으면 증가식 `i++`가 실행돼 다음 값이 `5`가 돼요."
+  - 출력은 `0`, `1`, `2`, `5` 네 줄이에요.
+explanation: |-
+  출력은 네 줄이에요.
+
+  ```text
+  0
+  1
+  2
+  5
+  ```
+
+  `i`가 `0`, `1`, `2`일 때는 그대로 출력돼요. `i`가 `2`일 때 본문에서 `i = 4`로 바꾸면, 이어서 증가식 `i++`가 실행되어 다음 `i`는 `5`가 돼요. 그래서 `3`과 `4`는 출력되지 않고 `5`를 출력한 뒤 `i++`로 `6`이 되어 반복이 끝나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

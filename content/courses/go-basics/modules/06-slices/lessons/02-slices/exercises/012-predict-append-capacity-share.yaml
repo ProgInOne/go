@@ -1,0 +1,50 @@
+id: go-basics.slices.slices.predict-append-capacity-share
+type: predict_output
+difficulty: 3
+concepts:
+  - {id: go.slice.append, weight: 1}
+tags:
+  - slice
+  - append
+  - capacity
+  - predict-output
+estimatedSeconds: 90
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	base := make([]int, 2, 4)
+    	base[0] = 1
+    	base[1] = 2
+    	next := append(base, 3)
+    	fmt.Println(base[:3])
+    	fmt.Println(next)
+    	fmt.Println(len(base), len(next), cap(next))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - "`make([]int, 2, 4)`는 길이 `2`, 용량 `4`예요."
+  - 용량이 남아 있으면 `append`는 같은 기반 배열을 이어 써요.
+  - "`next := append(base, 3)`은 기반 배열의 세 번째 자리에 `3`을 쓰고, `base[:3]`과 `next` 모두 `[1 2 3]`이 돼요. `len(base)`는 `2`, `len(next)`는 `3`, `cap(next)`는 `4`예요."
+explanation: |-
+  출력은 세 줄이에요.
+
+  ```text
+  [1 2 3]
+  [1 2 3]
+  2 3 4
+  ```
+
+  `make([]int, 2, 4)`는 길이 `2`, 용량 `4`인 슬라이스를 만들어요. 용량이 `4`라서 `append(base, 3)`은 새 배열을 만들지 않고 같은 기반 배열의 세 번째 자리에 `3`을 써요. 그래서 `base[:3]`도 `next`도 `[1 2 3]`이 돼요.
+
+  `base`의 길이는 `2` 그대로이고, `next`는 길이 `3`, 용량 `4`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

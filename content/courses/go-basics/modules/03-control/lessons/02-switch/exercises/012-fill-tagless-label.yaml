@@ -1,0 +1,78 @@
+id: go-basics.control.switch.fill-tagless-label
+type: fill_blank
+difficulty: 2
+concepts:
+  - {id: go.switch.tagless, weight: 1}
+tags:
+  - switch
+  - tagless
+  - fill-blank
+estimatedSeconds: 90
+prompt: "`Label(score int) string` 함수의 태그 없는 `switch`를 완성하세요. `90` 이상이면 `\"A\"`, `80` 이상이면 `\"B\"`, 그 밖에는 `\"C\"`를 반환해요. 빈칸에는 `score`가 `90` 이상인지 비교하는 조건식을 넣어요."
+spec:
+  mode: code
+  entry: Label
+  template: |
+    package main
+
+    func Label(score int) string {
+    	switch {
+    	case {{blank:top}}:
+    		return "A"
+    	case score >= 80:
+    		return "B"
+    	default:
+    		return "C"
+    	}
+    }
+  blanks:
+    - id: top
+      accept:
+        - score >= 90
+      width: 12
+  checks:
+    - id: a-high
+      kind: call
+      args:
+        - "95"
+      want:
+        - "\"A\""
+    - id: a-edge
+      kind: call
+      args:
+        - "90"
+      want:
+        - "\"A\""
+    - id: b-edge
+      kind: call
+      args:
+        - "89"
+      want:
+        - "\"B\""
+    - id: b-low
+      kind: call
+      args:
+        - "80"
+      want:
+        - "\"B\""
+    - id: c-low
+      kind: call
+      args:
+        - "79"
+      want:
+        - "\"C\""
+      hidden: true
+misconceptions: []
+hints:
+  - 태그 없는 `switch`의 `case`에는 조건식을 써요.
+  - 첫 `case`는 가장 높은 등급인 `A`에 해당하는 점수 조건이어야 해요.
+  - 빈칸에 `score >= 90`을 넣어요.
+explanation: |-
+  빈칸에 `score >= 90`을 넣으면 `switch`는 태그 없이 조건을 위에서부터 검사해요.
+
+  `95`와 `90`은 첫 `case`의 조건이 참이라 `"A"`를, `89`와 `80`은 `score >= 80`이 참이라 `"B"`를, `79`는 어느 조건도 참이 아니라 `default`에서 `"C"`를 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

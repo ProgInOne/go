@@ -1,0 +1,29 @@
+id: go-basics.values.fmt.tf-sprintf-not-print
+type: true_false
+difficulty: 2
+concepts:
+  - {id: go.fmt.printing, weight: 1}
+tags:
+  - fmt
+  - sprintf
+estimatedSeconds: 40
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: "`fmt.Sprintf(\"%d점\", 95)`을 한 줄에 쓰기만 하면 화면에 `95점`이 출력된다."
+  answer: false
+  misconceptionIfWrong: go.mc.sprintf-prints
+misconceptions:
+  - go.mc.sprintf-prints
+hints:
+  - "`Sprintf`의 이름에서 `S`는 문자열을 뜻해요."
+  - "`fmt.Sprintf`는 화면에 바로 출력하지 않고 서식에 맞춘 문자열을 돌려줘요."
+  - "`Sprintf`만 쓴 줄은 아무것도 출력하지 않아요. 화면에 보려면 그 결과를 `fmt.Println` 등으로 출력해야 해요."
+explanation: |-
+  틀린 설명이에요.
+
+  `fmt.Sprintf`는 출력하지 않고 서식에 맞춘 문자열 `"95점"`을 돌려줘요. 반환값을 변수에 담아 `fmt.Println`으로 출력해야 화면에 보여요. 화면에 바로 출력하려면 `fmt.Printf`를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -12,4 +12,4 @@ objectives:
   - 이름 있는 결과와 값을 적지 않은 `return`의 동작을 설명할 수 있다.
   - 가변 인자 `...int`로 여러 인수를 받아 함수 안에서 사용할 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

@@ -1,0 +1,49 @@
+id: go-basics.values.conversion.multi-type-conversion
+type: mcq_multi
+difficulty: 2
+concepts:
+  - {id: go.convert.type-conversion, weight: 1}
+tags:
+  - type-conversion
+  - conversion
+estimatedSeconds: 60
+prompt: Go의 명시적 형 변환에 대한 설명으로 맞는 것을 모두 고르세요.
+spec:
+  options:
+    - id: a
+      text: "`x := 3.9`일 때 `int(x)`는 소수 부분을 버려 `3`이 된다."
+    - id: b
+      text: "`float64(7) / 2`는 `3.5`가 된다."
+    - id: c
+      text: "`int`와 `float64`를 `+`로 더하면 Go가 자동으로 `float64`로 바꿔 계산한다."
+      misconception: go.mc.implicit-conversion
+      rationale: Go는 타입이 다른 값끼리 자동으로 변환하지 않아서 `mismatched types` 컴파일 오류가 나요.
+    - id: d
+      text: "`string(65)`는 `\"65\"`가 된다."
+      misconception: go.mc.string-int-convert
+      rationale: "`string(정수)`는 유니코드 코드 포인트를 문자로 바꿔 `string(65)`는 `\"A\"`가 돼요. `\"65\"`가 필요하면 `strconv.Itoa(65)`를 써요."
+    - id: e
+      text: "`float64(count)`처럼 `T(값)` 형태로 직접 변환한다."
+  correct:
+    - a
+    - b
+    - e
+misconceptions:
+  - go.mc.implicit-conversion
+  - go.mc.string-int-convert
+hints:
+  - Go는 타입이 다른 값끼리 자동으로 바꿔 주나요?
+  - "`T(값)` 형태로 직접 변환해야 하고, 정수를 문자열로 바꿀 때 `string(정수)`는 숫자 문자열을 만들지 않아요."
+  - "`x := 3.9`일 때 `int(x)`는 `3`, `float64(7)/2`는 `3.5`이고, `string(65)`는 `\"65\"`가 아니라 `\"A\"`예요. `int`와 `float64`는 자동으로 더해지지 않아요."
+explanation: |-
+  정답은 `a`, `b`, `e`예요.
+
+  - `x := 3.9`일 때 `int(x)`는 소수 부분을 버리고 정수 부분만 남겨 `3`이 돼요.
+  - `float64(7) / 2`는 `7`을 `float64`로 바꾼 뒤 나누므로 `3.5`가 돼요.
+  - Go는 서로 다른 타입끼리 자동으로 변환하지 않아요.
+  - `string(65)`는 유니코드 코드 포인트 `65`에 해당하는 문자 `"A"`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

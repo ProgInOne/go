@@ -1,0 +1,71 @@
+id: go-basics.functions.functions.find-bug-ignored-return
+type: find_bug_line
+difficulty: 3
+concepts:
+  - {id: go.func.call-by-value, weight: 1}
+tags:
+  - func
+  - call-by-value
+  - find-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `double(score)`로 `score`를 두 배로 만들어 `10`을 출력하려고 해요. 그런데 `5`가 출력돼요. 증상의 원인이 되는 줄을 고르고, 이유도 고르세요.
+spec:
+  symptom: "`10`이 출력되어야 하는데 `5`가 출력돼요."
+  code: |
+    package main
+
+    import "fmt"
+
+    func double(n int) int {
+    	return n * 2
+    }
+
+    func main() {
+    	score := 5
+    	double(score)
+    	fmt.Println(score)
+    }
+  bugLines:
+    - 11
+  acceptLines: []
+  symptomCheck:
+    stdout:
+      - "5"
+  fixedCode: |
+    package main
+
+    import "fmt"
+
+    func double(n int) int {
+    	return n * 2
+    }
+
+    func main() {
+    	score := 5
+    	score = double(score)
+    	fmt.Println(score)
+    }
+  causeOptions:
+    - id: ignored
+      text: "`double(score)`가 돌려준 값을 `score`에 대입하지 않아서 호출한 쪽 `score`가 `5` 그대로예요."
+      correct: true
+    - id: shares
+      text: "`score` 변수가 함수 안으로 그대로 넘어가서 함수 안에서 바꾸면 호출한 쪽도 바뀌어야 해요."
+      misconception: go.mc.func-arg-shares-variable
+    - id: no-return
+      text: "`double` 함수 안에 계산 결과를 돌려주는 `return`이 없어서 결과가 버려져요."
+misconceptions:
+  - go.mc.func-arg-shares-variable
+hints:
+  - 함수가 돌려주는 값은 어디로 가나요?
+  - Go는 인수 값을 복사해서 넘기므로 함수 안에서 매개변수를 바꿔도 호출한 쪽 변수는 그대로예요. 바뀐 값을 쓰려면 반환값을 받아야 해요.
+  - 11번째 줄은 `double(score)`의 반환값을 버리고 있어요. `score = double(score)`로 받아야 해요.
+explanation: |-
+  원인은 11번째 줄 `double(score)`예요.
+
+  `double(score)`는 `score`의 값 `5`를 복사해서 넘기고 `10`을 반환하지만, 반환값을 어디에도 대입하지 않아서 버려져요. 그래서 `score`는 `5` 그대로이고 `5`가 출력돼요. `score = double(score)`처럼 반환값을 `score`에 대입하면 `10`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

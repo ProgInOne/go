@@ -1,0 +1,46 @@
+id: go-basics.slices.slice-ops.predict-two-dim-rows
+type: predict_output
+difficulty: 2
+concepts:
+  - {id: go.slice.two-dim, weight: 1}
+tags:
+  - slice
+  - two-dim
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 두 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	grid := [][]int{{1, 2}, {3, 4}}
+    	grid[0][1] = 9
+    	grid[1] = append(grid[1], 5)
+    	fmt.Println(grid)
+    	fmt.Println(len(grid[0]), len(grid[1]))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - "`grid[0][1] = 9`는 첫째 행의 두 번째 원소만 바꿔요."
+  - 각 행은 따로 만든 슬라이스라서 둘째 행에 `append`로 하나를 더 붙이면 길이가 `3`이 돼요.
+  - 첫째 행은 `[1 9]`, 둘째 행은 `[3 4 5]`라서 `[[1 9] [3 4 5]]`와 `2 3`이 출력돼요.
+explanation: |-
+  출력은 두 줄이에요.
+
+  ```text
+  [[1 9] [3 4 5]]
+  2 3
+  ```
+
+  `grid := [][]int{{1, 2}, {3, 4}}`는 두 행이 서로 다른 슬라이스예요. `grid[0][1] = 9`로 첫째 행의 두 번째 원소를 `9`로 바꾸면 첫째 행은 `[1 9]`가 돼요.
+
+  둘째 행에 `append`로 `5`를 붙이면 `[3 4 5]`가 되어 행마다 길이가 달라도 되는 `[][]int`의 모습을 보여 줘요. 그래서 길이는 `2 3`이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

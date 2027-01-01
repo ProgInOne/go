@@ -1,0 +1,58 @@
+id: go-basics.start.variables.fix-unused-variable
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.vars.short-declaration, weight: 1}
+tags:
+  - short-declaration
+  - unused-variable
+  - compile-error
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `score`와 `total`을 출력해 `15 30`이 나와야 하는데, 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: "컴파일하면 `declared and not used: total` 오류가 나서 실행되지 않아요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score := 15
+    	total := score * 2
+    	fmt.Println(score)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	score := 15
+    	total := score * 2
+    	fmt.Println(score, total)
+    }
+  checks:
+    - id: builds
+      kind: compile
+    - id: output
+      kind: stdout
+      text: 15 30
+      description: "`15 30`이 출력됨"
+  maxEditDistance: 4
+  bugMisconception: go.mc.unused-variable-ok
+misconceptions:
+  - go.mc.unused-variable-ok
+hints:
+  - 컴파일러가 `total`에 대해 뭐라고 하는지 읽어 보세요.
+  - Go는 함수 안에서 선언하고 쓰지 않은 변수가 있으면 컴파일 오류를 내요.
+  - "`fmt.Println(score)`를 `fmt.Println(score, total)`로 바꿔 `total`도 출력해요."
+explanation: |-
+  `total := score * 2`로 변수를 선언했지만 어디에서도 쓰지 않아서 `declared and not used: total` 오류가 났어요.
+
+  `fmt.Println(score, total)`로 바꾸면 `score` `15`와 `total` `30`이 함께 출력되고, `total`도 쓰이게 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

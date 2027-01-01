@@ -12,4 +12,4 @@ objectives:
   - 단락 평가로 오른쪽 식이 계산되지 않는 경우를 설명할 수 있다.
   - 문자열·불리언을 조건에 맞게 비교하고 중첩 조건의 실수를 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

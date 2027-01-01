@@ -1,0 +1,80 @@
+id: go-basics.slices.slices.implement-with-total
+type: implement_function
+difficulty: 3
+concepts:
+  - {id: go.slice.append, weight: 1}
+tags:
+  - slice
+  - append
+  - implement
+estimatedSeconds: 180
+prompt: "`WithTotal(nums []int) []int` 함수를 완성하세요. `nums`의 원소를 모두 더한 합을 `append`로 `nums` 뒤에 붙인 슬라이스를 반환하세요. `nums`가 비어 있으면 합은 `0`이라서 `[]int{0}`을 반환해요. `append`의 반환값을 그대로 돌려주세요."
+spec:
+  entry: WithTotal
+  starter: |
+    package main
+
+    func WithTotal(nums []int) []int {
+    	return nums
+    }
+  solution: |
+    package main
+
+    func WithTotal(nums []int) []int {
+    	total := 0
+    	for _, n := range nums {
+    		total += n
+    	}
+    	return append(nums, total)
+    }
+  checks:
+    - id: three
+      kind: call
+      args:
+        - "[]int{1, 2, 3}"
+      want:
+        - "[]int{1, 2, 3, 6}"
+    - id: empty
+      kind: call
+      args:
+        - "[]int{}"
+      want:
+        - "[]int{0}"
+    - id: single
+      kind: call
+      args:
+        - "[]int{5}"
+      want:
+        - "[]int{5, 5}"
+    - id: cancel
+      kind: call
+      args:
+        - "[]int{-1, 1}"
+      want:
+        - "[]int{-1, 1, 0}"
+    - id: hidden
+      kind: call
+      args:
+        - "[]int{10, 20, 30, 40}"
+      want:
+        - "[]int{10, 20, 30, 40, 100}"
+      hidden: true
+    - id: uses-append
+      kind: source
+      description: "`append`로 합계를 뒤에 붙여 반환함"
+      require:
+        - call: append
+misconceptions: []
+hints:
+  - "`nums`의 모든 원소를 더해 `total`에 담아요."
+  - "`range`로 원소를 모두 더한 뒤 그 값을 `append`로 `nums` 뒤에 붙여 반환하면 돼요."
+  - "`return append(nums, total)`을 써요."
+explanation: |-
+  `range`로 `nums`의 모든 원소를 더해 `total`을 구한 뒤, `append(nums, total)`로 합계를 뒤에 붙인 슬라이스를 반환하면 돼요.
+
+  `[]int{1, 2, 3}`은 합계 `6`이 뒤에 붙어 `[1 2 3 6]`, `[]int{}`는 합계 `0`이 붙어 `[0]`이 돼요. `append`는 원소를 추가한 슬라이스를 반환하므로 그 반환값을 그대로 돌려줘야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

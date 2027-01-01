@@ -1,0 +1,67 @@
+id: go-basics.slices.slice-ops.fix-two-dim-rows
+type: fix_bug
+difficulty: 3
+concepts:
+  - {id: go.slice.two-dim, weight: 1}
+tags:
+  - slice
+  - two-dim
+  - fix-bug
+estimatedSeconds: 150
+prompt: 아래 프로그램은 3행 2열 2차원 슬라이스를 만들어 각 자리에 `i*2+j`를 채워 `[[0 1] [2 3] [4 5]]`를 출력하려고 해요. 그런데 실행하면 `index out of range` panic이 나요. 버그를 고치세요.
+spec:
+  bugDescription: "실행하면 `panic: runtime error: index out of range [2] with length 2`가 나요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	grid := make([][]int, 3)
+    	for i := range grid {
+    		grid[i] = make([]int, 2)
+    	}
+    	for i := range grid {
+    		for j := 0; j < len(grid); j++ {
+    			grid[i][j] = i*2 + j
+    		}
+    	}
+    	fmt.Println(grid)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	grid := make([][]int, 3)
+    	for i := range grid {
+    		grid[i] = make([]int, 2)
+    	}
+    	for i := range grid {
+    		for j := 0; j < len(grid[i]); j++ {
+    			grid[i][j] = i*2 + j
+    		}
+    	}
+    	fmt.Println(grid)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "[[0 1] [2 3] [4 5]]"
+      description: "`[[0 1] [2 3] [4 5]]`가 출력됨"
+  maxEditDistance: 6
+misconceptions: []
+hints:
+  - 각 행 `grid[i]`의 길이는 얼마인가요?
+  - 바깥 반복은 행 `3`개, 안쪽 인덱스 `j`는 각 행의 길이 `2` 안에서만 돌아야 해요.
+  - "`j < len(grid)`를 `j < len(grid[i])`로 바꿔요."
+explanation: |-
+  각 행은 `make([]int, 2)`로 만들어서 길이가 `2`예요. 그런데 안쪽 반복 조건이 `j < len(grid)`라서 `len(grid)`인 `3`까지 돌아요.
+
+  `j`가 `2`가 될 때 `grid[i][2]`에 접근하려 해서 `index out of range [2] with length 2` panic이 나요. 조건을 `j < len(grid[i])`로 바꾸면 각 행의 길이 안에서만 돌아서 `[[0 1] [2 3] [4 5]]`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

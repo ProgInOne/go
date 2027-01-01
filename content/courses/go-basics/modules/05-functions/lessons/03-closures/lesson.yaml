@@ -12,4 +12,4 @@ objectives:
   - 이른 반환 경로에서도 실행되는 정리 코드를 defer로 작성할 수 있다.
   - 클로저와 defer의 실행 결과를 항목별로 따라가며 잘못된 부분을 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

@@ -1,0 +1,90 @@
+id: go-basics.control.logic.implement-earlier-string
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.logic.comparison, weight: 1}
+tags:
+  - logic
+  - comparison
+  - string
+  - implement
+estimatedSeconds: 120
+prompt: "`Earlier(a, b string) bool` 함수를 완성하세요. 문자열 `a`가 `b`보다 사전순으로 앞서면 `true`, 같거나 뒤면 `false`를 반환해요. `<` 연산자로 비교하세요."
+spec:
+  entry: Earlier
+  starter: |
+    package main
+
+    func Earlier(a, b string) bool {
+    	return false
+    }
+  solution: |
+    package main
+
+    func Earlier(a, b string) bool {
+    	return a < b
+    }
+  checks:
+    - id: apple-banana
+      kind: call
+      args:
+        - "\"apple\""
+        - "\"banana\""
+      want:
+        - "true"
+    - id: reverse
+      kind: call
+      args:
+        - "\"banana\""
+        - "\"apple\""
+      want:
+        - "false"
+    - id: same
+      kind: call
+      args:
+        - "\"go\""
+        - "\"go\""
+      want:
+        - "false"
+    - id: empty-first
+      kind: call
+      args:
+        - "\"\""
+        - "\"a\""
+      want:
+        - "true"
+    - id: korean
+      kind: call
+      args:
+        - "\"가\""
+        - "\"나\""
+      want:
+        - "true"
+      hidden: true
+    - id: prefix
+      kind: call
+      args:
+        - "\"go\""
+        - "\"golang\""
+      want:
+        - "true"
+      hidden: true
+    - id: uses-lt
+      kind: source
+      description: "`<` 연산자로 두 문자열을 비교함"
+      require:
+        - binaryOp: <
+misconceptions: []
+hints:
+  - 문자열도 `<`로 사전순 비교를 할 수 있어요.
+  - 사전순으로 앞서는지 확인하려면 두 문자열을 비교한 결과를 그대로 반환하면 돼요.
+  - "`return a < b`를 써요."
+explanation: |-
+  문자열은 `<` 연산자로 사전순(글자 순서)을 비교할 수 있어요.
+
+  `a < b`가 참이면 `a`가 `b`보다 사전순으로 앞서므로 그 결과를 그대로 반환하면 돼요. `"apple" < "banana"`는 `true`, 같은 문자열 `"go" < "go"`는 `false`, `"go" < "golang"`은 앞부분이 같고 `"go"`가 더 짧아서 `true`예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

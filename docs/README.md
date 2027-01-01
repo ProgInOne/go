@@ -51,6 +51,8 @@ ProgInOne Go 저장소의 모든 문서 목록과 읽는 순서입니다.
 | [Go 기초 반복문·함수·배열과 슬라이스 검토 (2026-12-23)](/docs/reviews/2026-12-23-loops-functions-slices-review.md) | 모듈 4~6 전체 (개념 27개, 문제 138개) |
 | [Go 기초 맵·문자열과 포인터·구조체 검토 (2026-12-23)](/docs/reviews/2026-12-23-maps-strings-structs-review.md) | 모듈 7~8 전체 (개념 18개, 문제 98개) |
 | [Go 기초 인터페이스·오류와 동시성 검토 (2026-12-23)](/docs/reviews/2026-12-23-interfaces-concurrency-review.md) | 모듈 9~10 전체 (개념 18개, 문제 87개) |
+| [Go 기초 연습 문제 증량 검토 — 모듈 1~6 (2027-01-01)](/docs/reviews/2027-01-01-practice-expand-1-6-review.md) | 모듈 1~6 레슨 17개에 문제 4개씩 추가 (문제 68개) |
+| [Go 기초 연습 문제 증량 검토 — 모듈 7~10 (2027-01-01)](/docs/reviews/2027-01-01-practice-expand-7-10-review.md) | 모듈 7~10 레슨 13개에 문제 4개씩 추가 (문제 52개) |
 
 ## 예정 문서
 

@@ -1,0 +1,62 @@
+id: go-basics.functions.results.implement-blank-pair
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.func.blank-identifier, weight: 1}
+tags:
+  - func
+  - blank-identifier
+  - program
+  - implement
+estimatedSeconds: 150
+prompt: "`pair()`가 돌려주는 두 값 중 첫 번째 정수만 `n`에 받고 `_`로 두 번째 값을 버려 `숫자: 7`을 출력하는 프로그램을 완성하세요."
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func pair() (int, string) {
+    	return 7, "고퍼"
+    }
+
+    func main() {
+    	fmt.Println(pair())
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func pair() (int, string) {
+    	return 7, "고퍼"
+    }
+
+    func main() {
+    	n, _ := pair()
+    	fmt.Println("숫자:", n)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "숫자: 7"
+      description: "`숫자: 7`이 출력됨"
+    - id: blank
+      kind: source
+      description: "`n, _ := pair()`로 `n`을 선언하고 두 번째 값은 버림"
+      require:
+        - shortVarDecl: n
+misconceptions: []
+hints:
+  - "`pair()`는 값을 두 개 돌려줘요."
+  - 값을 하나만 쓰고 싶으면 쓰지 않는 자리를 밑줄 기호로 받아 버려요.
+  - "`n, _ := pair()`로 받고 `fmt.Println(\"숫자:\", n)`을 출력해요."
+explanation: |-
+  `pair()`는 `(int, string)` 두 값을 돌려줘요. 첫 번째 정수만 쓰고 싶으므로 `n, _ := pair()`처럼 첫 값은 `n`에 받고 두 번째 값은 `_`로 버리면 돼요.
+
+  그 뒤 `fmt.Println("숫자:", n)`으로 출력하면 `숫자: 7`이 나와요. `fmt.Println(pair())`처럼 함수 호출 결과를 그대로 넘기면 두 값이 모두 `7 고퍼`처럼 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

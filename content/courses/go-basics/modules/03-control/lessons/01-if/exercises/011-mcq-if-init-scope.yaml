@@ -1,0 +1,52 @@
+id: go-basics.control.if.mcq-if-init-scope
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.if.initializer, weight: 1}
+tags:
+  - if
+  - initializer
+  - scope
+estimatedSeconds: 60
+prompt: |-
+  아래 코드에서 `if` 초기화 문으로 만든 `n`에 대한 설명으로 맞는 것은 무엇인가요?
+
+  ```go
+  if n := 4; n > 0 {
+  	fmt.Println(n)
+  } else {
+  	fmt.Println(n)
+  }
+  ```
+spec:
+  options:
+    - id: a
+      text: "`if` 블록과 `else` 블록에서 모두 `n`을 쓸 수 있다."
+    - id: b
+      text: "`if` 블록에서만 `n`을 쓸 수 있고 `else` 블록에서는 쓸 수 없다."
+      misconception: go.mc.if-init-not-in-else
+      rationale: 초기화 문의 변수 범위에는 `if`, `else if`, `else` 블록이 모두 들어가요.
+    - id: c
+      text: "`if` 문이 끝난 뒤에도 `n`을 쓸 수 있다."
+      misconception: go.mc.if-init-outside-scope
+      rationale: 초기화 문의 변수는 그 `if` 문 안에서만 쓸 수 있고, `if` 문이 끝나면 사라져요.
+    - id: d
+      text: "`n > 0` 조건에 `n`을 쓰려면 `n`을 `if` 문 앞에서 먼저 선언해야 한다."
+      rationale: 초기화 문에서 만든 변수는 바로 뒤의 조건식에서 그대로 쓸 수 있어요.
+  correct: a
+misconceptions:
+  - go.mc.if-init-not-in-else
+  - go.mc.if-init-outside-scope
+hints:
+  - 초기화 문에서 만든 변수의 범위는 어디까지인가요?
+  - "`if`·`else if`·`else`는 한 덩어리로 묶여 있어요."
+  - "`n`은 `if`와 `else` 블록 모두에서 쓸 수 있고, `if` 문이 끝난 뒤에는 쓸 수 없어요."
+explanation: |-
+  정답은 `a`예요.
+
+  `if n := 4; n > 0 { ... } else { ... }`에서 만든 `n`의 범위는 `if` 문 전체예요. 그래서 `if` 블록, `else if` 블록, `else` 블록 모두에서 `n`을 쓸 수 있어요. `if` 문이 끝난 뒤에는 `n`이 사라져서 쓸 수 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

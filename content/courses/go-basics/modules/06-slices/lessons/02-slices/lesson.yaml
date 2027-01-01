@@ -12,4 +12,4 @@ objectives:
   - nil 슬라이스와 빈 슬라이스의 차이와 공통점을 설명할 수 있다.
   - 슬라이스 코드에서 자주 하는 실수를 찾아 고칠 수 있다.
 practice:
-  targetCount: 10
+  targetCount: 14

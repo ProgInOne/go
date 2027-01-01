@@ -1,0 +1,29 @@
+id: go-basics.slices.slice-ops.tf-copy-grow
+type: true_false
+difficulty: 2
+concepts:
+  - {id: go.slice.copy, weight: 1}
+tags:
+  - slice
+  - copy
+estimatedSeconds: 40
+prompt: 다음 설명이 맞는지 판단하세요.
+spec:
+  statement: "`dst := make([]int, 2)`에 `copy(dst, []int{1, 2, 3})`를 하면 `dst`의 길이가 `3`으로 늘어난다."
+  answer: false
+  misconceptionIfWrong: go.mc.copy-grows-destination
+misconceptions:
+  - go.mc.copy-grows-destination
+hints:
+  - "`copy`는 `dst`에 몇 개까지 복사하나요?"
+  - "`copy`는 목적지 슬라이스의 기존 길이만큼만 자리를 써요."
+  - "`dst`의 길이는 `2` 그대로이고 앞의 두 원소만 복사돼요. `copy`의 반환값은 복사한 개수 `2`예요. 그래서 설명은 틀려요."
+explanation: |-
+  틀린 설명이에요.
+
+  `copy(dst, src)`는 `dst`의 기존 길이까지만 복사하고 `dst`의 길이를 늘리지 않아요. `dst`의 길이가 `2`라서 앞의 두 원소만 복사되고 `dst`의 길이는 `2` 그대로예요. `copy`는 실제로 복사한 원소 개수 `2`를 반환해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

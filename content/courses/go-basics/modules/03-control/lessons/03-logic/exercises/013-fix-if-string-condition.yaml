@@ -1,0 +1,61 @@
+id: go-basics.control.logic.fix-if-string-condition
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.logic.comparison, weight: 1}
+tags:
+  - logic
+  - comparison
+  - string
+  - compile-error
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `name`이 비어 있지 않으면 `이름 있음`을 출력해야 하는데, 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: 컴파일하면 `non-boolean condition in if statement` 오류가 나요.
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	name := "고퍼"
+    	if name {
+    		fmt.Println("이름 있음")
+    	}
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	name := "고퍼"
+    	if name != "" {
+    		fmt.Println("이름 있음")
+    	}
+    }
+  checks:
+    - id: builds
+      kind: compile
+    - id: output
+      kind: stdout
+      text: 이름 있음
+      description: "`이름 있음`이 출력됨"
+  maxEditDistance: 4
+  bugMisconception: go.mc.if-string-truthy
+misconceptions:
+  - go.mc.if-string-truthy
+hints:
+  - Go의 `if` 조건에는 어떤 자료형의 값만 쓸 수 있나요?
+  - 문자열을 조건 자리에 그대로 쓸 수 없어요. 비어 있지 않은지 비교한 결과를 써야 해요.
+  - "`if name {`를 `if name != \"\" {`로 바꿔요."
+explanation: |-
+  Go에서 `if` 조건에는 `bool` 값만 쓸 수 있어요. `name`은 `string`이라서 그대로 쓰면 `non-boolean condition in if statement` 컴파일 오류가 나요.
+
+  `name != ""`처럼 빈 문자열과 다른지 비교하면 결과가 `bool`이 돼요. `name`이 `"고퍼"`라서 `"고퍼" != ""`는 참이라 `이름 있음`이 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

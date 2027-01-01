@@ -1,0 +1,44 @@
+id: go-basics.start.first-program.fill-println-fmt
+type: fill_blank
+difficulty: 2
+concepts:
+  - {id: go.basics.println, weight: 1}
+tags:
+  - println
+  - import
+  - fill-blank
+estimatedSeconds: 60
+prompt: 빈칸을 채워 `Go 5`가 출력되는 프로그램을 완성하세요. 출력에는 표준 라이브러리 패키지를 가져와 사용해요.
+spec:
+  mode: text
+  template: |
+    package main
+
+    import "{{blank:pkg}}"
+
+    func main() {
+    	{{blank:print}}("Go", 2+3)
+    }
+  blanks:
+    - id: pkg
+      accept:
+        - fmt
+      width: 3
+    - id: print
+      accept:
+        - fmt.Println
+      width: 11
+misconceptions: []
+hints:
+  - 출력 함수는 표준 라이브러리 패키지 안에 있어요.
+  - 가져온 패키지 이름과 함수 이름을 점(`.`)으로 이어서 호출해요.
+  - 첫 빈칸에는 `fmt`, 둘째 빈칸에는 `fmt.Println`을 넣어요.
+explanation: |-
+  `import "fmt"`로 `fmt` 패키지를 가져오면 `fmt.Println`을 쓸 수 있어요.
+
+  `fmt.Println("Go", 2+3)`은 값 두 개를 공백으로 나눠 출력하고, `2+3`은 계산된 `5`로 출력돼서 `Go 5`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

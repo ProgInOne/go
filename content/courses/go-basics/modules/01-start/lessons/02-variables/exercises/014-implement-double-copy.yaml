@@ -1,0 +1,67 @@
+id: go-basics.start.variables.implement-double-copy
+type: implement_function
+difficulty: 2
+concepts:
+  - {id: go.vars.short-declaration, weight: 1}
+tags:
+  - short-declaration
+  - assignment
+  - copy
+  - implement
+estimatedSeconds: 150
+prompt: |-
+  `start`를 `5`로 만들고 `saved`에 그 값을 복사한 뒤, `=`로 `start`를 `start + 3`으로 바꿔 아래처럼 출력하는 프로그램을 완성하세요.
+
+  ```text
+  8 5
+  ```
+
+  `saved`에는 `start`가 바뀌기 전 값 `5`가 그대로 남아 있어야 해요.
+spec:
+  starter: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	start := 5
+    	saved := start
+    	fmt.Println(start, saved)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	start := 5
+    	saved := start
+    	start = start + 3
+    	fmt.Println(start, saved)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: 8 5
+      description: "`8 5`가 출력됨"
+    - id: copy
+      kind: source
+      description: "`:=`로 `start`와 `saved`를 선언하고, `=`로 `start`를 바꿈"
+      require:
+        - shortVarDecl: start
+        - shortVarDecl: saved
+        - assign: start
+misconceptions: []
+hints:
+  - "`saved := start`는 그 순간의 `start` 값을 복사해요."
+  - "`start`를 바꾸려면 `=`를 써요. 이미 만든 변수에 `:=`를 다시 쓰면 컴파일 오류가 나요."
+  - "`start = start + 3`을 출력 문장 앞에 넣어요."
+explanation: |-
+  `saved := start`로 `5`를 복사해 둔 뒤, `start = start + 3`으로 `start`를 `8`로 바꾸면 돼요.
+
+  `saved`는 `start`와 따로따로인 변수라서 `start`를 바꿔도 `saved`에는 `5`가 그대로 남아요. 그래서 `8 5`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

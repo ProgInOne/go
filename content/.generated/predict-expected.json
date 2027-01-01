@@ -70,6 +70,15 @@
         ]
       }
     },
+    "go-basics.control.if.predict-else-if-init": {
+      "inputHash": "18ae2d6093a86d342b6c4bad0316e0a50f1700bd5b526b4b5be3ec632147b751",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "나머지 2 8"
+        ]
+      }
+    },
     "go-basics.control.if.predict-if-chain": {
       "inputHash": "425851f873faa2a211da8d713365b4c24052e43212c2dcac5918b8f05ffa3f70",
       "expected": {
@@ -86,6 +95,16 @@
         "lines": [
           "일반 성인",
           "할인 아님"
+        ]
+      }
+    },
+    "go-basics.control.logic.predict-short-circuit": {
+      "inputHash": "fcdb6a79cf7936586403c8bc9cf51b5cd085b250449cf910b0efa0d2d1b3ec1a",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "통과",
+          "끝"
         ]
       }
     },
@@ -107,6 +126,18 @@
           "2",
           "2",
           "1"
+        ]
+      }
+    },
+    "go-basics.functions.closures.predict-defer-lifo": {
+      "inputHash": "0b02cfba96c61ccdde03fb93c8515c929eb60cc3dcb3caa757df197c91e53c9a",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "퇴근",
+          "커피 마시기",
+          "불 끄기",
+          "문 닫기"
         ]
       }
     },
@@ -174,12 +205,33 @@
         ]
       }
     },
+    "go-basics.loops.flow.predict-nested-triangle": {
+      "inputHash": "c9631496da1ef1a5145b1a3b340bd32d62b5d2f7ffc3a7a74fec36860449c584",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "10"
+        ]
+      }
+    },
     "go-basics.loops.for.predict-for-condition-only": {
       "inputHash": "d03946460f6a8cc657d36b41d97f6c46697c4f46891f295c8b474b321dabb069",
       "expected": {
         "kind": "output",
         "lines": [
           "9"
+        ]
+      }
+    },
+    "go-basics.loops.for.predict-loop-var-mutate": {
+      "inputHash": "e014e8f1cbf3633590a0ec19aa4096b6086880fa830727d84a34bd1cd47af6c5",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "0",
+          "1",
+          "2",
+          "5"
         ]
       }
     },
@@ -275,6 +327,15 @@
         ]
       }
     },
+    "go-basics.slices.arrays.predict-array-zero-fill": {
+      "inputHash": "38095a54bca7273c48eddd1d57fb058b8456fd006bfa93c73a586f3928926853",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[0 5 0 7] 4"
+        ]
+      }
+    },
     "go-basics.slices.slice-ops.predict-copy-short": {
       "inputHash": "00959b616c748912d43f455d24038b6aa15e4de50b8da2bd017a264d4640c296",
       "expected": {
@@ -282,6 +343,16 @@
         "lines": [
           "2 [9 2]",
           "[1 2 3]"
+        ]
+      }
+    },
+    "go-basics.slices.slice-ops.predict-two-dim-rows": {
+      "inputHash": "94a6154f8e0bc8c425ebc60c80a3ea792fe74de35556bd61ce4fcbfe3ec412b4",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[[1 9] [3 4 5]]",
+          "2 3"
         ]
       }
     },
@@ -351,6 +422,17 @@
         "lines": [
           "[[1 2] [1 2]]",
           "[1 2]"
+        ]
+      }
+    },
+    "go-basics.slices.slices.predict-append-capacity-share": {
+      "inputHash": "9a097143783492c5c885ae9baa08c0ac7d662ff65f5947fca4d6223c19cbb069",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "[1 2 3]",
+          "[1 2 3]",
+          "2 3 4"
         ]
       }
     },
@@ -485,6 +567,17 @@
         ]
       }
     },
+    "go-basics.values.conversion.predict-temp-convert": {
+      "inputHash": "7dac2ed81d8d00cf7c6ef944f1c273ef9809c14faad830a65ee74d9fc0467e0e",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "69.8",
+          "69",
+          "7"
+        ]
+      }
+    },
     "go-basics.values.fmt.predict-arithmetic": {
       "inputHash": "08d7ac23be10ac84ee7887eb1f6a905297300a0b0680a93173f50375555ce39e",
       "expected": {
@@ -493,6 +586,16 @@
           "14",
           "3 3",
           "20"
+        ]
+      }
+    },
+    "go-basics.values.types.predict-var-inference": {
+      "inputHash": "dba63b19b83ddd474d9116ec8a1715a93f60ef507b65feb6799f558ec1232087",
+      "expected": {
+        "kind": "output",
+        "lines": [
+          "4 2.5 true",
+          "int float64 bool"
         ]
       }
     },

@@ -1,0 +1,95 @@
+id: go-basics.control.if.implement-check-score
+type: implement_function
+difficulty: 3
+concepts:
+  - {id: go.if.early-return, weight: 1}
+tags:
+  - if
+  - early-return
+  - implement
+estimatedSeconds: 180
+prompt: "`CheckScore(score int) string` 함수를 완성하세요. `score`가 `0`보다 작거나 `100`보다 크면 먼저 `\"잘못된 점수\"`를 반환하고, 그렇지 않으면 `60` 이상일 때 `\"합격\"`, `60` 미만일 때 `\"불합격\"`을 반환하세요. 실패하는 경우를 먼저 `if`와 `return`으로 걸러 내세요."
+spec:
+  entry: CheckScore
+  starter: |
+    package main
+
+    func CheckScore(score int) string {
+    	return ""
+    }
+  solution: |
+    package main
+
+    func CheckScore(score int) string {
+    	if score < 0 || score > 100 {
+    		return "잘못된 점수"
+    	}
+    	if score >= 60 {
+    		return "합격"
+    	}
+    	return "불합격"
+    }
+  checks:
+    - id: low-invalid
+      kind: call
+      args:
+        - "-1"
+      want:
+        - "\"잘못된 점수\""
+    - id: high-invalid
+      kind: call
+      args:
+        - "101"
+      want:
+        - "\"잘못된 점수\""
+    - id: pass-edge
+      kind: call
+      args:
+        - "60"
+      want:
+        - "\"합격\""
+    - id: fail-edge
+      kind: call
+      args:
+        - "59"
+      want:
+        - "\"불합격\""
+    - id: zero
+      kind: call
+      args:
+        - "0"
+      want:
+        - "\"불합격\""
+    - id: full
+      kind: call
+      args:
+        - "100"
+      want:
+        - "\"합격\""
+      hidden: true
+    - id: middle
+      kind: call
+      args:
+        - "75"
+      want:
+        - "\"합격\""
+      hidden: true
+    - id: uses-if
+      kind: source
+      description: "`if` 문으로 잘못된 점수와 합격 여부를 먼저 걸러 반환함"
+      require:
+        - if: true
+misconceptions: []
+hints:
+  - 범위를 벗어난 점수를 가장 먼저 확인해요.
+  - 실패하는 경우를 `if`로 먼저 `return`하면 아래에서는 정상 점수만 다루면 돼요.
+  - "`if score < 0 || score > 100 { return \"잘못된 점수\" }` 다음에 `if score >= 60 { return \"합격\" }`을 쓰고 마지막에 `return \"불합격\"`을 써요."
+explanation: |-
+  범위를 벗어난 점수와 합격 여부를 이른 반환으로 차례로 걸러 내면 돼요.
+
+  `score < 0 || score > 100`이면 `"잘못된 점수"`를 반환하고, 그렇지 않으면 `score >= 60`일 때 `"합격"`을 반환해요. 위 조건에 걸리지 않은 점수는 `59` 이하이므로 마지막 `return "불합격"`이 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

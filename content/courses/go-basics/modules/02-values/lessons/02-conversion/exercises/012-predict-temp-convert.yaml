@@ -1,0 +1,48 @@
+id: go-basics.values.conversion.predict-temp-convert
+type: predict_output
+difficulty: 2
+concepts:
+  - {id: go.convert.type-conversion, weight: 1}
+tags:
+  - type-conversion
+  - float64
+  - predict-output
+estimatedSeconds: 60
+prompt: 아래 프로그램이 출력하는 세 줄을 그대로 적어 보세요.
+spec:
+  code: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	celsius := 21
+    	f := float64(celsius)*9/5 + 32
+    	small := 7.8
+    	fmt.Println(f)
+    	fmt.Println(int(f))
+    	fmt.Println(int(small))
+    }
+  answerKind: output
+misconceptions: []
+hints:
+  - "`float64(celsius)`로 바꾸면 계산이 소수까지 이어져요."
+  - "`*`와 `/`가 `+`보다 먼저 계산되고, `float64` 값을 `int(...)`로 바꾸면 소수 부분을 버려요."
+  - "`21*9/5+32`는 `69.8`, `int(f)`는 `69`, `small`이 `7.8`일 때 `int(small)`은 `7`이라서 세 줄이 `69.8`, `69`, `7`이에요."
+explanation: |-
+  출력은 세 줄이에요.
+
+  ```text
+  69.8
+  69
+  7
+  ```
+
+  `float64(21)*9/5 + 32`는 `21.0 * 9 = 189.0`, `189.0 / 5 = 37.8`, `37.8 + 32 = 69.8`이에요. `fmt.Println`은 `float64` 값을 `69.8`로 출력해요.
+
+  `int(f)`는 소수 부분을 버려 `69`, `int(small)`은 `7`이 돼요. (상수 `7.8`을 바로 `int(7.8)`로 바꾸면 소수 부분이 잘린다는 컴파일 오류가 나므로 변수 `small`에 담아 변환했어요.)
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

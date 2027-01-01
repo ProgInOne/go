@@ -1,0 +1,60 @@
+id: go-basics.values.fmt.fix-equality-single-equals
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.fmt.comparison-logical, weight: 1}
+tags:
+  - operators
+  - comparison
+  - compile-error
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 `a`와 `b`가 같은지 비교해 `true`를 출력하려고 하는데, 컴파일되지 않아요. 버그를 고치세요.
+spec:
+  bugDescription: "컴파일하면 `syntax error: unexpected = at end of statement` 오류가 나요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	a := 7
+    	b := 7
+    	same := a = b
+    	fmt.Println(same)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	a := 7
+    	b := 7
+    	same := a == b
+    	fmt.Println(same)
+    }
+  checks:
+    - id: builds
+      kind: compile
+    - id: output
+      kind: stdout
+      text: "true"
+      description: "`true`가 출력됨"
+  maxEditDistance: 3
+  bugMisconception: go.mc.equality-single-equals
+misconceptions:
+  - go.mc.equality-single-equals
+hints:
+  - 값을 변수에 넣을 때와 두 값을 비교할 때 쓰는 기호가 달라요.
+  - Go에서 `=`는 대입이고, 같은지 비교하는 기호는 두 글자예요.
+  - "`same := a = b`를 `same := a == b`로 바꿔요."
+explanation: |-
+  `=`는 값을 대입하는 기호라서 `same := a = b`처럼 식 안에 쓸 수 없어요. 같은지 비교할 때는 `==`를 써야 해요.
+
+  `same := a == b`로 고치면 `7 == 7`이 참이라서 `true`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

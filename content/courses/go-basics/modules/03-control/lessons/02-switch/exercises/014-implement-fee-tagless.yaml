@@ -1,0 +1,105 @@
+id: go-basics.control.switch.implement-fee-tagless
+type: implement_function
+difficulty: 3
+concepts:
+  - {id: go.switch.tagless, weight: 1}
+tags:
+  - switch
+  - tagless
+  - implement
+estimatedSeconds: 180
+prompt: |-
+  `Fee(age int) int` 함수를 완성하세요. 태그 없는 `switch` 문을 사용해 나이에 따라 입장료를 반환해요.
+
+  - `0`보다 작으면 `-1`
+  - `5` 이하이면 `0`
+  - `12` 이하이면 `3000`
+  - 그 밖에는 `5000`
+
+  `switch` 문을 사용하세요.
+spec:
+  entry: Fee
+  starter: |
+    package main
+
+    func Fee(age int) int {
+    	return 0
+    }
+  solution: |
+    package main
+
+    func Fee(age int) int {
+    	switch {
+    	case age < 0:
+    		return -1
+    	case age <= 5:
+    		return 0
+    	case age <= 12:
+    		return 3000
+    	default:
+    		return 5000
+    	}
+    }
+  checks:
+    - id: negative
+      kind: call
+      args:
+        - "-1"
+      want:
+        - "-1"
+    - id: zero
+      kind: call
+      args:
+        - "0"
+      want:
+        - "0"
+    - id: five
+      kind: call
+      args:
+        - "5"
+      want:
+        - "0"
+    - id: six
+      kind: call
+      args:
+        - "6"
+      want:
+        - "3000"
+    - id: twelve
+      kind: call
+      args:
+        - "12"
+      want:
+        - "3000"
+    - id: thirteen
+      kind: call
+      args:
+        - "13"
+      want:
+        - "5000"
+    - id: adult
+      kind: call
+      args:
+        - "30"
+      want:
+        - "5000"
+      hidden: true
+    - id: uses-switch
+      kind: source
+      description: 태그 없는 `switch` 문을 사용함
+      require:
+        - switch: true
+misconceptions: []
+hints:
+  - 나이가 음수인 경우를 가장 먼저 확인해요.
+  - 태그 없는 `switch`에서는 `case`마다 조건식을 쓰고, 위에서부터 처음 참이 되는 `case` 하나만 실행돼요.
+  - "`case age < 0: return -1`, `case age <= 5: return 0`, `case age <= 12: return 3000`, `default: return 5000` 순서로 써요."
+explanation: |-
+  태그 없는 `switch`는 위에서부터 조건을 검사해 처음 참이 되는 `case` 하나만 실행해요.
+
+  `age < 0`이면 `-1`, `age <= 5`이면 `0`, `age <= 12`이면 `3000`을 반환하고, 그 밖의 나이는 `default`에서 `5000`을 반환해요. 위에서부터 검사하므로 음수인 경우를 가장 먼저 두어야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

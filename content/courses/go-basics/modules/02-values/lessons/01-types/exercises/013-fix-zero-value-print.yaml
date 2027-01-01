@@ -1,0 +1,54 @@
+id: go-basics.values.types.fix-zero-value-print
+type: fix_bug
+difficulty: 2
+concepts:
+  - {id: go.types.zero-values, weight: 1}
+tags:
+  - zero-value
+  - string
+  - bool
+  - fix-bug
+estimatedSeconds: 120
+prompt: 아래 프로그램은 초기값 없이 선언한 `string`과 `bool` 변수의 제로 값을 출력해 `"" false`가 나와야 하는데, 지금은 `"없음" false`가 출력돼요. 버그를 고치세요.
+spec:
+  bugDescription: "`\"\" false`가 출력돼야 하는데 `\"없음\" false`가 출력돼요."
+  buggy: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var label string = "없음"
+    	var ready bool
+    	fmt.Printf("%q %t\n", label, ready)
+    }
+  solution: |
+    package main
+
+    import "fmt"
+
+    func main() {
+    	var label string
+    	var ready bool
+    	fmt.Printf("%q %t\n", label, ready)
+    }
+  checks:
+    - id: output
+      kind: stdout
+      text: "\"\" false"
+      description: "`\"\" false`가 출력됨"
+  maxEditDistance: 4
+misconceptions: []
+hints:
+  - "`var label string`처럼 타입만 적고 초기값을 주지 않으면 어떤 값이 들어갈까요?"
+  - "`string` 변수에 초기값을 주지 않으면 글자가 하나도 없는 빈 문자열이 들어가요."
+  - "`var label string = \"없음\"`에서 `= \"없음\"` 부분을 지워요."
+explanation: |-
+  `var label string = "없음"`처럼 초기값을 주면 빈 문자열이 아니에요. `var label string`으로 타입만 적으면 `string`의 제로 값인 `""`가 들어가요.
+
+  `%q`는 빈 문자열을 큰따옴표 두 개 `""`로 출력하고, `ready`는 초기값이 없으므로 `false`예요. 그래서 `"" false`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

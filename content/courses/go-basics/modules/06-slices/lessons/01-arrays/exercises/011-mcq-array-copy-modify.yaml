@@ -1,0 +1,40 @@
+id: go-basics.slices.arrays.mcq-array-copy-modify
+type: mcq_single
+difficulty: 2
+concepts:
+  - {id: go.array.value-copy, weight: 1}
+tags:
+  - array
+  - copy
+estimatedSeconds: 40
+prompt: "`a := [3]int{1, 2, 3}`, `b := a`, `b[0] = 9`를 차례로 실행했어요. `a[0]`과 `b[0]`은 각각 무엇인가요?"
+spec:
+  options:
+    - id: a
+      text: "`a[0]`은 `1`, `b[0]`은 `9`"
+    - id: b
+      text: 둘 다 `9`
+      misconception: go.mc.array-assign-shares
+      rationale: 배열은 값 타입이라서 `b := a`는 원소 전체를 복사해요. 그래서 `b`를 바꿔도 `a`는 그대로예요.
+    - id: c
+      text: 둘 다 `1`
+      rationale: "`b[0] = 9`는 `b`의 첫 원소를 `9`로 바꿔요."
+    - id: d
+      text: "`a[0]`은 `9`, `b[0]`은 `1`"
+      rationale: 바꾼 것은 복사본 `b`이므로 `a`는 그대로예요.
+  correct: a
+misconceptions:
+  - go.mc.array-assign-shares
+hints:
+  - 배열을 `b := a`로 대입하면 값이 복사되나요, 같은 배열을 가리키나요?
+  - Go의 배열은 값 타입이라서 대입할 때 원소 전체가 복사돼요.
+  - "`b[0] = 9`는 복사된 `b`만 바꾸므로 `a[0]`은 `1`, `b[0]`은 `9`예요."
+explanation: |-
+  정답은 `a`예요.
+
+  Go의 배열은 값 타입이에요. `b := a`는 `a`의 원소 전체를 `b`에 복사하므로 `a`와 `b`는 서로 다른 배열이에요. 그래서 `b[0] = 9`로 `b`를 바꿔도 `a[0]`은 `1` 그대로이고 `b[0]`만 `9`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
