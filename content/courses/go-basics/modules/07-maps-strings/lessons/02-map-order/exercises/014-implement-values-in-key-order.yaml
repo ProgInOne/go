@@ -8,7 +8,7 @@ estimatedSeconds: 150
 prompt: |
   맵 `m`의 값을 키 사전순으로 늘어놓은 `[]int`를 돌려주는 `ValuesInKeyOrder` 함수를 완성하세요.
 
-  맵을 바로 `range`로 돌면 순서가 정해져 있지 않으니, `make`로 만든 슬라이스에 키를 모아 `sort.Strings`로 정렬한 뒤 그 순서대로 값을 꺼내 `append`하세요.
+  맵을 바로 `range`로 돌면 순서가 정해져 있지 않으니, `make`로 만든 슬라이스에 키를 모아 `sort.Strings`로 정렬한 뒤 그 순서대로 값을 꺼내 `append`하세요. 빈 맵이면 빈 슬라이스 `[]int{}`를 돌려주세요.
 spec:
   entry: ValuesInKeyOrder
   starter: |

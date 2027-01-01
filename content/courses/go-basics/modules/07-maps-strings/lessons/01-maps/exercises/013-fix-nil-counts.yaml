@@ -5,7 +5,7 @@ concepts:
   - { id: go.map.literal-make, weight: 1 }
 tags: [map, nil, make, fix-bug]
 estimatedSeconds: 120
-prompt: 아래 프로그램은 단어 `"go"`, `"go"`, `"map"`의 개수를 세어 `2 1`을 출력하려고 해요. 그런데 panic이 나면서 멈춰요. 버그를 고치세요.
+prompt: 아래 프로그램은 단어 `"go"`, `"go"`, `"map"`의 개수를 세어 `2 1`을 출력하려고 해요. 그런데 panic이 나면서 멈춰요. `range`로 단어를 도는 반복은 그대로 두고, `make`로 맵을 만들어 `counts :=`처럼 `:=`로 선언하도록 버그를 고치세요.
 spec:
   bugDescription: '`2 1`이 출력되어야 하는데 `counts[w]++`에서 `assignment to entry in nil map` panic이 나요.'
   buggy: |

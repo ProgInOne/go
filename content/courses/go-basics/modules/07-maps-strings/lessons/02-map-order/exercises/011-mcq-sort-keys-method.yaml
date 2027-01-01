@@ -27,8 +27,8 @@ misconceptions:
   [go.mc.map-keys-make-len-append, go.mc.map-range-sorted-order, go.mc.map-sort-keys-mutates-map]
 hints:
   - '맵 키를 정렬하려면 먼저 키를 슬라이스에 모아야 해요.'
-  - '`keys := make([]string, 0, len(m))`로 시작해 키를 `append`하고 `sort.Strings(keys)`로 정렬해요.'
-  - '`sort.Strings(m)`은 맵을 받지 못하고, 빈 문자열이 앞에 남지 않으려면 `make`의 길이가 `0`이어야 해요.'
+  - '키를 담을 슬라이스는 `append`한 키만 들어가도록 길이를 0으로 만들고, `sort.Strings`에는 맵이 아니라 키 슬라이스를 넘겨요.'
+  - '`keys := make([]string, 0, len(m))`에 키를 `append`한 뒤 `sort.Strings(keys)`하는 방법이 맞아요.'
 explanation: |
   정답은 "`keys := make([]string, 0, len(m))`에 키를 `append`한 뒤 `sort.Strings(keys)`하고 정렬된 순서대로 출력해요"예요.
 

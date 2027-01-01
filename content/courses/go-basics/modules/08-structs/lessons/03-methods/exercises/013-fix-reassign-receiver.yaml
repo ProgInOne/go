@@ -5,61 +5,62 @@ concepts:
   - { id: go.method.receivers, weight: 1 }
 tags: [method, receiver, pointer, fix-bug]
 estimatedSeconds: 130
-prompt: 아래 프로그램은 `c.Add(4)`로 `c.N`을 `5`로 만들고 `5`를 출력하려고 해요. 그런데 `1`이 출력돼요. 버그를 고치세요.
+prompt: |
+  아래 프로그램은 `s.Bonus(5)`로 `s.Points`를 `15`로 만들고 `15`를 출력하려고 해요. 그런데 `10`이 출력돼요. 버그를 고치세요.
 spec:
-  bugDescription: '`5`가 출력되어야 하는데 `1`이 출력돼요.'
+  bugDescription: '`15`가 출력되어야 하는데 `10`이 출력돼요.'
   buggy: |
     package main
 
     import "fmt"
 
-    type Counter struct {
-    	N int
+    type Score struct {
+    	Points int
     }
 
-    func (c *Counter) Add(n int) {
-    	c = &Counter{N: c.N + n}
+    func (s *Score) Bonus(n int) {
+    	s = &Score{Points: s.Points + n}
     }
 
     func main() {
-    	c := Counter{N: 1}
-    	c.Add(4)
-    	fmt.Println(c.N)
+    	s := Score{Points: 10}
+    	s.Bonus(5)
+    	fmt.Println(s.Points)
     }
   solution: |
     package main
 
     import "fmt"
 
-    type Counter struct {
-    	N int
+    type Score struct {
+    	Points int
     }
 
-    func (c *Counter) Add(n int) {
-    	c.N += n
+    func (s *Score) Bonus(n int) {
+    	s.Points += n
     }
 
     func main() {
-    	c := Counter{N: 1}
-    	c.Add(4)
-    	fmt.Println(c.N)
+    	s := Score{Points: 10}
+    	s.Bonus(5)
+    	fmt.Println(s.Points)
     }
   checks:
     - id: output
       kind: stdout
-      text: "5"
-      description: '`5`가 출력됨'
-  maxEditDistance: 11
+      text: "15"
+      description: '`15`가 출력됨'
+  maxEditDistance: 12
   bugMisconception: go.mc.pointer-reassign-caller
 misconceptions: [go.mc.pointer-reassign-caller]
 hints:
-  - '`c = &Counter{N: c.N + n}`은 함수 안 매개변수 `c`가 새 `Counter`를 가리키게 할 뿐이에요.'
-  - '호출한 쪽 `c`의 `N`을 바꾸려면 `c`가 가리키는 구조체의 필드를 직접 바꿔야 해요.'
-  - '메서드 본문을 `c.N += n`으로 바꾸면 `c.N`이 `5`가 돼요.'
+  - '`s = &Score{Points: s.Points + n}`은 함수 안 매개변수 `s`가 새 `Score`를 가리키게 할 뿐이에요.'
+  - '호출한 쪽 `s`의 `Points`를 바꾸려면 `s`가 가리키는 구조체의 필드를 직접 바꿔야 해요.'
+  - '메서드 본문을 `s.Points += n`으로 바꾸면 `s.Points`가 `15`가 돼요.'
 explanation: |
-  `c = &Counter{N: c.N + n}`을 `c.N += n`으로 바꾸면 돼요.
+  `s = &Score{Points: s.Points + n}`을 `s.Points += n`으로 바꾸면 돼요.
 
-  `c = &Counter{N: c.N + n}`은 함수 안의 매개변수 `c`에 새 `Counter`의 주소를 넣어요. 매개변수 `c`가 다른 구조체를 가리키게 될 뿐 호출한 쪽 `c`의 저장 공간은 바뀌지 않아서 `1`이 출력돼요. `c.N += n`으로 `c`가 가리키는 원래 구조체의 필드를 직접 바꾸면 `c.N`이 `1 + 4 = 5`가 되어 `5`가 출력돼요.
+  `s = &Score{Points: s.Points + n}`은 함수 안의 매개변수 `s`에 새 `Score`의 주소를 넣어요. 매개변수 `s`가 다른 구조체를 가리키게 될 뿐 호출한 쪽 `s`의 저장 공간은 바뀌지 않아서 `10`이 출력돼요. `s.Points += n`으로 `s`가 가리키는 원래 구조체의 필드를 직접 바꾸면 `s.Points`가 `10 + 5 = 15`가 되어 `15`가 출력돼요.
 origin: authored
 review:
   status: approved

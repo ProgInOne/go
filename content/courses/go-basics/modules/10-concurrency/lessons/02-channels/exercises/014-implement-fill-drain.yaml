@@ -8,7 +8,7 @@ estimatedSeconds: 130
 prompt: |
   슬라이스 `nums`의 원소를 버퍼 채널에 넣었다가 그대로 꺼내 새 슬라이스로 돌려주는 `FillAndDrain` 함수를 완성하세요.
 
-  `make(chan int, len(nums))`로 버퍼 채널을 만들고, 고루틴 없이 `range`로 모든 원소를 보낸 뒤 `close(ch)`하고, `range`로 받아 `append`하세요.
+  `make(chan int, len(nums))`로 버퍼 채널을 만들고, 고루틴 없이 `range`로 모든 원소를 보낸 뒤 `close(ch)`하고, `range`로 받아 `append`하세요. 빈 슬라이스면 빈 슬라이스 `[]int{}`를 돌려주세요.
 spec:
   entry: FillAndDrain
   starter: |
