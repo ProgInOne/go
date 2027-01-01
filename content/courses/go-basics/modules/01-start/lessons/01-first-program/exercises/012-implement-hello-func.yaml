@@ -21,8 +21,6 @@ spec:
   starter: |
     package main
 
-    import "fmt"
-
     func greet() {
     }
 

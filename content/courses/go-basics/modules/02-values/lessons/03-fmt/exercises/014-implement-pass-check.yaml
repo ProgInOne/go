@@ -26,8 +26,8 @@ spec:
     func main() {
     	score1, absent1 := 75, 2
     	score2, absent2 := 75, 3
-    	fmt.Println("통과:", score1 >= 60)
-    	fmt.Println("통과:", score2 >= 60)
+    	fmt.Println("통과:", score1 >= 60 && absent1 > 3)
+    	fmt.Println("통과:", score2 >= 60 && absent2 > 3)
     }
   solution: |
     package main
